@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وهج — التقرير اللحظي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: شاشة عمليات ليلية — كل قسم يعمل أمامك الآن
+   IDEA: جدار شاشات غرفة تحكم: لوحة لكل وكيل قسم، كل لوحة ترسم عملها الحي
+   PICTURE: سحابة جسيمات الطلاب حسب المادة، خريطة الوحدات، قمع التسويق، محرر الكود، عدّاد الامتثال، محادثات الدعم، خطوات رحلة الطالب
+   COLOUR and TYPE: أسود #07090b ثابت في الوضعين، لكل لوحة لون نيون واحد، IBM Plex Sans Arabic + JetBrains Mono للأرقام
+   LAYOUT: شريط علوي بأربعة أرقام، ثلاثة صفوف لوحات بحواف زوايا، شريط أخبار متحرك في الأسفل */
+:root{color-scheme:dark;--bg:#07090b;--pn:#0c0f12;--in:#11151a;--ln:#1f262d;--tx:#e8edf1;--mu:#7d8893;
+--or:#ff9f43;--ye:#f6c945;--gr:#2ed47a;--pu:#8f7bff;--re:#ff5a5f;--bl:#3fa9ff;--pk:#ff6fae;--te:#2fd3c6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:1320px;margin:0 auto;padding:14px max(2vw,10px) 0}
+/* top bar */
+.bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;margin-bottom:12px}
+.brand{background:#5bd0ff;color:#04222e;border-radius:6px;padding:10px 18px;box-shadow:0 0 28px rgba(91,208,255,.55);text-align:center}
+.brand b{display:block;font-size:22px;line-height:1.1}.brand small{font-size:12px;font-weight:600}
+.ttl h1{margin:0;font-size:clamp(18px,2.2vw,26px);line-height:1.2}
+.ttl p{margin:0;color:var(--mu);font-size:13px}
+.kp{display:flex;gap:clamp(12px,2vw,28px)}
+.kp div{min-width:74px}.kp span{display:block;font-size:11.5px;color:var(--mu)}
+.kp b{display:block;font-size:clamp(22px,2.6vw,32px);line-height:1.1}
+.kp i{display:block;font-style:normal;font-size:11px;color:var(--mu)}
+/* panels */
+.row{display:grid;gap:10px;margin-bottom:10px}
+.r1{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+.r2{grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,1.25fr)}
+.r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+.pn{position:relative;background:var(--pn);border:1px solid var(--ln);padding:10px 12px 12px;display:flex;flex-direction:column;min-height:300px}
+.pn::before,.pn::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--c)}
+.pn::before{top:-1px;right:-1px;border-left:0;border-bottom:0}.pn::after{bottom:-1px;left:-1px;border-right:0;border-top:0}
+.pn.hot{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset,0 0 26px -8px var(--c)}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.no{background:var(--c);color:#0a0c0e;font-weight:700;font-size:12px;padding:1px 8px;border-radius:2px}
+.ph h2{margin:0;font-size:15px;font-weight:700}
+.ph small{color:var(--mu);font-size:12px}
+.st{margin-inline-start:auto;font-size:12px;color:var(--gr);white-space:nowrap}
+.st.run::before{content:"● ";color:var(--gr)}.st.ok::before{content:"✓ "}
+.body{flex:1;position:relative}
+.box{background:var(--in);border:1px solid var(--ln);border-radius:4px;padding:8px 10px}
+.mu{color:var(--mu)}.sm{font-size:12px}
+/* P1 */
+.p1{min-height:420px}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+.legend{position:absolute;top:4px;left:4px;width:200px;background:rgba(10,13,16,.85);border:1px solid var(--ln);padding:6px 10px;font-size:13px;z-index:2}
+.legend div{display:flex;align-items:center;gap:8px;padding:2px 4px}
+.legend div.on{background:#1b222a}
+.legend i{width:8px;height:8px;border-radius:50%;flex:none}
+.legend b{margin-inline-start:auto;font-weight:500;color:var(--or)}
+.p1foot{position:absolute;bottom:2px;left:4px;right:4px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--mu);z-index:2}
+/* P2 */
+.units{position:relative;height:190px}
+.unit{position:absolute;width:44%;height:52px;border:1px solid;border-inline-start-width:4px;padding:4px 8px;font-size:13px;font-weight:600;transition:transform .4s,box-shadow .4s,background .4s}
+.unit small{display:block;font-weight:400;font-size:11px;color:var(--mu)}
+.unit.on{transform:scale(1.06);z-index:3;box-shadow:0 0 22px -4px currentColor}
+.cursor{position:absolute;width:16px;height:16px;transition:all .7s cubic-bezier(.5,0,.2,1);z-index:5;pointer-events:none}
+.spec{margin-top:8px;font-size:12.5px;line-height:1.7;min-height:96px}
+.spec .k{color:var(--ye)}
+/* P3 bars */
+.bars div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:13px;padding:3px 4px}
+.bars div.on{background:#122019;outline:1px solid #1d3a2b}
+.tr{height:7px;background:#1a2027;border-radius:4px;overflow:hidden}.tr i{display:block;height:100%;background:var(--gr);border-radius:4px;transition:width .8s}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.tile{border:1px solid var(--ln);background:var(--in);padding:6px 8px;font-size:12px;transition:all .4s}
+.tile b{display:block;font-size:18px}
+.tile.on{border-color:var(--gr);background:#13241b}
+/* P8 funnel */
+.fun div{margin:0 auto 6px;padding:7px 10px;background:linear-gradient(90deg,rgba(255,111,174,.18),rgba(255,111,174,.45));border:1px solid rgba(255,111,174,.6);display:flex;justify-content:space-between;font-size:13px;transition:width .8s}
+.fun b{font-family:"JetBrains Mono",monospace}
+.spark{height:60px;margin-top:8px}
+/* P4 code */
+.code{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px;height:100%}
+pre{margin:0;font:12px/1.75 "JetBrains Mono",monospace;direction:ltr;text-align:left;white-space:pre;overflow:hidden}
+pre span{display:block;padding:0 6px;border-left:2px solid transparent}
+pre span.on{background:#1d1a33;border-left-color:var(--pu)}
+.kw{color:#c792ea}.str{color:#c3e88d}.fn{color:#82aaff}
+.logl{font:12px/1.7 "JetBrains Mono",monospace;direction:ltr;text-align:left;margin-top:6px;color:var(--mu);min-height:60px}
+.pipe div{display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 6px;color:var(--mu)}
+.pipe div.on{color:var(--tx);outline:1px solid var(--pu);background:#17152a}
+.pipe div.ok{color:var(--tx)}
+.cb{width:13px;height:13px;border:1px solid var(--mu);border-radius:2px;flex:none}
+.pipe .ok .cb{background:var(--pu);border-color:var(--pu)}
+.dod{margin-top:8px;border:1px solid var(--pu);padding:6px 8px;font-size:12px}
+.dod .tr i{background:var(--pu)}
+/* P5 gauge */
+.gauge{position:relative;height:200px}
+.gauge svg{position:absolute;inset:0;width:100%;height:100%}
+.gnum{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.gnum b{font:700 44px/1 "JetBrains Mono",monospace;color:var(--re)}
+.scan{font-size:12px;margin-top:6px}
+.scan .tr i{background:var(--re)}
+/* P6 chat */
+.chat{display:flex;flex-direction:column;gap:6px;height:210px;overflow:hidden;justify-content:flex-end}
+.msg{max-width:82%;padding:6px 10px;border-radius:6px;font-size:12.5px;line-height:1.5;animation:in .4s both}
+.msg.q{align-self:flex-start;background:#161b21;border:1px solid var(--ln)}
+.msg.a{align-self:flex-end;background:#0f2233;border:1px solid #1f4a6e}
+.msg small{display:block;color:var(--mu);font-size:11px}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.seg{display:flex;gap:4px;margin-top:8px}.seg i{flex:1;height:4px;background:#1a2027}.seg i.on{background:var(--bl)}.seg i.ye{background:var(--ye)}
+/* P7 journey */
+.stp{display:flex;gap:4px;margin-bottom:6px}
+.stp i{flex:1;height:24px;display:grid;place-items:center;font-style:normal;font-size:12px;background:#151a20;border:1px solid var(--ln);color:var(--mu);transition:all .3s}
+.stp i.ok{background:var(--pk);color:#1a0b12;border-color:var(--pk)}
+.stp i.on{background:#cfe85a;color:#111;box-shadow:0 0 12px #cfe85a}
+.jcard{background:#e9e2d0;color:#222;border-radius:3px;padding:8px 10px;font-size:12.5px}
+.jcard header{display:flex;justify-content:space-between;color:#777;font-size:11px;margin-bottom:4px}
+.jr{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;align-items:center;padding:3px 4px;border-radius:2px}
+.jr em{font-style:normal;font-size:11px;text-align:center;border-radius:2px;padding:1px 0}
+.jr.on{background:#c8e6f5}
+/* ticker */
+.tick{border-top:1px solid var(--ln);overflow:hidden;white-space:nowrap;padding:8px 0;margin-top:4px;font-size:13px}
+.tick div{display:inline-block;animation:mq 60s linear infinite;padding-inline-start:100%}
+.tick span{margin-inline-end:28px}.tick span::before{content:"■ ";color:var(--c)}
+@keyframes mq{to{transform:translateX(100%)}}
+.note{color:var(--mu);font-size:12px;padding:4px 0 16px}
+@media(max-width:1000px){.r1,.r2,.r3{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:auto minmax(0,1fr)}.kp{grid-column:1/-1;justify-content:space-between}}
+@media(max-width:560px){.legend{display:none}.code{grid-template-columns:minmax(0,1fr)}.p1{min-height:360px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="bar">
+  <div class="brand"><b>وهج</b><small>٨ أقسام · ٩ وكلاء</small></div>
+  <div class="ttl"><h1>تقرير الشركة اللحظي · كل الأقسام في شاشة واحدة</h1><p>منتج · هندسة · بيانات · تسويق · مبيعات · نجاح عملاء · مالية · تصميم</p></div>
+  <div class="kp">
+   <div><span>المدارس</span><b class="mono" id="k1">86</b><i>+9 هذا الشهر</i></div>
+   <div><span>طلاب نشطون</span><b class="mono" id="k2" style="color:var(--bl)">18.4k</b><i>أسبوعياً</i></div>
+   <div><span>مهام منجزة</span><b class="mono" id="k3" style="color:var(--pk)">24/31</b><i>هذا الأسبوع</i></div>
+   <div><span>الإيراد</span><b class="mono" style="color:var(--ye)">4.2M</b><i>ريال · الربع</i></div>
+  </div>
+ </div>
+
+ <div class="row r1">
+  <section class="pn p1" style="--c:var(--or)" id="P1"><div class="ph"><span class="no">٠١</span><h2>البيانات والذكاء الاصطناعي</h2><small>سلطان، محلل بيانات <span class="mono">212004</span> · نشاط الطلاب حسب المادة</small><span class="st run">نشط</span></div>
+   <div class="body"><canvas id="cv"></canvas><div class="legend" id="leg"></div>
+   <div class="p1foot"><span>تفاعلات اليوم <b class="mono" id="f1">0</b></span><span>دقة التوصية <b class="mono">74%</b></span></div></div></section>
+  <section class="pn" style="--c:var(--ye)" id="P2"><div class="ph"><span class="no">٠٢</span><h2>المنتج والمناهج</h2><small>خالد، أخصائي تطوير مناهج <span class="mono">235102</span> · وحدات مختبر الذكاء الاصطناعي</small><span class="st run">نشط</span></div>
+   <div class="body"><div class="units" id="units"><svg class="cursor" id="cur" viewBox="0 0 16 16"><path d="M1 1l12 6-5 1.5L6 14z" fill="#fff" stroke="#000"/></svg></div>
+   <div class="box spec" id="spec"></div></div></section>
+ </div>
+
+ <div class="row r2">
+  <section class="pn" style="--c:var(--gr)" id="P3"><div class="ph"><span class="no">٠٣</span><h2>المبيعات والشراكات</h2><small>عبدالله، مدير مبيعات <span class="mono">122104</span> · خط الصفقات</small><span class="st run">نشط</span></div>
+   <div class="body"><div class="bars" id="bars"></div><div class="tiles" id="tiles"></div></div></section>
+  <section class="pn" style="--c:var(--pk)" id="P8"><div class="ph"><span class="no">٠٤</span><h2>التسويق والنمو</h2><small>لمى، مديرة تسويق <span class="mono">122103</span> · القمع</small><span class="st run">نشط</span></div>
+   <div class="body"><div class="fun" id="fun"></div><svg class="spark" id="spark" viewBox="0 0 200 60" preserveAspectRatio="none"></svg><p class="sm mu" style="margin:4px 0 0">الزيارات آخر 14 يوماً</p></div></section>
+  <section class="pn" style="--c:var(--pu)" id="P4"><div class="ph"><span class="no">٠٥</span><h2>الهندسة والتقنية</h2><small>فيصل، مدير هندسة تقنية المعلومات <span class="mono">133002</span> · بناء محرّر الأنشطة</small><span class="st run">نشط</span></div>
+   <div class="body code"><div class="box"><div class="sm mu" style="display:flex;justify-content:space-between"><span class="mono">activity_editor.py</span><span>فرع: editor-v1</span></div><pre id="pre"></pre><div class="logl" id="logl"></div></div>
+   <div><div class="sm" style="color:var(--pu);margin-bottom:4px">خط العمل <span class="mono" id="pp">0/5</span></div><div class="pipe" id="pipe"></div>
+   <div class="dod"><div style="display:flex;justify-content:space-between"><span>تعريف الإنجاز</span><b class="mono" id="dodn">0%</b></div><div class="tr" style="margin-top:4px"><i id="dodb" style="width:0"></i></div></div></div></div></section>
+ </div>
+
+ <div class="row r3">
+  <section class="pn" style="--c:var(--re)" id="P5"><div class="ph"><span class="no">٠٦</span><h2>المالية والامتثال</h2><small>ماجد، مدير مالي <span class="mono">121101</span> · فحص نظام حماية البيانات</small><span class="st run">نشط</span></div>
+   <div class="body"><div class="gauge"><svg id="gsv" viewBox="0 0 220 200"></svg><div class="gnum"><b id="gn">0</b><span class="sm mu">ملفاً مفحوصاً</span></div></div>
+   <div class="scan"><div style="display:flex;justify-content:space-between"><span class="mu">يفحص: <b id="scn" style="color:var(--re)">العقود</b></span><span class="mono mu" id="scc">1/7</span></div><div class="mu" style="font-size:11px">المرجع: نظام حماية البيانات الشخصية</div><div class="tr" style="margin-top:4px"><i id="scb" style="width:0"></i></div></div></div></section>
+  <section class="pn" style="--c:var(--bl)" id="P6"><div class="ph"><span class="no">٠٧</span><h2>نجاح العملاء</h2><small>سارة، مديرة خدمات العملاء <span class="mono">122102</span> · تذاكر الدعم الآن</small><span class="st run">نشط</span></div>
+   <div class="body"><div class="chat" id="chat"></div><p class="sm" style="margin:8px 0 0;color:var(--bl)" id="tkt">@سارة حل تذكرة مدرسة الرواد</p><div class="seg" id="seg"></div></div></section>
+  <section class="pn" style="--c:var(--te)" id="P7"><div class="ph"><span class="no">٠٨</span><h2>التصميم التعليمي</h2><small>نوف، أخصائية طرق تدريس <span class="mono">235101</span> · رحلة الطالب</small><span class="st run">نشط</span></div>
+   <div class="body"><div class="stp" id="stp"></div><div class="sm" style="margin-bottom:6px">الخطوة <b class="mono" id="stn">1</b> · <span id="stl" style="color:var(--pk)">دخول</span></div>
+   <div class="jcard"><header><span>رحلة_الطالب · مختبر الذكاء الاصطناعي</span><span>النسخة 1.2</span></header><div id="jr"></div></div></div></section>
+ </div>
+
+ <div class="tick"><div id="tk"></div></div>
+ <p class="note"><a href="./" style="color:inherit">← صفحة وهج والفيلم</a> · بيانات توضيحية لشركة افتراضية · المسميات ورموزها من التصنيف السعودي الموحد للمهن · رئيسة تنفيذية: ريم (112001) · يتحدّث العرض كل بضع ثوانٍ</p>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const fmt=n=>n.toLocaleString('en-US');
+
+/* ---------- P1 particles ---------- */
+const CL=[
+ {n:'الرياضيات',c:'#ffd84d',x:.30,y:.30,v:3120},{n:'العلوم',c:'#ff7ad9',x:.55,y:.22,v:2840},
+ {n:'الذكاء الاصطناعي',c:'#9b8cff',x:.80,y:.36,v:2210},{n:'اللغة العربية',c:'#35e0a1',x:.24,y:.62,v:3390},
+ {n:'الإنجليزية',c:'#ffb347',x:.74,y:.72,v:1980},{n:'المهارات الرقمية',c:'#4fc3ff',x:.48,y:.80,v:2560}];
+const leg=$('#leg');leg.innerHTML=CL.map((c,i)=>`<div id="lg${i}"><i style="background:${c.c}"></i>${c.n}<b class="mono">${fmt(c.v)}</b></div>`).join('')+'<div class="mu sm">كل نقطة طالب نشط · المؤشر يتنقل بين المواد</div>';
+const cv=$('#cv'),cx=cv.getContext('2d');let W=0,H=0,pts=[];
+function size(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;const d=Math.min(devicePixelRatio,2);cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(size).observe(cv);size();
+CL.forEach((c,ci)=>{for(let i=0;i<170;i++){const a=rnd(0,6.28),r=Math.abs(rnd(0,1)*rnd(0,1))*0.13;pts.push({ci,a,r,s:rnd(.2,1),sp:rnd(-.004,.004),tw:rnd(0,6)})}});
+const agent={x:.5,y:.5,tx:.3,ty:.3,ci:0};let inter=0,t0=0;
+function draw(t){
+ cx.clearRect(0,0,W,H);const S=Math.min(W,H*1.6);
+ const sh=W>560?(x=>.30+x*.68):(x=>x);const cpos=CL.map((c,i)=>({x:(sh(c.x)+Math.sin(t/4000+i)*0.02)*W,y:(c.y+Math.cos(t/5000+i)*0.025)*H}));
+ // links
+ cx.strokeStyle='rgba(255,255,255,.06)';cx.beginPath();for(let i=0;i<6;i++)for(let j=i+1;j<6;j+=2){cx.moveTo(cpos[i].x,cpos[i].y);cx.lineTo(cpos[j].x,cpos[j].y)}cx.stroke();
+ cx.globalCompositeOperation='lighter';
+ for(const p of pts){p.a+=RM?0:p.sp;const c=cpos[p.ci];const x=c.x+Math.cos(p.a)*p.r*S,y=c.y+Math.sin(p.a)*p.r*S*.8;
+  const al=.35+.4*Math.sin(t/400+p.tw);cx.fillStyle=CL[p.ci].c;cx.globalAlpha=Math.max(.1,al);cx.beginPath();cx.arc(x,y,1.1+p.s*1.4,0,6.28);cx.fill();
+  if(p.s>.93){cx.globalAlpha=.12;cx.beginPath();cx.arc(x,y,6,0,6.28);cx.fill()}}
+ cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
+ // labels
+ cx.font='600 12px "IBM Plex Sans Arabic",Tahoma';cx.textAlign='center';
+ CL.forEach((c,i)=>{const p=cpos[i];const w=cx.measureText(c.n).width+16;cx.fillStyle='rgba(8,10,12,.75)';cx.strokeStyle=c.c;cx.lineWidth=1;
+  const y=p.y-0.13*S*.8-6;cx.beginPath();cx.roundRect?cx.roundRect(p.x-w/2,y-11,w,20,10):cx.rect(p.x-w/2,y-11,w,20);cx.fill();cx.stroke();cx.fillStyle=c.c;cx.fillText(c.n,p.x,y+4)});
+ // agent
+ const g=cpos[agent.ci];agent.x+=(g.x-agent.x)*(RM?1:.04);agent.y+=(g.y-agent.y)*(RM?1:.04);
+ cx.strokeStyle='rgba(255,159,67,.35)';cx.beginPath();cx.moveTo(agent.x,agent.y);cx.lineTo(g.x,g.y);cx.stroke();
+ cx.fillStyle='#ff9f43';cx.shadowColor='#ff9f43';cx.shadowBlur=18;cx.beginPath();cx.arc(agent.x,agent.y,10,0,6.28);cx.fill();cx.shadowBlur=0;
+ cx.fillStyle='#1a0d00';cx.font='700 12px "IBM Plex Sans Arabic"';cx.fillText('س',agent.x,agent.y+4);
+ cx.fillStyle='#fff';cx.font='600 11px "IBM Plex Sans Arabic"';cx.fillText('سلطان · يحلل',agent.x,agent.y+24);
+ if(!RM)requestAnimationFrame(draw)}
+agent.x=W/2;agent.y=H/2;requestAnimationFrame(draw);
+
+/* ---------- P2 units ---------- */
+const U=[['ما الذكاء الاصطناعي؟','3 حصص · تمهيد','#9b8cff',4,8],['البيانات','3 حصص · جمع وتنظيف','#ff7ad9',48,0],['التصنيف','3 حصص · نموذج أول','#35e0a1',2,36],['الرؤية الحاسوبية','3 حصص · صور','#ffb347',46,32],['الأخلاقيات','2 حصة · نقاش','#4fc3ff',8,66],['المشروع الختامي','4 حصص · عرض','#ffd84d',50,64]];
+const SPEC=[['الوحدة','التصنيف'],['الناتج','يميّز الطالب بين بيانات التدريب والاختبار'],['النشاط','درّب نموذجاً يفرز صور الفواكه'],['الزمن','45 دقيقة × 3'],['التقويم','اختبار قصير + مشروع مصغّر'],['الحالة','جاهزة للمراجعة']];
+$('#units').insertAdjacentHTML('beforeend',U.map((u,i)=>`<div class="unit" id="u${i}" style="right:${u[3]}%;top:${u[4]}%;color:${u[2]};border-color:${u[2]};background:${u[2]}14"><span style="color:var(--tx)">${u[0]}</span><small>${u[1]}</small></div>`).join(''));
+/* ---------- P3 ---------- */
+const B=[['شمال الرياض',72],['شرق الرياض',58],['غرب الرياض',41],['جنوب الرياض',34],['الوسط',27],['المجموعات',63]];
+$('#bars').innerHTML=B.map((b,i)=>`<div id="b${i}"><span>${b[0]}</span><span class="tr"><i style="width:${b[1]}%"></i></span><b class="mono">${b[1]}</b></div>`).join('');
+const T=[['مدارس حكومية',41],['مدارس أهلية',33],['مدارس عالمية',8],['مجموعات تعليمية',4]];
+$('#tiles').innerHTML=T.map((t,i)=>`<div class="tile" id="t${i}"><b class="mono">${t[1]}</b>${t[0]}</div>`).join('');
+/* ---------- P8 funnel ---------- */
+const F=[['زيارات',52000,100],['طلبات عرض',1400,78],['عروض تجريبية',420,58],['عقود',86,40]];
+function drawFun(m){$('#fun').innerHTML=F.map(f=>`<div style="width:${f[2]}%"><span>${f[0]}</span><b>${fmt(Math.round(f[1]*m))}</b></div>`).join('')}
+let spark=[30,34,31,38,36,41,39,44,47,45,50,53,49,56];
+function drawSpark(){const mx=Math.max(...spark),mn=Math.min(...spark);const p=spark.map((v,i)=>`${(i/(spark.length-1)*200).toFixed(1)},${(56-(v-mn)/(mx-mn||1)*50).toFixed(1)}`).join(' ');
+ $('#spark').innerHTML=`<polyline points="${p} 200,60 0,60" fill="rgba(255,111,174,.15)" stroke="none"/><polyline points="${p}" fill="none" stroke="#ff6fae" stroke-width="2" vector-effect="non-scaling-stroke"/>`}
+/* ---------- P4 ---------- */
+const CODE=[`<b class="kw">from</b> nibras <b class="kw">import</b> Agent, Tools`,`agent = Agent(role=<b class="str">"cto"</b>,`,`  tools=[<b class="str">"Read"</b>,<b class="str">"Edit"</b>,<b class="str">"Test"</b>])`,`<b class="kw">for</b> step <b class="kw">in</b> agent.<b class="fn">run</b>(`,`    task=<b class="str">"activity editor v1"</b>,`,`    school_sso=<b class="kw">True</b>,`,`    host=<b class="str">"KSA"</b>):`,`    <b class="fn">report</b>(step)`];
+$('#pre').innerHTML=CODE.map((l,i)=>`<span id="c${i}">${l}</span>`).join('');
+const LOG=['› reading src/editor/blocks.py','› running tests -q','› 2 failed · patching save_draft()','› tests passed 148/148','› load test 3000 users · p95 280ms','› opening PR #212'];
+const PIPE=['جمع السياق','تنفيذ','التحقق','تكرار','إطلاق'];
+$('#pipe').innerHTML=PIPE.map((p,i)=>`<div id="pp${i}"><span class="cb"></span>${p}</div>`).join('');
+/* ---------- P5 gauge ---------- */
+const GL=['البيانات الشخصية','العقود','الفواتير','الموافقات','الاستضافة','الصلاحيات','السجلات'];
+function drawGauge(k){let s='';const N=60,cx0=110,cy0=100,R=82;
+ for(let i=0;i<N;i++){const a=Math.PI*0.75+i/(N-1)*Math.PI*1.5;const on=i/N<k;const h=on?`hsl(${190-i*2.6},80%,60%)`:'#2a3138';
+  s+=`<line x1="${cx0+Math.cos(a)*(R-14)}" y1="${cy0+Math.sin(a)*(R-14)}" x2="${cx0+Math.cos(a)*R}" y2="${cy0+Math.sin(a)*R}" stroke="${h}" stroke-width="2.4"/>`}
+ const a=Math.PI*0.75+k*Math.PI*1.5;s+=`<line x1="${cx0}" y1="${cy0}" x2="${cx0+Math.cos(a)*(R-36)}" y2="${cy0+Math.sin(a)*(R-36)}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>`;
+ [['بيانات',-.98,.15],['عقود',.32,-.92],['فواتير',.95,.15],['موافقات',-.75,-.7],['استضافة',.8,-.68]].forEach(([t,x,y])=>{s+=`<text x="${cx0+x*96}" y="${cy0+y*96}" fill="#7d8893" font-size="10" text-anchor="middle" font-family="IBM Plex Sans Arabic">${t}</text>`});
+ $('#gsv').innerHTML=s}
+/* ---------- P6 chat ---------- */
+const CH=[['q','مدرسة الرواد','المعلمة لا تظهر لها تقارير الطلاب.'],['a','سارة · وكيلة الدعم','فعّلتُ صلاحية «معلم الفصل»، حدّثي الصفحة.'],['q','مدرسة الأندلس','نحتاج ورشة ثانية للمعلمات الجدد.'],['a','سارة · وكيلة الدعم','حُجزت الورشة الأحد 10:00، وأرسلتُ الدليل المختصر.'],['q','مجمع الريان','هل يعمل المختبر دون اتصال؟'],['a','سارة · وكيلة الدعم','نعم، النمط الخفيف يحفظ العمل ويرفعه عند الاتصال.'],['q','مدرسة النخبة','طالب نسي كلمة المرور.'],['a','سارة · وكيلة الدعم','أُعيد التعيين عبر حساب المدرسة الموحد. تم ✓']];
+const TK=['مدرسة الرواد','مدرسة الأندلس','مجمع الريان','مدرسة النخبة'];
+$('#seg').innerHTML='<i></i>'.repeat(8);
+/* ---------- P7 journey ---------- */
+const J=[['دخول','#8fd3f4','دخول موحد بحساب المدرسة'],['تحدٍّ','#f4c78f','سؤال قصير يشعل الفضول'],['شرح','#f4a98f','فيديو 90 ثانية'],['نشاط','#c4b5fd','درّب نموذجاً بالسحب والإفلات'],['تلميح','#a7e3b5','تلميح عند التعثر مرتين'],['تحقق','#f5a3c7','اختبار من 3 أسئلة'],['شارة','#fde68a','شارة «مدرّب نماذج»'],['تقرير','#bfdbfe','يصل المعلم ملخص الفصل'],['مشاركة','#ddd6fe','عرض المشروع للفصل']];
+$('#stp').innerHTML=J.map((_,i)=>`<i id="s${i}" class="mono">${i+1}</i>`).join('');
+$('#jr').innerHTML=J.slice(0,7).map((j,i)=>`<div class="jr" id="j${i}"><em style="background:${j[1]}">${j[0]}</em><span>${j[2]}</span></div>`).join('');
+/* ---------- ticker ---------- */
+const TKR=[['--or','سلطان: دقة التوصية 74% (+3%)'],['--ye','خالد: وحدة التصنيف جاهزة للمراجعة'],['--gr','عبدالله: 14 مدرسة وافقت على التجربة'],['--pk','لمى: طلبات العرض +22 هذا الأسبوع'],['--pu','فيصل: اختبار الأداء نجح على 3000 مستخدم'],['--re','ماجد: سجل معالجة البيانات محدّث'],['--bl','سارة: زمن الاستجابة 3.2 ساعات'],['--te','نوف: 82% أنهوا النشاط الأول دون مساعدة'],['--bl','ريم: القرار — تجربة 20 مدرسة بأربع وحدات']];
+$('#tk').innerHTML=(TKR.map(t=>`<span style="--c:var(${t[0]})">${t[1]}</span>`).join('')).repeat(2);
+
+/* ---------- loop ---------- */
+let k=0,dn=0,gk=0;
+function tick(){k++;
+ // P1
+ agent.ci=k%6;document.querySelectorAll('#leg div[id]').forEach((d,i)=>d.classList.toggle('on',i===agent.ci));
+ CL[agent.ci].v+=Math.round(rnd(3,18));$('#lg'+agent.ci+' b').textContent=fmt(CL[agent.ci].v);inter+=Math.round(rnd(40,120));$('#f1').textContent=fmt(inter);
+ // P2
+ const ui=k%6;document.querySelectorAll('.unit').forEach((u,i)=>u.classList.toggle('on',i===ui));const ue=$('#u'+ui);$('#cur').style.right=`calc(${U[ui][3]}% + 30%)`;$('#cur').style.top=`calc(${U[ui][4]}% + 30px)`;
+ $('#spec').innerHTML=`<div class="mu sm" style="margin-bottom:2px">وحدات/${U[ui][0]}.بطاقة</div>`+SPEC.map((s,i)=>`<div><span class="k">${s[0]}:</span> ${i===0?U[ui][0]:s[1]}</div>`).join('');
+ // P3
+ const bi=k%6;B[bi][1]=Math.min(96,B[bi][1]+Math.round(rnd(0,3)));document.querySelectorAll('#bars>div').forEach((d,i)=>{d.classList.toggle('on',i===bi);d.querySelector('i').style.width=B[i][1]+'%';d.querySelector('b').textContent=B[i][1]});
+ document.querySelectorAll('.tile').forEach((t,i)=>t.classList.toggle('on',i===k%4));
+ // P8
+ drawFun(1+((k%10)/400));if(k%3===0){spark.shift();spark.push(spark[spark.length-1]+Math.round(rnd(-4,6)));drawSpark()}
+ // P4
+ const ci=k%8;document.querySelectorAll('#pre span').forEach((s,i)=>s.classList.toggle('on',i===ci));
+ const li=Math.floor(k/2)%LOG.length;$('#logl').innerHTML=LOG.slice(Math.max(0,li-2),li+1).map(l=>`<div>${l.replace(/failed/,'<b style="color:var(--re)">failed</b>').replace(/passed/,'<b style="color:var(--gr)">passed</b>')}</div>`).join('');
+ const pi=Math.floor(k/3)%6;document.querySelectorAll('#pipe div').forEach((d,i)=>{d.className=i<pi?'ok':i===pi?'on':''});$('#pp').textContent=Math.min(pi,5)+'/5';
+ dn=Math.min(100,pi*20+(k%3)*6);$('#dodn').textContent=dn+'%';$('#dodb').style.width=dn+'%';
+ // P5
+ gk=(gk+0.045)%1.02;drawGauge(Math.min(1,gk));$('#gn').textContent=Math.round(Math.min(1,gk)*42);const si=Math.min(6,Math.floor(gk*7));$('#scn').textContent=GL[si];$('#scc').textContent=(si+1)+'/7';$('#scb').style.width=Math.min(100,gk*100)+'%';
+ // P6
+ if(k%2===0){const m=CH[(k/2)%CH.length];const d=document.createElement('div');d.className='msg '+m[0];d.innerHTML=`<small></small><span></span>`;d.querySelector('small').textContent=m[1];d.querySelector('span').textContent=m[2];const ch=$('#chat');ch.append(d);while(ch.children.length>5)ch.firstChild.remove();
+  $('#tkt').textContent='@سارة حل تذكرة '+TK[Math.floor(k/4)%4];document.querySelectorAll('#seg i').forEach((s,i)=>s.className=i<(k/2)%8+1?(i%3===2?'ye':'on'):'')}
+ // P7
+ const ji=k%9;document.querySelectorAll('.stp i').forEach((s,i)=>s.className='mono '+(i<ji?'ok':i===ji?'on':''));$('#stn').textContent=ji+1;$('#stl').textContent=J[ji][0];
+ document.querySelectorAll('.jr').forEach((r,i)=>r.classList.toggle('on',i===Math.min(ji,6)));
+ // panel status
+ const hot=['P1','P2','P3','P8','P4','P5','P6','P7'][k%8];document.querySelectorAll('.pn').forEach(p=>{const on=p.id===hot;p.classList.toggle('hot',on);const st=p.querySelector('.st');if(on){st.className='st run';st.textContent='نشط'}else if(Math.random()<.3){st.className='st ok';st.textContent='جاهز'}});
+ // kpi
+ if(k%5===0){$('#k3').textContent=Math.min(31,24+Math.floor(k/5)%8)+'/31'}
+}
+drawFun(1);drawSpark();drawGauge(0);for(let i=0;i<6;i++)tick();
+setInterval(tick,RM?6000:1400);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://aj5749843-cmd.github.io/wahaj/office.html">
+<title>وهج — شركة الوكلاء</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: غرفة تشغيل هادئة لشركة يديرها وكلاء ذكاء اصطناعي
+   IDEA: مكتب حيّ ثلاثي الأبعاد + تقرير رسمي يُكتب أمامك
+   PICTURE: مشهد مكتب ثلاثي الأبعاد بتسعة وكلاء وطاولة اجتماعات يمشون إليها
+   COLOUR and TYPE: لوح فولاذي #d5dbe0، حبر أسود، ورق أبيض للتقرير، أحمر إنذار #e8251a؛ ليلي #16191c؛ IBM Plex Sans Arabic
+   LAYOUT: المشهد بعرض كامل، تحته لوحة التكليف والسجل، ثم ورقة التقرير */
+:root{color-scheme:light dark;
+--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#ffffff,#1f2327);--ink:light-dark(#0f1113,#eef1f3);--mute:light-dark(#4d565e,#9aa4ad);
+--line:light-dark(#b9c2ca,#30363c);--red:#e8251a;--ok:light-dark(#0f7a4a,#3fcf8e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,44px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(26px,3.6vw,42px);font-weight:700}
+h2{font-size:clamp(21px,2.4vw,28px);font-weight:700}
+h3{font-size:17px;font-weight:600}
+p{margin:0}
+.mute{color:var(--mute)}.small{font-size:13px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}.dot.on{background:var(--ok)}
+/* scene */
+.stage{position:relative;height:clamp(380px,62vh,620px);border-radius:16px;overflow:hidden;background:linear-gradient(#e9eef2,#c8d0d7);border:1px solid var(--line)}
+:root[data-theme=dark] .stage{background:linear-gradient(#262c32,#121518)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .stage{background:linear-gradient(#262c32,#121518)}}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;transform:translate(50%,-100%);background:rgba(14,17,20,.86);color:#fff;border-radius:8px;padding:4px 9px;font-size:12.5px;line-height:1.35;white-space:nowrap;border-inline-start:3px solid var(--c);pointer-events:auto;cursor:pointer}
+.lb b{font-weight:600}.lb span{display:block;color:#9fd8ff;font-size:11.5px}
+.lb.done span{color:#7ee2b0}.lb.idle span{color:#aab3bb}
+.say{position:absolute;transform:translate(50%,-100%);max-width:230px;white-space:normal;background:#fff;color:#111;border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.25);border:2px solid var(--c)}
+.say small{display:block;color:#666;font-size:11.5px}
+.hud{position:absolute;top:12px;inset-inline-start:12px;inset-inline-end:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;pointer-events:none}
+.phase{background:rgba(14,17,20,.86);color:#fff;border-radius:10px;padding:8px 14px;font-size:clamp(15px,1.8vw,20px);font-weight:700}
+.phase small{display:block;font-size:12px;font-weight:400;color:#c9d1d8}
+.camb{pointer-events:auto;font:inherit;font-size:13px;background:rgba(255,255,255,.9);color:#111;border:0;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
+/* console */
+.ctl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.console{display:flex;flex-direction:column;gap:10px}
+label{font-weight:600;font-size:15px}
+textarea{width:100%;min-height:84px;font:16px/1.6 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+textarea:focus,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 12px;min-height:40px;cursor:pointer}
+.go{font:inherit;font-weight:700;font-size:17px;background:var(--red);color:#fff;border:0;border-radius:10px;min-height:48px;padding:0 22px;cursor:pointer}
+.go:disabled{opacity:.55;cursor:default}
+.ghost{font:inherit;font-size:15px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
+.steps li{font-size:13px;padding:7px 4px;border-top:4px solid var(--line);color:var(--mute);text-align:center}
+.steps li.on{border-color:var(--red);color:var(--ink);font-weight:600}.steps li.ok{border-color:var(--ok);color:var(--ink)}
+.feed{max-height:260px;overflow:auto;font-size:14px;margin:8px 0 0;padding:0;list-style:none}
+.feed li{padding:5px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px}
+.feed time{color:var(--mute);font-variant-numeric:tabular-nums;flex:none;direction:ltr}
+.feed b{flex:none}
+/* report paper */
+.paper{background:#fff;color:#16181a;max-width:940px;margin:0 auto;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.18);padding:clamp(20px,4vw,52px)}
+.paper .mute{color:#5b636a}
+.dochead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-bottom:3px solid #16181a;padding-bottom:14px}
+.dochead h2{font-size:clamp(26px,3.4vw,36px)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:#5b636a;margin-top:6px}
+.meta b{color:#16181a;font-weight:600}
+.stamp{align-self:start;border:2px solid #b9c2ca;color:#5b636a;border-radius:6px;padding:4px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.stamp.ok{border-color:#0f7a4a;color:#0f7a4a}.stamp.run{border-color:#e8251a;color:#e8251a}
+.sec{padding:18px 0;border-bottom:1px solid #e1e5e8}
+.sec>h3{font-size:19px;margin-bottom:8px;display:flex;gap:10px;align-items:baseline}
+.sec>h3 i{font-style:normal;color:#e8251a;font-weight:700}
+.ph{color:#8b939a;font-style:italic;font-size:15px}
+.quote{border-inline-start:4px solid #2f6fde;background:#f3f6fa;padding:10px 14px;border-radius:4px}
+.paper ol,.paper ul{margin:6px 0 0;padding-inline-start:22px}
+.paper table{width:100%;border-collapse:collapse;font-size:14.5px}
+.paper th,.paper td{text-align:start;padding:8px 6px;border-bottom:1px solid #e1e5e8;vertical-align:top}
+.paper th{font-size:13px;color:#5b636a;font-weight:600;background:#f5f7f8}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;white-space:nowrap;border:1px solid #b9c2ca;color:#5b636a}
+.tag.run{border-color:#2a9fd8;color:#1572a3}.tag.ok{border-color:#0f7a4a;color:#0f7a4a}
+.outs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.out{border:1px solid #e1e5e8;border-top:4px solid var(--c);border-radius:6px;padding:10px 12px;font-size:14px;white-space:pre-wrap}
+.out b{display:block;white-space:normal;margin-bottom:4px}
+.mt{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed #e1e5e8}
+.av{width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.mt small{display:block;color:#5b636a;font-size:12.5px}
+.decision{font-size:clamp(19px,2.2vw,23px);font-weight:700;line-height:1.45;border-inline-start:6px solid #e8251a;padding-inline-start:14px;margin-bottom:12px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 22px}
+.dgrid h4{margin:10px 0 2px;font-size:15px}
+.sign{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-top:20px;font-size:14px}
+.sign div{min-width:180px;border-top:1px solid #16181a;padding-top:6px}
+.hide{display:none!important}
+@media(max-width:860px){.ctl,.dgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.paper table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #e1e5e8}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:#5b636a}.lb{font-size:11px}.say{max-width:170px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band" style="padding-bottom:12px"><div class="wrap top">
+  <div>
+    <h1>وهج للتقنية التعليمية</h1>
+    <p class="mute">شركتي: تسعة موظفين، كلهم وكلاء ذكاء اصطناعي. أعطيتهم مشروعاً، وزّعوا المهام، ناقشوا النتائج، وسلّموني التقرير.</p>
+  </div>
+  <span class="pill"><span class="dot" id="mdot"></span><span id="mtxt">جارٍ التحقق من الاتصال بـ Claude…</span></span>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="stage" id="stage">
+    <div class="labels" id="labels"></div>
+    <div class="hud"><div class="phase" id="phase">المكتب الآن<small>الفريق في انتظار المشروع — اسحبي لتدوير المشهد</small></div><button class="camb" id="camb">عرض عام</button></div>
+  </div>
+
+  <div class="ctl">
+    <div class="card console">
+      <label for="proj">مشروع من الرئيسة التنفيذية</label>
+      <textarea id="proj"></textarea>
+      <div class="chips" id="presets"></div>
+      <div class="row"><button class="go" id="go">كلّف الفريق</button><button class="ghost hide" id="stop">إيقاف</button></div>
+      <ol class="steps" id="steps"><li>١ التكليف</li><li>٢ العمل</li><li>٣ اجتماع المراجعة</li><li>٤ التسليم</li></ol>
+    </div>
+    <div class="card"><h3>سجل النشاط</h3><ul class="feed" id="feed" aria-live="polite"><li class="mute">لا نشاط بعد.</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="row" style="justify-content:space-between;max-width:940px;margin:0 auto 12px"><h2>تقرير الشركة</h2><button class="ghost" id="copy">نسخ التقرير</button></div>
+  <article class="paper" id="doc"></article>
+</div></section>
+
+<footer class="band small mute" style="padding-top:0"><div class="wrap"><a href="./" style="color:inherit">← صفحة وهج والفيلم</a> · وهج — نظام تشغيل شركة بالوكلاء. الشركة والأسماء والأرقام في العرض الجاهز افتراضية. المسميات الوظيفية ورموزها من التصنيف السعودي الموحد للمهن.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const A=[
+ {id:'ceo',n:'ريم',r:'رئيسة تنفيذية',sc:'112001',d:'الإدارة التنفيذية',c:'#e8251a',k:'f',p:'تحدد الأولويات وتوزع المهام وتتخذ القرار النهائي',tl:'قراءة الطلب ← كتابة الخطة'},
+ {id:'prod',n:'خالد',r:'أخصائي تطوير مناهج',sc:'235102',d:'المنتج والمناهج',c:'#2f6fde',k:'m',p:'يحوّل الفكرة إلى منتج تعليمي ومنهج مرتبط بنواتج التعلم',tl:'مراجعة المنهج ← تحديد النطاق'},
+ {id:'eng',n:'فيصل',r:'مدير هندسة تقنية المعلومات',sc:'133002',d:'الهندسة والتقنية',c:'#1b8a8f',k:'c',p:'يبني المنصة ويضمن الأمن والأداء والتكامل',tl:'فحص الكود ← تقدير البناء'},
+ {id:'ux',n:'نوف',r:'أخصائية طرق تدريس',sc:'235101',d:'التصميم التعليمي',c:'#8a4fd1',k:'f',p:'تصمم رحلة الطالب والمعلم وتختبرها',tl:'نموذج أولي ← اختبار استخدام'},
+ {id:'data',n:'سلطان',r:'محلل بيانات',sc:'212004',d:'البيانات والذكاء الاصطناعي',c:'#0e8f55',k:'m',p:'يبني نماذج التوصية ويقيس أثر التعلم',tl:'تحليل البيانات ← مؤشرات الأثر'},
+ {id:'mkt',n:'لمى',r:'مديرة تسويق',sc:'122103',d:'التسويق والنمو',c:'#d9741c',k:'f',p:'تبني الرسالة والحملات وتقيس الوصول',tl:'صياغة الرسالة ← خطة الحملة'},
+ {id:'sales',n:'عبدالله',r:'مدير مبيعات',sc:'122104',d:'المبيعات والشراكات',c:'#b3368a',k:'m',p:'يتفاوض مع المدارس والجهات ويغلق العقود',tl:'قائمة المدارس ← مسودة الاتفاقية'},
+ {id:'cs',n:'سارة',r:'مديرة خدمات العملاء',sc:'122102',d:'نجاح العملاء',c:'#3b7d1f',k:'f',p:'تدرّب المدارس وتتابع الاستخدام والرضا',tl:'خطة التدريب ← قنوات الدعم'},
+ {id:'fin',n:'ماجد',r:'مدير مالي',sc:'121101',d:'المالية والامتثال',c:'#6b6f76',k:'m',p:'يضبط الميزانية والتسعير والامتثال لنظام حماية البيانات',tl:'حساب التكلفة ← فحص الامتثال'}
+];
+const byId=Object.fromEntries(A.map(a=>[a.id,a]));
+const PRE=[
+ 'إطلاق «مختبر الذكاء الاصطناعي» لطلاب المرحلة المتوسطة في 20 مدرسة تجريبية خلال الفصل القادم',
+ 'تطبيق مراجعة ذكي لاختبار «تحصيلي» يقدّم خطة مذاكرة شخصية لكل طالب',
+ 'لوحة للمشرفين تتابع حصص الموهوبين عن بعد وتنبّه عند انخفاض الحضور'
+];
+const DEMO={
+ plan:{goal:'تشغيل تجريبي ناجح في 20 مدرسة مع قياس أثر واضح قبل التوسع',
+  request:'أريد قراراً واحداً قابلاً للتنفيذ: هل نطلق التجربة في الفصل القادم، وبأي نطاق؟',
+  questions:['هل المنصة جاهزة تقنياً، وما الناقص؟','كم مدرسة جاهزة فعلاً للتوقيع؟','كم تكلفة التجربة، وما شروط الامتثال؟'],
+  constraints:['لا نشر لأرقام أثر قبل اكتمال القياس','لا جمع لبيانات شخصية غير ضرورية','الميزانية تُعتمد على مراحل'],
+  plan:'يعمل كل قسم على سؤاله بالتوازي، ثم اجتماع مراجعة مباشر، ثم قرار واحد مكتوب.',
+  tasks:{prod:'حدّد نطاق النسخة الأولى: الوحدات، نواتج التعلم، وما يُؤجَّل',eng:'قدّر جاهزية المنصة وخطة البناء والأمن والاستضافة المحلية',ux:'صمّم رحلة الطالب والمعلم واختبرها مع فصلين',data:'ضع مؤشرات قياس الأثر بأقل قدر من البيانات الشخصية',mkt:'جهّز رسالة الإطلاق وخطة التواصل مع المدارس وأولياء الأمور',sales:'اختر المدارس العشرين وجهّز اتفاقية التجربة',cs:'ضع خطة تدريب المعلمين والدعم خلال التجربة',fin:'احسب تكلفة التجربة والتسعير ومتطلبات الامتثال'}},
+ out:{
+  prod:'- النسخة الأولى: 6 وحدات تنتهي بمشروع ختامي.\n- كل وحدة 3 حصص بنشاط عملي على المتصفح.\n- ربط كل وحدة بنواتج المهارات الرقمية.\n- مؤجَّل: البرمجة النصية ولوحة ولي الأمر.\nالمخاطر: ضيق وقت الحصص.',
+  eng:'- المنصة تغطي 70% من المطلوب، والناقص محرّر الأنشطة وتقارير المعلم.\n- مدة البناء 6 أسابيع بثلاثة مطورين.\n- استضافة داخل المملكة ودخول موحد بحسابات المدرسة.\n- اختبار أداء على 3000 مستخدم متزامن.\nالمخاطر: ضعف الشبكة في بعض المدارس.',
+  ux:'- رحلة الطالب: دخول، تحدٍّ قصير، نشاط، شارة. أقل من 3 نقرات للبدء.\n- لوحة المعلم: من حضر، من أنجز، من يحتاج مساعدة.\n- اختبار مع فصلين: 82% أنهوا النشاط الأول دون مساعدة.\nالمخاطر: شاشات الأجهزة اللوحية الصغيرة.',
+  data:'- 4 مؤشرات: الإنجاز، زمن التفاعل، القبلي والبعدي، رضا المعلم.\n- مقارنة 20 مدرسة تجريبية بـ 10 ضابطة.\n- معرّف مشفّر فقط ونتائج الأنشطة.\nالمخاطر: العينة صغيرة قبل نهاية الفصل.',
+  mkt:'- الرسالة: «طالبك يفهم الذكاء الاصطناعي ويصنع به».\n- لقاء تعريفي لقادة المدارس وفيديو 60 ثانية.\n- رسالة موافقة واضحة لأولياء الأمور.\nالمخاطر: النشر قبل النتائج يضر بالثقة.',
+  sales:'- معايير الاختيار: أجهزة متوفرة، معلم متحمس، تنوع جغرافي.\n- 14 مدرسة وافقت مبدئياً و6 قيد التفاوض.\n- التجربة مجانية مقابل بيانات مجهّلة وشهادة أثر.\n- خصم 20% للتحويل لعقد سنوي.\nالمخاطر: تغيّر قائد المدرسة.',
+  cs:'- ورشتان للمعلمين مدة كل منهما 90 دقيقة ودليل مختصر.\n- دعم داخل المنصة باستجابة أقل من 4 ساعات.\n- زيارة ميدانية لكل مدرسة في الأسبوع الثاني.\nالمخاطر: عبء المعلم.',
+  fin:'- تكلفة التجربة 185 ألف ريال (تطوير 110، تدريب ودعم 45، استضافة 30).\n- السعر المقترح 95 ريالاً للطالب سنوياً.\n- موافقة ولي الأمر وسجل معالجة وفق نظام حماية البيانات الشخصية.\nالمخاطر: تأخر التحصيل.'},
+ meet:[
+  {w:'ceo',t:'prod',s:'هل تكفي 6 وحدات لفصل كامل، أم نختصر إلى 4 لنضمن الجودة؟'},
+  {w:'prod',t:'ceo',s:'نبدأ بـ 4 وحدات، والوحدتان الباقيتان إثرائيتان لمن ينهي مبكراً.'},
+  {w:'eng',t:'ux',s:'الأجهزة اللوحية الصغيرة تحتاج واجهة مختلفة، ولا وقت لنسختين.'},
+  {w:'ux',t:'eng',s:'نصمم للشاشة الصغيرة أولاً وتتوسع تلقائياً على الحاسب.'},
+  {w:'data',t:'mkt',s:'لا قصص نجاح بأرقام قبل الأسبوع السادس، العينة لا تسمح.'},
+  {w:'mkt',t:'data',s:'موافقة. ننشر تجربة الطلاب دون أرقام أثر.'},
+  {w:'fin',t:'sales',s:'خصم 20% يرفع نقطة التعادل. أقترح 15% مع التزام سنتين.'},
+  {w:'sales',t:'fin',s:'مقبول، بشرط عرض الشروط قبل نهاية التجربة.'}],
+ rep:{decision:'موافقة مشروطة: نطلق التجربة في 20 مدرسة بـ 4 وحدات أساسية، ونراجع الاستمرار في الأسبوع السادس.',
+  summary:'الفريق جاهز تقنياً وتعليمياً. أُجّلت وحدتان، واعتُمد التصميم للشاشات الصغيرة أولاً، ومُنع نشر أرقام الأثر قبل اكتمال القياس.',
+  condition:'لا يبدأ التشغيل قبل اكتمال اختبار الأداء وتوقيع موافقات أولياء الأمور.',
+  timing:'البناء 6 أسابيع، التشغيل التجريبي 10 أسابيع، ومراجعة الاستمرار في الأسبوع السادس من التشغيل.',
+  cut:['وحدتا البرمجة النصية والمشروع المتقدم','لوحة ولي الأمر'],
+  out:['نشر أرقام الأثر قبل الأسبوع السادس','التوسع خارج الرياض في هذه المرحلة'],
+  actions:[{o:'prod',t:'إنهاء 4 وحدات أساسية ومراجعتها مع معلمين',d:'الأسبوع 3'},{o:'eng',t:'محرّر الأنشطة وتقارير المعلم واختبار الأداء',d:'الأسبوع 6'},{o:'ux',t:'واجهة الأجهزة اللوحية واختبار ثانٍ',d:'الأسبوع 4'},{o:'data',t:'الاختبار القبلي ولوحة المؤشرات',d:'الأسبوع 2'},{o:'sales',t:'توقيع اتفاقيات المدارس الست المتبقية',d:'الأسبوع 2'},{o:'cs',t:'ورشتا تدريب المعلمين والدليل',d:'الأسبوع 5'},{o:'fin',t:'سجل معالجة البيانات ونماذج الموافقة',d:'الأسبوع 3'}],
+  risks:['ضعف الشبكة في بعض المدارس','عبء إضافي على المعلم','صغر العينة لقياس الأثر']}
+};
+
+const $=s=>document.querySelector(s);
+const el=(t,cls,txt)=>{const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let sample=null,running=false,ctrl=null;
+
+/* ================= 3D OFFICE ================= */
+const W3={ok:false,people:{},desks:{},auto:true,hold:0};
+function buildScene(){
+ const stage=$('#stage');
+ if(!window.THREE){stage.append(Object.assign(el('div','nogl'),{textContent:'تعذّر تحميل المشهد ثلاثي الأبعاد. بقية الصفحة تعمل.'}));return}
+ let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){stage.append(el('div','nogl','المتصفح لا يدعم العرض ثلاثي الأبعاد. بقية الصفحة تعمل.'));return}
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ stage.prepend(renderer.domElement);
+ const scene=new THREE.Scene();
+ const cam=new THREE.PerspectiveCamera(38,1,0.1,200);cam.position.set(0,21,25);
+ const controls=THREE.OrbitControls?new THREE.OrbitControls(cam,renderer.domElement):null;
+ if(controls){controls.target.set(0,0,-1);controls.enableDamping=true;controls.maxPolarAngle=1.35;controls.minDistance=6;controls.maxDistance=45;controls.addEventListener('start',()=>{W3.hold=performance.now()})}
+ scene.add(new THREE.HemisphereLight(0xffffff,0x8a939c,0.75));
+ const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(-10,22,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20});scene.add(sun);
+ const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o||{}));
+ const box=(w,h,d,m,x,y,z,p)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=true;b.receiveShadow=true;(p||scene).add(b);return b};
+ const cyl=(rt,rb,h,m,x,y,z,p,s)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,s||20),m);b.position.set(x,y,z);b.castShadow=true;(p||scene).add(b);return b};
+ // floor + walls
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,28),M(0xf1f2ef));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+ const grid=new THREE.GridHelper(28,14,0xcfd5da,0xdfe3e6);grid.position.y=0.01;scene.add(grid);
+ box(30,2.6,0.3,M(0xe4e8eb),0,1.3,-14);box(0.3,2.6,28,M(0xe4e8eb),-15,1.3,0);
+ const rug=new THREE.Mesh(new THREE.PlaneGeometry(14,7),M(0x2c4a5a));rug.rotation.x=-Math.PI/2;rug.position.y=0.02;rug.receiveShadow=true;scene.add(rug);
+ // plants
+ [[-14,-13],[14,-13],[-14,12]].forEach(([x,z])=>{cyl(0.45,0.35,0.8,M(0xffffff),x,0.4,z);const s=new THREE.Mesh(new THREE.SphereGeometry(0.85,16,12),M(0x3d8b4f));s.position.set(x,1.5,z);s.castShadow=true;scene.add(s)});
+ // logo wall
+ const lc=document.createElement('canvas');lc.width=1024;lc.height=256;const g=lc.getContext('2d');g.fillStyle='#16181a';g.fillRect(0,0,1024,256);g.fillStyle='#fff';g.font='bold 110px "IBM Plex Sans Arabic",Tahoma';g.textAlign='center';g.direction='rtl';g.fillText('وهج',512,150);g.font='42px "IBM Plex Sans Arabic",Tahoma';g.fillStyle='#e8251a';g.fillText('للتقنية التعليمية',512,215);
+ const logoTex=new THREE.CanvasTexture(lc);const logo=new THREE.Mesh(new THREE.PlaneGeometry(6,1.5),new THREE.MeshBasicMaterial({map:logoTex}));logo.position.set(0,1.6,-13.8);scene.add(logo);
+ setTimeout(()=>{g.fillStyle='#16181a';g.fillRect(0,0,1024,256);g.fillStyle='#fff';g.font='bold 110px "IBM Plex Sans Arabic",Tahoma';g.fillText('وهج',512,150);g.font='42px "IBM Plex Sans Arabic",Tahoma';g.fillStyle='#e8251a';g.fillText('للتقنية التعليمية',512,215);logoTex.needsUpdate=true},1500);
+ // meeting table
+ const wood=M(0x3b2a20,{roughness:.5});box(10,0.12,3.4,wood,0,0.78,0);[[-4.4,-1.3],[4.4,-1.3],[-4.4,1.3],[4.4,1.3]].forEach(([x,z])=>box(0.14,0.75,0.14,wood,x,0.38,z));
+ const seats=[{x:-6.1,z:0,f:[1,0]}];[-3.6,-1.2,1.2,3.6].forEach(x=>{seats.push({x,z:-2.2,f:[0,1]});seats.push({x,z:2.2,f:[0,-1]})});
+ seats.forEach(s=>{const ch=new THREE.Group();box(0.7,0.1,0.7,M(0x24292e),0,0.48,0,ch);box(0.7,0.7,0.1,M(0x24292e),0,0.85,-0.33,ch);ch.position.set(s.x-s.f[0]*0.15,0,s.z-s.f[1]*0.15);ch.rotation.y=Math.atan2(s.f[0],s.f[1]);scene.add(ch)});
+ // ghutra texture
+ const gc=document.createElement('canvas');gc.width=gc.height=64;const gg=gc.getContext('2d');gg.fillStyle='#fff';gg.fillRect(0,0,64,64);gg.fillStyle='#d42a2a';for(let i=0;i<64;i+=8)for(let j=0;j<64;j+=8)if((i+j)/8%2===0)gg.fillRect(i,j,4,4);
+ const ghT=new THREE.CanvasTexture(gc);ghT.wrapS=ghT.wrapT=THREE.RepeatWrapping;ghT.repeat.set(4,4);
+ // desks layout
+ const deskPos={ceo:[0,-11],prod:[-9,-6],eng:[-3,-6],ux:[3,-6],data:[9,-6],mkt:[-9,6.5],sales:[-3,6.5],cs:[3,6.5],fin:[9,6.5]};
+ const skin=M(0xe2b48f),black=M(0x17181b),white=M(0xf7f7f3);
+ A.forEach((a,i)=>{
+  const [dx,dz]=deskPos[a.id];const dg=new THREE.Group();dg.position.set(dx,0,dz);scene.add(dg);
+  const big=a.id==='ceo';
+  box(big?3:2.2,0.08,1.1,M(0xfafafa),0,0.76,0,dg);[[-1,-0.45],[1,-0.45],[-1,0.45],[1,0.45]].forEach(([x,z])=>box(0.07,0.74,0.07,M(0x9aa3ab),x*(big?1.4:1),0.37,z,dg));
+  box(1.1,0.68,0.06,black,0,1.25,-0.35,dg);box(0.08,0.35,0.08,black,0,0.95,-0.38,dg);
+  const scr=new THREE.MeshStandardMaterial({color:0x1b2a3a,emissive:0x0a1420,emissiveIntensity:1});box(1.0,0.58,0.01,scr,0,1.25,-0.315,dg);
+  box(0.6,0.03,0.22,M(0xd5d9dc),0,0.81,0.05,dg);
+  const cup=cyl(0.07,0.06,0.14,M(a.c),0.8,0.87,0.1,dg);
+  const ch=new THREE.Group();box(0.75,0.1,0.75,M(a.c),0,0.48,0,ch);box(0.75,0.8,0.1,M(a.c),0,0.9,0.36,ch);cyl(0.05,0.05,0.42,M(0x333),0,0.24,0,ch,8);ch.position.set(0,0,1.15);dg.add(ch);
+  W3.desks[a.id]={scr};
+  // person
+  const p=new THREE.Group();
+  const robe=a.k==='m'?white:a.k==='f'?black:M(a.c);
+  cyl(0.3,0.4,0.95,robe,0,0.72,0,p);
+  cyl(0.11,0.1,0.45,a.k==='c'?M(0x2b3a55):robe,-0.15,0.22,0,p,10);cyl(0.11,0.1,0.45,a.k==='c'?M(0x2b3a55):robe,0.15,0.22,0,p,10);
+  const armL=cyl(0.09,0.08,0.6,robe,-0.4,0.85,0.05,p,10),armR=cyl(0.09,0.08,0.6,robe,0.4,0.85,0.05,p,10);armL.rotation.x=armR.rotation.x=-0.7;
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.34,24,18),skin);head.position.y=1.5;head.castShadow=true;p.add(head);
+  if(a.k==='m'){const gh=new THREE.Mesh(new THREE.SphereGeometry(0.37,24,14,0,Math.PI*2,0,Math.PI*0.55),new THREE.MeshStandardMaterial({map:ghT}));gh.position.y=1.52;p.add(gh);
+   const back=box(0.7,0.55,0.08,new THREE.MeshStandardMaterial({map:ghT}),0,1.25,-0.3,p);back.rotation.x=0.15;
+   const ag=new THREE.Mesh(new THREE.TorusGeometry(0.31,0.05,8,24),black);ag.rotation.x=Math.PI/2;ag.position.y=1.72;p.add(ag);
+   const beard=new THREE.Mesh(new THREE.SphereGeometry(0.2,12,8,0,Math.PI*2,Math.PI*0.55,Math.PI*0.45),black);beard.position.set(0,1.42,0.15);p.add(beard)}
+  else if(a.k==='f'){const hj=new THREE.Mesh(new THREE.SphereGeometry(0.38,24,18),black);hj.position.set(0,1.52,-0.04);p.add(hj);
+   const face=new THREE.Mesh(new THREE.CircleGeometry(0.2,20),skin);face.position.set(0,1.5,0.335);p.add(face);
+   cyl(0.3,0.42,0.3,black,0,1.15,0,p)}
+  else{const hair=new THREE.Mesh(new THREE.SphereGeometry(0.36,24,14,0,Math.PI*2,0,Math.PI*0.5),M(0x2a1d16));hair.position.y=1.54;p.add(hair)}
+  [-0.11,0.11].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(0.035,8,6),black);e.position.set(x,1.53,a.k==='f'?0.34:0.32);p.add(e)});
+  p.scale.setScalar(1.05);
+  const home={x:dx,z:dz+1.0,f:[0,-1]};
+  p.position.set(home.x,0,home.z);p.rotation.y=Math.atan2(home.f[0],home.f[1]);scene.add(p);
+  const lb=el('div','lb idle');lb.style.setProperty('--c',a.c);lb.append(el('b',null,a.n),el('span',null,a.d));lb.addEventListener('click',()=>focus(a.id));$('#labels').append(lb);
+  const say=el('div','say hide');say.style.setProperty('--c',a.c);$('#labels').append(say);
+  W3.people[a.id]={g:p,home,seat:seats[i],path:[],arms:[armL,armR],lb,say,state:'idle',ty:0};
+ });
+ W3.scene=scene;W3.cam=cam;W3.controls=controls;W3.renderer=renderer;W3.ok=true;
+ W3.camGoal={pos:new THREE.Vector3(0,21,25),tgt:new THREE.Vector3(0,0,-1)};
+ const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<600?52:38;cam.updateProjectionMatrix()};
+ const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+ const v=new THREE.Vector3();let last=performance.now();
+ const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;
+  for(const id in W3.people){const P=W3.people[id];
+   if(P.path.length){const tg=P.path[0];const dx=tg.x-P.g.position.x,dz=tg.z-P.g.position.z;const d=Math.hypot(dx,dz);const sp=RM?99:4.2*dt;
+    if(d<=sp){P.g.position.x=tg.x;P.g.position.z=tg.z;P.path.shift();if(!P.path.length){P.g.rotation.y=Math.atan2(P.face[0],P.face[1]);if(P.onArrive){const f=P.onArrive;P.onArrive=null;f()}}}
+    else{P.g.position.x+=dx/d*sp;P.g.position.z+=dz/d*sp;P.g.rotation.y=Math.atan2(dx,dz);P.g.position.y=Math.abs(Math.sin(t/110))*0.12}}
+   else{P.g.position.y=(P.state==='working'||P.state==='thinking')&&!RM?Math.abs(Math.sin(t/260+P.ty))*0.04:0;
+    const sw=(P.state==='working')&&!RM?Math.sin(t/90+P.ty)*0.35:0;P.arms[0].rotation.x=-0.7+sw;P.arms[1].rotation.x=-0.7-sw;
+    if(P.state==='talk'&&!RM)P.g.rotation.z=Math.sin(t/200)*0.04;else P.g.rotation.z=0}
+  }
+  if(controls){const idle=performance.now()-W3.hold>4000;if(W3.auto&&idle){cam.position.lerp(W3.camGoal.pos,RM?1:0.04);controls.target.lerp(W3.camGoal.tgt,RM?1:0.05)}controls.update()}
+  renderer.render(scene,cam);
+  const w=stage.clientWidth,h=stage.clientHeight;
+  for(const id in W3.people){const P=W3.people[id];v.set(P.g.position.x,2.35,P.g.position.z).project(cam);
+   const on=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;const x=(1-(v.x*.5+.5))*w,y=(-v.y*.5+.5)*h;
+   P.lb.style.display=on?'':'none';P.lb.style.right=x+'px';P.lb.style.top=y+'px';
+   if(!P.say.classList.contains('hide')){P.say.style.right=x+'px';P.say.style.top=(y-44)+'px'}}
+  requestAnimationFrame(loop)};
+ requestAnimationFrame(loop);
+}
+const SC={idle:[0x1b2a3a,0x0a1420],thinking:[0xffd166,0x8a6a10],working:[0x5bc8ff,0x1a6fa0],done:[0x3fcf8e,0x146a42],talk:[0xff6b5e,0x8a1c14]};
+function state(id,st,act){const lb=document.querySelectorAll('.lb')[A.findIndex(a=>a.id===id)];
+ if(W3.ok){const P=W3.people[id];P.state=st;P.ty=Math.random()*6;const c=SC[st]||SC.idle;const m=W3.desks[id].scr;m.color.setHex(c[0]);m.emissive.setHex(c[1])}
+ if(lb){lb.className='lb '+(st==='done'?'done':st==='idle'?'idle':'');lb.querySelector('span').textContent=act||({idle:byId[id].d,thinking:'يفكر…',working:'يعمل…',done:'سلّم',talk:'يتحدث'}[st])}}
+function focus(id,far){if(!W3.ok)return;W3.hold=0;const P=W3.people[id].g.position;
+ W3.camGoal={pos:new THREE.Vector3(P.x+(far?0:2.2),far?9:5.2,P.z+(far?11:6.5)),tgt:new THREE.Vector3(P.x,1.1,P.z-0.8)}}
+function overview(){if(!W3.ok)return;W3.hold=0;W3.camGoal={pos:new THREE.Vector3(0,21,25),tgt:new THREE.Vector3(0,0,-1)}}
+function meetingView(){if(!W3.ok)return;W3.hold=0;W3.camGoal={pos:new THREE.Vector3(0,10.5,12.5),tgt:new THREE.Vector3(0,0.6,0)}}
+function walk(id,toSeat){return new Promise(res=>{if(!W3.ok)return res();const P=W3.people[id];const from=toSeat?P.home:P.seat,to=toSeat?P.seat:P.home;
+ const aisle=(toSeat?P.home.z:to.z)<0?-4:4.2;P.path=[{x:from.x,z:aisle},{x:to.x,z:aisle},{x:to.x,z:to.z}];P.face=to.f;P.onArrive=res;})}
+function say(id,text,to){if(!W3.ok)return;for(const k in W3.people)W3.people[k].say.classList.add('hide');if(!id)return;
+ const P=W3.people[id];P.say.textContent='';if(to)P.say.append(el('small',null,'إلى '+byId[to].n));P.say.append(document.createTextNode(text.length>90?text.slice(0,88)+'…':text));P.say.classList.remove('hide')}
+function phase(t,s){const p=$('#phase');p.textContent=t;p.append(el('small',null,s))}
+
+/* ================= REPORT DOC ================= */
+const R={};
+function ph(t){return el('p','ph',t)}
+function sec(n,title){const s=el('section','sec');const h=el('h3');h.append(el('i',null,n),document.createTextNode(title));s.append(h);return s}
+function renderDoc(){const D=$('#doc');D.innerHTML='';
+ const hd=el('div','dochead');const l=el('div');l.append(el('div','small mute','وهج للتقنية التعليمية — تقرير مشروع'),el('h2',null,R.project?'التقرير النهائي':'نموذج تقرير المشروع'));
+ const meta=el('div','meta');[['رقم التقرير',R.no||'—'],['التاريخ',R.date||'—'],['المسؤولة','ريم · الرئيسة التنفيذية'],['المشاركون','9 وكلاء'],['مدة العمل',R.dur||'—']].forEach(([k,v])=>{const s=el('span');s.append(document.createTextNode(k+': '),el('b',null,v));meta.append(s)});
+ l.append(meta);const st=el('span','stamp '+(R.final?'ok':R.project?'run':''),R.final?'معتمد':R.project?'قيد الإعداد':'نموذج فارغ');hd.append(l,st);D.append(hd);
+ // 1
+ let s=sec('١','طلب الرئيسة التنفيذية');
+ if(R.project){s.append(el('p','quote',R.project));if(R.plan){const p=R.plan;if(p.request)s.append(el('p',null,p.request));
+  if(p.questions&&p.questions.length){s.append(el('h4',null,'أسئلة يجب أن يجيب عنها الفريق'));const ol=el('ol');p.questions.forEach(q=>ol.append(el('li',null,q)));s.append(ol)}
+  if(p.constraints&&p.constraints.length){s.append(el('h4',null,'القيود'));const ul=el('ul');p.constraints.forEach(q=>ul.append(el('li',null,q)));s.append(ul)}}}
+ else s.append(ph('نص المشروع كما كتبته الرئيسة التنفيذية، والأسئلة المطلوب الإجابة عنها، والقيود.'));D.append(s);
+ // 2
+ s=sec('٢','الهدف وخطة العمل');
+ if(R.plan){s.append(el('p',null,'الهدف: '+R.plan.goal));if(R.plan.plan)s.append(el('p','mute',R.plan.plan))}else s.append(ph('هدف واحد قابل للقياس، وكيف سيُوزَّع العمل.'));D.append(s);
+ // 3
+ s=sec('٣','المهام');const tb=el('table','stack');tb.innerHTML='<thead><tr><th>الموظف</th><th>المهمة</th><th>الحالة</th><th>الأدوات</th></tr></thead>';const bd=el('tbody');
+ A.filter(a=>a.id!=='ceo').forEach(a=>{const tr=el('tr');const n=el('td',null,a.n+' — '+a.d);n.style.color=a.c;n.style.fontWeight='600';
+  const stt=(R.tstat||{})[a.id]||'pending';const tag=el('span','tag '+(stt==='done'?'ok':stt==='run'?'run':''),stt==='done'?'مكتمل':stt==='run'?'قيد العمل':'بانتظار');const tdS=el('td');tdS.append(tag);
+  n.append(el('div','small mute',a.r+' · رمز المهنة '+a.sc));tr.append(n,el('td',null,R.plan?(R.plan.tasks[a.id]||''):'—'),tdS,el('td','mute',a.tl));bd.append(tr)});tb.append(bd);s.append(tb);D.append(s);
+ // 4
+ s=sec('٤','مخرجات الأقسام');const outs=Object.keys(R.outs||{});
+ if(outs.length){const g=el('div','outs');outs.forEach(id=>{const a=byId[id];const c=el('div','out');c.style.setProperty('--c',a.c);c.append(el('b',null,a.n+' — '+a.d),document.createTextNode(R.outs[id]));g.append(c)});s.append(g)}
+ else s.append(ph('ما سلّمه كل قسم: أرقام، قرارات، ومخاطر.'));D.append(s);
+ // 5
+ s=sec('٥','اجتماع المراجعة المباشر');
+ if(R.meet&&R.meet.length){R.meet.forEach(m=>{const w=byId[m.w]||byId.ceo,to=byId[m.t];const r=el('div','mt');const av=el('div','av',w.n[0]);av.style.setProperty('--c',w.c);const t=el('div');t.append(el('small',null,w.n+(to?' ← '+to.n:'')),el('span',null,m.s));r.append(av,t);s.append(r)})}
+ else s.append(ph('من اعترض على من، وبماذا، وكيف حُسم الخلاف.'));D.append(s);
+ // 6
+ s=sec('٦','القرار');const r=R.rep;
+ if(r){s.append(el('div','decision',r.decision||''),el('p',null,r.summary||''));const dg=el('div','dgrid');
+  const blk=(t,v)=>{const d=el('div');d.append(el('h4',null,t));if(Array.isArray(v)){const ul=el('ul');v.forEach(x=>ul.append(el('li',null,x)));d.append(ul)}else d.append(el('p',null,v||'—'));dg.append(d)};
+  blk('الشرط الأساسي',r.condition);blk('التوقيت',r.timing);blk('حُذف من النطاق',r.cut||[]);blk('خارج هذه المرحلة',r.out||[]);s.append(dg);
+  s.append(el('h4',null,'المهام اللاحقة'));const t2=el('table','stack');t2.innerHTML='<thead><tr><th>المسؤول</th><th>المهمة</th><th>الموعد</th></tr></thead>';const b2=el('tbody');
+  (r.actions||[]).forEach(x=>{const a=byId[x.o];const tr=el('tr');const n=el('td',null,a?a.n+' — '+a.d:x.o);if(a){n.style.color=a.c;n.style.fontWeight='600'}const dd=el('td',null,x.d);dd.style.whiteSpace='nowrap';tr.append(n,el('td',null,x.t),dd);b2.append(tr)});t2.append(b2);s.append(t2);
+  s.append(el('h4',null,'المخاطر'));const ul=el('ul');(r.risks||[]).forEach(x=>ul.append(el('li',null,x)));s.append(ul)}
+ else s.append(ph('القرار في جملة، الشرط الأساسي، التوقيت، ما حُذف من النطاق، المهام اللاحقة، والمخاطر.'));D.append(s);
+ const sg=el('div','sign');sg.append(el('div',null,'إعداد: فريق وكلاء وهج'),el('div',null,'اعتماد: ريم · الرئيسة التنفيذية'+(R.final?' ✓':'')));D.append(sg);
+}
+function docText(){const r=R.rep||{},p=R.plan||{};const L=[];
+ L.push('التقرير النهائي — وهج للتقنية التعليمية','رقم التقرير: '+(R.no||'—')+' · التاريخ: '+(R.date||'—'),'','١ طلب الرئيسة التنفيذية',R.project||'—',p.request||'',...(p.questions||[]).map((q,i)=>(i+1)+'. '+q),'القيود: '+(p.constraints||[]).join('، '),'','٢ الهدف: '+(p.goal||'—'),p.plan||'','','٣ المهام');
+ A.filter(a=>a.id!=='ceo').forEach(a=>L.push('- '+a.n+' ('+a.d+'): '+((p.tasks||{})[a.id]||'—')));
+ L.push('','٤ مخرجات الأقسام');for(const id in (R.outs||{}))L.push(byId[id].n+' — '+byId[id].d+':',R.outs[id],'');
+ L.push('٥ اجتماع المراجعة');(R.meet||[]).forEach(m=>L.push('- '+(byId[m.w]||{n:m.w}).n+' ← '+((byId[m.t]||{}).n||'')+': '+m.s));
+ L.push('','٦ القرار: '+(r.decision||'—'),r.summary||'','الشرط الأساسي: '+(r.condition||'—'),'التوقيت: '+(r.timing||'—'),'حُذف من النطاق: '+(r.cut||[]).join('، '),'خارج هذه المرحلة: '+(r.out||[]).join('، '),'المهام اللاحقة:',...(r.actions||[]).map(x=>'- '+(byId[x.o]||{n:x.o}).n+': '+x.t+' ('+x.d+')'),'المخاطر: '+(r.risks||[]).join('، '));
+ return L.join('\n')}
+
+/* ================= RUN ================= */
+function log(id,msg){const f=$('#feed');if(f.dataset.init!=='1'){f.innerHTML='';f.dataset.init='1'}
+ const li=el('li');li.append(el('time',null,new Date().toTimeString().slice(0,5)));const b=el('b',null,(byId[id]?byId[id].n:'النظام')+':');if(byId[id])b.style.color=byId[id].c;li.append(b,el('span',null,msg));f.append(li);f.scrollTop=f.scrollHeight}
+function step(n){[...$('#steps').children].forEach((li,i)=>{li.className=i<n-1?'ok':i===n-1?'on':''})}
+const wait=ms=>new Promise((r,j)=>{const t=setTimeout(r,RM?0:ms);if(ctrl)ctrl.signal.addEventListener('abort',()=>{clearTimeout(t);j(new Error('stop'))},{once:true})});
+function parseJSON(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(t.slice(a,b+1))}
+const team=A.map(a=>`${a.id}: ${a.n} — ${a.r} (${a.p})`).join('\n');
+const CO='شركة «وهج للتقنية التعليمية» السعودية، تخدم المدارس الحكومية والأهلية بمنصات تعلم رقمية وذكاء اصطناعي، وتلتزم بنظام حماية البيانات الشخصية.';
+async function ask(prompt,tier){const r=await sample(prompt,{modelTier:tier||'quick',cache:false,signal:ctrl.signal});return r.text}
+
+async function run(){
+ const project=$('#proj').value.trim();if(!project||running)return;
+ running=true;ctrl=new AbortController();$('#go').disabled=true;$('#stop').classList.remove('hide');
+ const t0=Date.now();for(const k in R)delete R[k];
+ R.project=project;R.no=Math.random().toString(16).slice(2,10);R.date=new Date().toLocaleDateString('ar-SA-u-nu-latn',{year:'numeric',month:'long',day:'numeric'});R.tstat={};R.outs={};
+ A.forEach(a=>state(a.id,'idle'));renderDoc();const live=!!sample;
+ try{
+  step(1);phase('١ · أكلّف الرئيسة التنفيذية بمشروع','ريم تقرأ الطلب وتوزّع المهام');focus('ceo');state('ceo','thinking','تقرأ الطلب ← تكتب الخطة');log('ceo','استلمتُ المشروع: '+project);
+  let plan;
+  if(live){plan=parseJSON(await ask(`أنتِ ريم، الرئيسة التنفيذية في ${CO}\nالفريق:\n${team}\n\nالمشروع: ${project}\n\nحلّلي المشروع ووزّعيه. أعيدي JSON فقط دون أي نص آخر:\n{"goal":"هدف قابل للقياس في جملة","request":"ما تريدينه من الفريق في جملة","questions":["3 أسئلة يجب أن يجيب عنها الفريق"],"constraints":["2-3 قيود"],"plan":"كيف سيسير العمل في جملة","tasks":{"prod":"مهمة محددة","eng":"…","ux":"…","data":"…","mkt":"…","sales":"…","cs":"…","fin":"…"}}`,'default'))}
+  else{await wait(2200);plan=DEMO.plan}
+  R.plan=plan;renderDoc();log('ceo','الهدف: '+plan.goal);state('ceo','done','وزّعت المهام');
+  step(2);phase('٢ · كل موظف في جلسته','وأتابعه لايف');overview();await wait(900);
+  const rest=A.filter(a=>a.id!=='ceo');
+  for(const a of rest){R.tstat[a.id]='run';renderDoc();state(a.id,'working',a.tl);focus(a.id);log(a.id,'بدأ: '+(plan.tasks[a.id]||''));
+   let out;
+   if(live)out=await ask(`أنت ${a.n}، ${a.r} في ${CO} دورك: ${a.p}.\nالمشروع: ${project}\nهدف الرئيسة التنفيذية: ${plan.goal}\nأسئلتها: ${(plan.questions||[]).join(' / ')}\nمهمتك: ${plan.tasks[a.id]}\n\nاكتب مخرجك بالعربية في 3-4 نقاط قصيرة تبدأ كل منها بـ «- » وفيها أرقام أو قرارات عملية، ثم سطر يبدأ بـ «المخاطر:». دون عناوين أو مقدمة أو Markdown. أقل من 90 كلمة.`);
+   else{out=DEMO.out[a.id];await wait(1700)}
+   R.outs[a.id]=out.trim();R.tstat[a.id]='done';renderDoc();state(a.id,'done','سلّم مخرجه');log(a.id,'سلّم مخرجه.')}
+  step(3);phase('٣ · اجتماع مراجعة مباشر','يتحركون إلى طاولة الاجتماعات');meetingView();log('ceo','الجميع إلى طاولة الاجتماع.');
+  const walking=Promise.all(A.map(a=>walk(a.id,true)));
+  let mr;
+  if(live){const all=rest.map(a=>`[${a.id}] ${a.n} (${a.d}):\n${R.outs[a.id]}`).join('\n\n');
+   const q=ask(`في ${CO}\nالمشروع: ${project}\nالهدف: ${plan.goal}\nأسئلة الرئيسة: ${(plan.questions||[]).join(' / ')}\nالقيود: ${(plan.constraints||[]).join(' / ')}\n\nمخرجات الأقسام:\n${all}\n\nالفريق:\n${team}\n\nحاكِ اجتماع مراجعة واقعياً يعترض فيه الوكلاء على مخرجات بعضهم بنقاط محددة ويرد المخاطَب، ثم قرار الرئيسة. أعد JSON فقط:\n{"meeting":[{"w":"معرّف المتحدث","t":"معرّف المخاطَب","s":"جملة واحدة قصيرة"}],"rep":{"decision":"القرار في جملة","summary":"ملخص في جملتين","condition":"الشرط الأساسي للتنفيذ","timing":"التوقيت","cut":["ما حُذف من النطاق"],"out":["ما هو خارج هذه المرحلة"],"actions":[{"o":"معرّف المسؤول","t":"المهمة","d":"الموعد مثل الأسبوع 3"}],"risks":["خطر"]}}\nاجعل meeting من 6 إلى 8 مداخلات وactions من 5 إلى 8. المعرّفات من: ${A.map(a=>a.id).join(', ')}.`,'default');
+   [mr]=await Promise.all([q.then(parseJSON),walking])}
+  else{await walking;mr={meeting:DEMO.meet,rep:DEMO.rep}}
+  R.meet=[];
+  for(const m of mr.meeting||[]){const w=byId[m.w]?m.w:'ceo';A.forEach(a=>{if(W3.ok&&W3.people[a.id].state==='talk')state(a.id,'done','في الاجتماع')});
+   state(w,'talk');say(w,m.s,byId[m.t]?m.t:null);log(w,m.s);R.meet.push(m);renderDoc();await wait(2600)}
+  say(null);
+  step(4);phase('٤ · التقرير النهائي في مكتبي','ريم تعتمد القرار');state('ceo','talk','تعتمد القرار');R.rep=mr.rep;renderDoc();await wait(1500);
+  A.forEach(a=>state(a.id,'done','عاد لمكتبه'));await Promise.all(A.map(a=>walk(a.id,false)));
+  R.final=true;R.dur=Math.max(1,Math.round((Date.now()-t0)/60000))+' دقيقة';renderDoc();step(5);overview();phase('سلّموني التقرير','اقرئيه أسفل الصفحة');log('ceo','التقرير النهائي جاهز ومعتمد.');
+  $('#doc').scrollIntoView({behavior:RM?'auto':'smooth'});
+ }catch(e){say(null);if(e&&(e.message==='stop'||e.name==='AbortError'))log('','أُوقف التشغيل.');
+  else if(e&&e.code==='rate_limited')log('','وصلتِ إلى حد الطلبات مؤقتاً، حاولي بعد قليل.');
+  else log('','تعذّر إكمال الخطوة: '+((e&&e.message)||'خطأ غير معروف'));
+  if(W3.ok)A.forEach(a=>{const P=W3.people[a.id];P.path=[];P.g.position.set(P.home.x,0,P.home.z);P.g.rotation.y=Math.PI;state(a.id,'idle')})}
+ running=false;$('#go').disabled=false;$('#stop').classList.add('hide')}
+
+/* init */
+renderDoc();
+try{buildScene()}catch(e){$('#stage').append(el('div','nogl','تعذّر عرض المشهد ثلاثي الأبعاد. بقية الصفحة تعمل.'))}
+const pr=$('#presets');PRE.forEach(p=>{const b=el('button','chip',p.length>44?p.slice(0,42)+'…':p);b.title=p;b.addEventListener('click',()=>{$('#proj').value=p});pr.append(b)});
+$('#proj').value=PRE[0];
+$('#go').addEventListener('click',run);$('#stop').addEventListener('click',()=>{if(ctrl)ctrl.abort()});
+$('#camb').addEventListener('click',()=>{W3.hold=0;overview()});
+$('#copy').addEventListener('click',async()=>{const b=$('#copy');try{await navigator.clipboard.writeText(docText());b.textContent='نُسخ ✓'}catch(e){b.textContent='تعذّر النسخ'}setTimeout(()=>b.textContent='نسخ التقرير',1800)});
+const setMode=on=>{$('#mdot').classList.toggle('on',on);$('#mtxt').textContent=on?'وضع حي — الوكلاء يعملون بـ Claude':'وضع العرض — تشغيل بمخرجات جاهزة'};
+(async()=>{try{if(window.claude&&claude.use)sample=await claude.use('sample')}catch(e){sample=null}setMode(!!sample)})();
+setTimeout(()=>{if(!sample)setMode(false)},400);
+}
+</script>
+</body>
+</html>
