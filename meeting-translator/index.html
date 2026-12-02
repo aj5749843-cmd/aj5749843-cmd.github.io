@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مترجم الاجتماعات الذكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm working tool on a meeting table, readable from across it
+   IDEA: the table between two delegations: one key on each side, shared board in the middle
+   PICTURE: two talk keys facing each other around the live translation, with optional board and map below
+   COLOUR and TYPE: white ground, ink, on-air red for me, deep teal for them; IBM Plex Sans Arabic
+   LAYOUT: bar (language + three optional switches), table (keys + live text + cultural whisper), agreement board, visual map, log */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121418);--panel:light-dark(#f2f3f5,#1b1e24);--ink:light-dark(#16181d,#eef0f3);--mute:light-dark(#5b6472,#9aa3b0);--line:light-dark(#dde0e5,#2b3038);--me:#d93d29;--them:light-dark(#0f6b6f,#3fb6b9);--note:light-dark(#fff6d6,#2d2812);--noteInk:light-dark(#5c4400,#f1d77a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:20px;margin:0}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+select,textarea,button,input{font:inherit;color:inherit}
+select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 12px;font-size:16px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.sw{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:8px 14px;cursor:pointer;min-height:48px;background:var(--bg)}
+.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw .k{width:38px;height:22px;border-radius:11px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sw .k::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:inset-inline-start .2s}
+.sw input:checked+.k{background:var(--ink)}
+.sw input:checked+.k::after{inset-inline-start:19px}
+.sw input:focus-visible+.k{outline:3px solid var(--me);outline-offset:2px}
+.sw b{display:block;font-size:15px}.sw small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.table{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) minmax(0,200px);gap:clamp(14px,2.5vw,28px);margin-top:20px;background:var(--panel);border-radius:22px;padding:clamp(16px,3vw,30px);align-items:center}
+.side{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.key{position:relative;width:min(160px,38vw);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;color:#fff;display:grid;place-items:center;box-shadow:0 12px 26px #0003,inset 0 -6px 0 #0003;transition:transform .15s}
+.key:active{transform:scale(.97)}
+.key svg{width:36%;height:36%}
+.key.me{background:radial-gradient(circle at 35% 30%,#ffffff2a,transparent 60%),var(--me)}
+.key.them{background:radial-gradient(circle at 35% 30%,#ffffff2a,transparent 60%),var(--them)}
+.key.on::before,.key.on::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:3px solid currentColor;opacity:.5;animation:ring 1.6s infinite}
+.key.me.on{color:#fff}.key.me.on::before,.key.me.on::after{border-color:var(--me)}
+.key.them.on::before,.key.them.on::after{border-color:var(--them)}
+.key.on::after{animation-delay:.8s}
+.key:disabled{opacity:.35;cursor:not-allowed}
+@keyframes ring{from{transform:scale(.92);opacity:.6}to{transform:scale(1.2);opacity:0}}
+.who{font-weight:700;font-size:15px}.who small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.live{display:flex;flex-direction:column;gap:12px}
+.lbl{font-size:13px;color:var(--mute);font-weight:500;margin:0 0 4px;display:flex;justify-content:space-between;gap:8px}
+.src{min-height:52px;font-size:17px;background:var(--bg);border-radius:12px;padding:10px 14px;border:1px solid var(--line)}
+.src .p{color:var(--mute)}
+.out{min-height:110px;font-size:clamp(22px,2.6vw,30px);line-height:1.4;font-weight:500;background:var(--bg);border-radius:12px;padding:16px;border:2px solid var(--ink);transition:transform .4s}
+.out.flip{transform:rotate(180deg)}
+.out:empty::before,.src:empty::before{content:attr(data-empty);color:var(--mute);font-size:16px;font-weight:400}
+.whisper{background:var(--note);color:var(--noteInk);border-radius:12px;padding:12px 14px;font-size:16px;display:flex;gap:10px;align-items:flex-start}
+.whisper[hidden]{display:none}
+.whisper svg{flex:none;width:20px;height:20px;margin-top:3px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px;cursor:pointer;font-weight:500}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.sm{min-height:36px;padding:0 10px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--me);outline-offset:2px}
+.type{display:flex;gap:8px}
+textarea{flex:1;min-height:46px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px}
+.msg{color:var(--me);font-size:14px;min-height:1.4em;margin:0}
+.status{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--mute);margin-top:10px}
+.status span{background:var(--panel);border-radius:999px;padding:4px 12px}.status .bad{color:var(--me)}
+.head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.thinking{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:start;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.tx{direction:ltr;text-align:left}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;white-space:nowrap}
+.pill.agreed{background:var(--ink);color:var(--bg)}.pill.proposed{border:1px solid var(--line);color:var(--mute)}
+.ck{display:flex;gap:6px;flex-wrap:wrap}
+.ck button{min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--bg);padding:0 10px;cursor:pointer;font-size:13px;white-space:nowrap}
+.ck button[aria-pressed=true].m{background:var(--me);border-color:var(--me);color:#fff}
+.ck button[aria-pressed=true].t{background:var(--them);border-color:var(--them);color:#fff}
+.x{border:0;background:none;cursor:pointer;color:var(--mute);min-width:36px;min-height:36px;font-size:18px}
+.empty{color:var(--mute);padding:18px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+.map{display:flex;flex-direction:column;align-items:center;gap:0}
+.hub{background:var(--ink);color:var(--bg);border-radius:18px;padding:14px 22px;text-align:center;max-width:520px}
+.hub b{display:block;font-size:20px}.hub span{display:block;opacity:.8;direction:ltr}
+.stem{width:2px;height:22px;background:var(--line)}
+.branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;width:100%;border-top:2px solid var(--line);padding-top:22px;position:relative}
+.br{border-radius:14px;border:1px solid var(--line);padding:14px;background:var(--bg);position:relative}
+.br::before{content:"";position:absolute;top:-23px;inset-inline-start:50%;width:2px;height:22px;background:var(--line)}
+.br .bh{border-radius:10px;padding:8px 10px;margin-bottom:10px;background:var(--panel)}
+.br .bh b{display:block}.br .bh span,.br li span{display:block;color:var(--mute);font-size:14px;direction:ltr;text-align:right}
+.br ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.br li{border-inline-start:3px solid var(--them);padding-inline-start:10px}
+.br:nth-child(3n+2) li{border-color:var(--me)}.br:nth-child(3n) li{border-color:var(--ink)}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.log li{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.log .w{font-size:12px;font-weight:700;color:var(--them)}.log .w.me{color:var(--me)}
+.log .s{color:var(--mute);font-size:15px}
+.log .n{font-size:14px;color:var(--noteInk);background:var(--note);border-radius:8px;padding:4px 8px;margin-top:4px}
+details.sets{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:4px 16px 12px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.sgrid label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.sgrid input{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px;color:var(--ink)}
+.sets a{color:var(--them)}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.set{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:14px;color:var(--mute);margin-top:14px}
+.set label{display:flex;gap:8px;align-items:center}
+@media(max-width:820px){.table{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.live{grid-column:1/-1;grid-row:2}}
+@media(max-width:600px){table{font-size:14px}thead{display:none}tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}td{border:0;padding:3px 0}td.tx{text-align:right}}
+@media(prefers-reduced-motion:reduce){.key.on::before,.key.on::after{animation:none}.out{transition:none}}
+</style>
+</head>
+<body>
+<div class="band">
+  <div class="top">
+    <div>
+      <h1>مترجم الاجتماعات الذكي</h1>
+      <p class="sub">حضورياً: ضعي الجهاز في منتصف الطاولة. أونلاين: زرّك يدبلج كلامك، وزرّهم يترجم كلامهم لكِ. والميزات الإضافية تشغّلينها حسب الاجتماع.</p>
+    </div>
+    <select id="lang" aria-label="لغة الطرف الآخر"></select>
+  </div>
+  <div class="opts" role="group" aria-label="الميزات الاختيارية">
+    <label class="sw"><input type="checkbox" id="oCult"><span class="k"></span><span><b>المترجم الثقافي</b><small>يكشف المعنى الخفي ويهذّب صياغتك لثقافتهم</small></span></label>
+    <label class="sw"><input type="checkbox" id="oAgree"><span class="k"></span><span><b>لوحة الاتفاق</b><small>بنود متفق عليها باللغتين، يؤكدها الطرفان</small></span></label>
+    <label class="sw"><input type="checkbox" id="oMap"><span class="k"></span><span><b>الخريطة المرئية</b><small>أفكار الحوار تتشكّل مخططاً باللغتين</small></span></label>
+  </div>
+
+  <section class="table">
+    <div class="side">
+      <button class="key me" id="kMe" aria-label="أنا أتكلم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>
+      <div class="who">أنا<small>أتكلم بالعربية</small></div>
+    </div>
+    <div class="live">
+      <div><p class="lbl"><span id="srcL">الكلام الأصلي</span><span id="state"></span></p><div class="src" id="src" data-empty="اضغطي زرّك أو زرّهم، تكلّموا، ثم اضغطوا مرة أخرى"></div></div>
+      <div><p class="lbl"><span id="outL">الترجمة</span></p><div class="out" id="out" data-empty="تظهر الترجمة هنا كبيرة ليقرأها الجميع"></div></div>
+      <div class="whisper" id="whisper" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><div><b>همسة ثقافية: </b><span id="whisperT"></span></div></div>
+      <div class="row">
+        <button class="btn" id="replay" disabled>🔁 إعادة النطق</button>
+        <button class="btn" id="flip" disabled>↻ اقلب الشاشة لهم</button>
+        <button class="btn" id="stopV">إيقاف الصوت</button>
+      </div>
+      <div class="type"><textarea id="txt" rows="1" placeholder="أو اكتبي جملتك بالعربية ثم Enter…"></textarea><button class="btn pri" id="send">ترجمة</button></div>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+    <div class="side">
+      <button class="key them" id="kThem" aria-label="الطرف الآخر يتكلم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>
+      <div class="who" id="themWho">هم<small>English</small></div>
+    </div>
+  </section>
+  <div class="status" id="status"></div>
+  <details class="sets" id="setBox">
+    <summary>⚙️ الإعدادات: مفتاح الترجمة</summary>
+    <div class="sgrid">
+      <label>المزوّد<select id="sProv"><option value="gemini">Google Gemini (فيه استخدام مجاني)</option><option value="claude">Claude من Anthropic</option></select></label>
+      <label>مفتاح API<input id="sKey" type="password" autocomplete="off" dir="ltr" placeholder="الصقي المفتاح هنا"></label>
+      <label>النموذج (اختياري)<input id="sModel" dir="ltr"></label>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="sSave">حفظ وتجربة</button><button class="btn" id="sForget">حذف المفتاح</button></div>
+    <p class="sub" id="sMsg" role="status"></p>
+    <div class="sub" id="sHelp">
+      <p data-p="gemini">احصلي على مفتاح من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> ← Create API key.</p>
+      <p data-p="claude" hidden>احصلي على مفتاح من <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Anthropic Console</a> (يتطلب رصيداً مدفوعاً).</p>
+      <p>🔒 المفتاح يُحفظ في هذا المتصفح فقط، ولا يُرسل إلا إلى المزوّد الذي اخترتِه. كل شخص يفتح الصفحة يحتاج مفتاحه الخاص.</p>
+    </div>
+  </details>
+</div>
+
+<div class="band" id="agreeBand" hidden>
+  <div class="head"><h2>لوحة الاتفاق</h2><div class="row"><span class="thinking" id="aThink"></span><button class="btn sm" id="aAdd">+ بند يدوي</button></div></div>
+  <div id="agree"></div>
+</div>
+
+<div class="band" id="mapBand" hidden>
+  <div class="head"><h2>الخريطة المرئية للحوار</h2><span class="thinking" id="mThink"></span></div>
+  <div id="map"></div>
+</div>
+
+<div class="band">
+  <div class="head"><h2>المحضر والسجل</h2><div class="row"><button class="btn pri" id="minutes">نسخ المحضر ثنائي اللغة</button><button class="btn" id="clear">اجتماع جديد</button></div></div>
+  <details><summary>سجل الحوار (<span id="logN">0</span>)</summary><ul class="log" id="log"></ul></details>
+  <div class="set">
+        <label>السرعة <input type="range" id="rate" min="0.7" max="1.5" step="0.1" value="1"></label>
+    <label><input type="checkbox" id="sayThem" checked> انطق ترجمة كلامي لهم</label>
+    <label><input type="checkbox" id="sayMe"> انطق ترجمة كلامهم لي (بسمّاعة الأذن)</label>
+  </div>
+</div>
+
+<script>
+{
+const LANGS=[['en','English','الإنجليزية','en','Western/international business'],['zh','Mandarin Chinese (Simplified)','الصينية','zh-CN','Chinese business'],['ja','Japanese','اليابانية','ja','Japanese business'],['ko','Korean','الكورية','ko','Korean business'],['fr','French','الفرنسية','fr','French business'],['de','German','الألمانية','de','German business'],['es','Spanish','الإسبانية','es','Spanish/Latin business'],['it','Italian','الإيطالية','it','Italian business'],['pt','Portuguese','البرتغالية','pt-BR','Brazilian/Portuguese business'],['ru','Russian','الروسية','ru','Russian business'],['tr','Turkish','التركية','tr','Turkish business'],['hi','Hindi','الهندية','hi','Indian business'],['ur','Urdu','الأردية','ur','Pakistani business'],['id','Indonesian','الإندونيسية','id','Indonesian business'],['ms','Malay','الملايوية','ms','Malaysian business']].map(([k,en,ar,code,cul])=>({k,en,ar,code,cul,rtl:k==='ur',rec:{en:'en-US',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR',fr:'fr-FR',de:'de-DE',es:'es-ES',it:'it-IT',pt:'pt-BR',ru:'ru-RU',tr:'tr-TR',hi:'hi-IN',ur:'ur-PK',id:'id-ID',ms:'ms-MY'}[k]}));
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const S={lang:store.get('ip-lang')||'en',dir:null,listening:false,finals:[],partial:'',log:[],agree:[],removed:[],conf:{},map:null,last:null};
+let dict=null,tts=null,ask=null,chain=Promise.resolve();
+const L=()=>LANGS.find(l=>l.k===S.lang)||LANGS[0];
+const opt=k=>$(k).checked;
+
+$('lang').innerHTML=LANGS.map(l=>`<option value="${l.k}">${l.ar} · ${l.en.split(' (')[0]}</option>`).join('');
+if(!LANGS.some(l=>l.k===S.lang))S.lang='en';$('lang').value=S.lang;
+['oCult','oAgree','oMap'].forEach(k=>{$(k).checked=store.get('ip-'+k)==='1'});
+
+function msg(t){$('msg').textContent=t||''}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function applyLang(){const l=L();const s=$('themWho');s.textContent='هم';s.append(el('small',null,l.en.split(' (')[0]))}
+function applyOpts(){$('agreeBand').hidden=!opt('oAgree');$('mapBand').hidden=!opt('oMap');renderAgree();renderMap()}
+function setKeys(){
+ $('kMe').classList.toggle('on',S.listening&&S.dir==='me');$('kThem').classList.toggle('on',S.listening&&S.dir==='them');
+ $('kMe').disabled=S.listening&&S.dir!=='me';$('kThem').disabled=S.listening&&S.dir!=='them';
+ $('state').textContent=S.listening?(S.dir==='me'?'● أستمع إليكِ':'● أستمع إليهم'):'';
+}
+function showSrc(){const s=$('src');s.textContent='';s.dir=S.dir==='them'&&!L().rtl?'ltr':'rtl';s.append(el('span',null,S.finals.join(' ')),el('span','p',(S.finals.length?' ':'')+S.partial))}
+
+function ctxText(){return S.log.slice(-8).map(e=>(e.dir==='me'?'Saudi host (Arabic): ':'Guest ('+L().en+'): ')+e.src+(e.out?' => '+e.out:'')).join('\n')}
+
+async function translate(text,dir){
+ text=text.trim();if(!text)return;
+ if(!ask){msg('أدخلي مفتاح الترجمة من «الإعدادات» أولاً.');$('setBox').open=true;return}
+ const l=L(),cult=opt('oCult');
+ const toTarget=dir==='me';
+ const prompt=`You are a professional live interpreter at an in-person meeting between a Saudi education supervisor (Arabic) and ${l.en} speakers.
+Translate the speech below ${toTarget?`from Arabic into ${l.en}`:`from ${l.en} into clear, natural Modern Standard Arabic`}.
+It is speech-recognition output: silently fix obvious recognition mistakes; keep names and numbers.${toTarget&&cult?`
+Adapt the wording to ${l.cul} etiquette: appropriate honorifics, politeness level and indirectness, without changing the substance.`:''}
+Output ONLY the translation.${S.log.length?`\n\nConversation so far (context only):\n${ctxText()}`:''}
+
+Speech:
+${text}`;
+ const e={dir,src:text,out:'',note:'',lang:S.lang,time:new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})};
+ S.log.push(e);renderLog();
+ $('out').classList.remove('flip');$('out').textContent='';$('out').dir=toTarget?(l.rtl?'rtl':'ltr'):'rtl';
+ $('outL').textContent=toTarget?'الترجمة لهم ('+l.ar+')':'الترجمة لكِ (العربية)';
+ $('whisper').hidden=true;
+ try{
+  const r=await ask(prompt,{modelTier:'quick',cache:false,onText:({text})=>{if(text&&text!=='Thinking...'){e.out=text;$('out').textContent=text}}});
+  e.out=(r.text||'').trim();$('out').textContent=e.out;S.last=e;$('replay').disabled=false;$('flip').disabled=!toTarget;renderLog();msg('');
+  if(toTarget?$('sayThem').checked:$('sayMe').checked)speak(e);
+  if(cult||opt('oAgree')||opt('oMap'))queueAnalysis(e);
+ }catch(err){
+  S.log.splice(S.log.indexOf(e),1);renderLog();
+  if(err&&(err.code==='auth'||err.code==='nokey')){msg(err.code==='nokey'?'أدخلي مفتاح الترجمة من «الإعدادات» أولاً.':'المفتاح غير صحيح أو انتهت صلاحيته. راجعي الإعدادات.');$('setBox').open=true}
+  else if(err&&err.code==='rate_limited')msg('طلبات كثيرة متتالية، انتظري ثواني.');
+  else msg('تعذّرت الترجمة: '+((err&&err.message)||'خطأ غير معروف'));
+ }
+}
+
+function parseJSON(t){if(t&&typeof t==='object')return t;const s=String(t||'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('nojson');return JSON.parse(s.slice(a,b+1))}
+
+function queueAnalysis(e){chain=chain.then(()=>analyse(e)).catch(()=>{})}
+async function analyse(e){
+ const l=L(),cult=opt('oCult'),ag=opt('oAgree'),mp=opt('oMap');
+ if(!ask||!(cult||ag||mp))return;
+ const busy=t=>{$('aThink').textContent=ag?t:'';$('mThink').textContent=mp?t:''};busy('يحدّث…');
+ const keys=[];
+ if(cult)keys.push(e.dir==='them'?`"note": a short Arabic whisper for the Saudi host explaining any hidden meaning, ${l.cul} cultural signal, politeness code or implied intent in the guest's latest words (e.g. "we will consider it" may mean a polite no). Empty string "" if nothing notable.`:`"note": a short Arabic note telling the host what you softened or adapted for ${l.cul} etiquette in her latest words, or a brief cultural tip about how it may be received. Empty string "" if nothing notable.`);
+ if(ag)keys.push(`"agreements": the COMPLETE updated list of decisions, commitments, action items and agreed points so far, as [{"ar":"Arabic","tx":"${l.en}","status":"proposed"|"agreed"}]. "agreed" only when both sides clearly accepted. Keep existing items' wording unless refined; merge duplicates; max 12. Never re-add these removed items: ${JSON.stringify(S.removed)}`);
+ if(mp)keys.push(`"map": a visual map of the discussion: {"topic":{"ar":"","tx":""},"branches":[{"ar":"","tx":"","items":[{"ar":"","tx":""}]}]}. 2-6 branches, each 1-5 short items (max 6 words each). Update the current map; keep its structure stable.`);
+ const prompt=`You support a Saudi Arabic-speaking education supervisor in an in-person meeting with ${l.en}-speaking guests.
+Conversation so far:
+${ctxText()}
+
+Latest utterance by ${e.dir==='me'?'the host':'the guest'}: ${e.src}
+Its translation: ${e.out}
+${ag?`\nCurrent agreements: ${JSON.stringify(S.agree.map(a=>({ar:a.ar,tx:a.tx,status:a.status})))}`:''}${mp&&S.map?`\nCurrent map: ${JSON.stringify(S.map)}`:''}
+
+Reply with ONLY a JSON object with these keys:
+${keys.map(k=>'- '+k).join('\n')}`;
+ try{
+  const r=typeof ask.json==='function'?await ask.json(prompt,{modelTier:'default',cache:false}):parseJSON((await ask(prompt,{modelTier:'default',cache:false})).text);
+  const v=parseJSON(r);
+  if(cult&&typeof v.note==='string'&&v.note.trim()){e.note=v.note.trim();if(S.last===e){$('whisperT').textContent=e.note;$('whisper').hidden=false}renderLog()}
+  if(ag&&Array.isArray(v.agreements)){S.agree=v.agreements.filter(a=>a&&a.ar).slice(0,12).map(a=>({ar:String(a.ar),tx:String(a.tx||''),status:a.status==='agreed'?'agreed':'proposed'}));renderAgree()}
+  if(mp&&v.map&&v.map.topic){S.map=v.map;renderMap()}
+ }catch(err){if(err&&err.code==='rate_limited')msg('التحليل متوقف لحظات بسبب كثرة الطلبات.')}
+ busy('');
+}
+
+const confKey=a=>a.ar.trim();
+function renderAgree(){
+ const box=$('agree');box.textContent='';if(!opt('oAgree'))return;
+ if(!S.agree.length){box.append(el('div','empty','ستظهر هنا البنود والقرارات والمهام تلقائياً أثناء الحوار.'));return}
+ const t=el('table');t.innerHTML='<thead><tr><th>البند</th><th>'+L().en.split(' (')[0]+'</th><th>الحالة</th><th>التأكيد</th><th></th></tr></thead>';
+ const tb=el('tbody');
+ S.agree.forEach((a,i)=>{
+  const tr=el('tr');const c=S.conf[confKey(a)]||{};
+  const st=el('td');const both=c.m&&c.t;st.append(el('span','pill '+(both||a.status==='agreed'?'agreed':'proposed'),both?'مؤكَّد من الطرفين':a.status==='agreed'?'متفق عليه':'مقترح'));
+  const ck=el('td');const d=el('div','ck');
+  [['m','✓ أنا'],['t','✓ '+(L().k==='en'?'Confirmed':'OK')]].forEach(([k,lab])=>{const b=el('button',k,lab);b.setAttribute('aria-pressed',!!c[k]);b.onclick=()=>{const cc=S.conf[confKey(a)]||(S.conf[confKey(a)]={});cc[k]=!cc[k];renderAgree()};d.append(b)});ck.append(d);
+  const del=el('td');const x=el('button','x','×');x.setAttribute('aria-label','حذف البند');x.onclick=()=>{S.removed.push(a.ar);S.agree.splice(i,1);renderAgree()};del.append(x);
+  const tx=el('td','tx',a.tx);if(L().rtl)tx.style.direction='rtl';
+  tr.append(el('td',null,a.ar),tx,st,ck,del);tb.append(tr)});
+ t.append(tb);box.append(t);
+}
+function renderMap(){
+ const box=$('map');box.textContent='';if(!opt('oMap'))return;
+ if(!S.map){box.append(el('div','empty','ستتشكّل خريطة الأفكار هنا بعد أول جملتين أو ثلاث.'));return}
+ const m=el('div','map');const hub=el('div','hub');hub.append(el('b',null,S.map.topic.ar||''),el('span',null,S.map.topic.tx||''));
+ const br=el('div','branches');
+ (S.map.branches||[]).slice(0,6).forEach(b=>{const c=el('div','br');const h=el('div','bh');h.append(el('b',null,b.ar||''),el('span',null,b.tx||''));const ul=el('ul');(b.items||[]).slice(0,5).forEach(it=>{const li=el('li',null,it.ar||'');li.append(el('span',null,it.tx||''));ul.append(li)});c.append(h,ul);br.append(c)});
+ m.append(hub,el('div','stem'),br);box.append(m);
+}
+function renderLog(){
+ const ul=$('log');ul.textContent='';$('logN').textContent=S.log.length;
+ S.log.slice().reverse().forEach(e=>{const li=el('li');li.append(el('div','w'+(e.dir==='me'?' me':''),(e.dir==='me'?'أنا':'هم')+' · '+e.time));const s=el('div','s',e.src);s.dir='auto';const o=el('div',null,e.out||'…');o.dir='auto';li.append(s,o);if(e.note)li.append(el('div','n','همسة: '+e.note));
+  const b=el('button','btn sm','🔊');b.setAttribute('aria-label','إعادة النطق');b.onclick=()=>speak(e);li.append(b);ul.append(li)});
+}
+
+async function speak(e){
+ if(!e||!e.out)return;
+ const code=e.dir==='me'?(LANGS.find(l=>l.k===e.lang)||L()).code:'ar';const rate=+$('rate').value;
+ if(tts){try{await tts.speak(e.out,{voice,rate,language:code})}catch(err){if(err&&err.code==='busy')msg('أوقفي الميكروفون أولاً ثم أعيدي النطق.');else if(err&&err.code==='not_granted'){tts=null;status()}}}
+ else if('speechSynthesis' in window){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(e.out);u.lang=code;u.rate=rate;const base=code.split('-')[0];const vs=speechSynthesis.getVoices();const v=vs.find(v=>v.lang.replace('_','-')===code)||vs.find(v=>v.lang.toLowerCase().startsWith(base));if(v)u.voice=v;speechSynthesis.speak(u)}catch(_){msg('النطق غير متاح في هذا المتصفح.')}}
+}
+
+function flush(){const t=(S.finals.join(' ')+' '+S.partial).trim();const d=S.dir;S.finals=[];S.partial='';if(t)translate(t,d)}
+function talk(dir){
+ if(!dict){msg('الميكروفون غير متاح هنا: افتحي الصفحة في Chrome أو Edge، أو اكتبي.');return}
+ if(!S.listening){
+  S.dir=dir;S.finals=[];S.partial='';showSrc();msg('');
+  if(tts)try{tts.stop()}catch(_){};if('speechSynthesis' in window)speechSynthesis.cancel();
+  dict.start(dir==='me'?'ar-SA':L().rec).catch(err=>{S.listening=false;setKeys();if(err&&err.code==='not_granted'){msg('لم يُسمح بالميكروفون. اسمحي به من أيقونة القفل بجانب عنوان الصفحة، أو اكتبي.')}else msg('تعذّر تشغيل الميكروفون، اضغطي مرة أخرى.')});
+  S.listening=true;setKeys();
+ }else if(S.dir===dir){S.listening=false;setKeys();dict.stop().catch(()=>{}).then(flush)}
+}
+
+function status(){const it=[[dict,'الميكروفون'],[cfg.key,'مفتاح الترجمة'],[tts||('speechSynthesis' in window),'النطق']];$('status').innerHTML=it.map(([ok,n])=>`<span class="${ok?'':'bad'}">${ok?'✓':'✕'} ${n}${ok?'':(n==='مفتاح الترجمة'?' غير مُدخل: افتحي الإعدادات':' غير متاح: استخدمي Chrome أو Edge')}</span>`).join('')}
+
+function minutes(){
+ const l=L();const d=new Date().toLocaleDateString('ar-SA');let t=`محضر اجتماع / Meeting minutes — ${d}\n\n`;
+ if(S.agree.length){t+='البنود المتفق عليها / Agreed points\n';S.agree.forEach((a,i)=>{const c=S.conf[confKey(a)]||{};t+=`${i+1}. ${a.ar}\n   ${a.tx}\n   [${c.m&&c.t?'مؤكد من الطرفين / Confirmed by both':a.status==='agreed'?'متفق عليه / Agreed':'مقترح / Proposed'}]\n`});t+='\n'}
+ if(S.map){t+=`محاور النقاش / Discussion map: ${S.map.topic.ar} / ${S.map.topic.tx}\n`;(S.map.branches||[]).forEach(b=>{t+=`- ${b.ar} / ${b.tx}\n`;(b.items||[]).forEach(it=>t+=`   • ${it.ar} / ${it.tx}\n`)});t+='\n'}
+ t+='سجل الحوار / Transcript\n';S.log.forEach(e=>{t+=`[${e.time}] ${e.dir==='me'?'المضيف / Host':'الضيف / Guest'}: ${e.src}\n   → ${e.out}\n`});
+ return t;
+}
+
+const DEF={gemini:'gemini-3.5-flash-lite',claude:'claude-haiku-5-5'};
+const cfg={provider:store.get('mt-provider')||'gemini',key:store.get('mt-key')||'',model:store.get('mt-model')||''};
+function apiErr(st,m){const e=new Error(m||('HTTP '+st));e.code=(st===401||st===403||(st===400&&/api.?key/i.test(m||'')))?'auth':st===429?'rate_limited':'http';return e}
+async function llm(prompt){
+ if(!cfg.key){const e=new Error('no key');e.code='nokey';throw e}
+ const model=cfg.model||DEF[cfg.provider];let r,j;
+ if(cfg.provider==='claude'){
+  r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:2000,messages:[{role:'user',content:prompt}]})});
+  j=await r.json().catch(()=>({}));
+  if(!r.ok)throw apiErr(r.status,j.error&&j.error.message);
+  return (j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+ }
+ r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}]})});
+ j=await r.json().catch(()=>({}));
+ if(!r.ok)throw apiErr(r.status,j.error&&j.error.message);
+ const c=j.candidates&&j.candidates[0];
+ return c&&c.content&&c.content.parts?c.content.parts.map(p=>p.text||'').join(''):'';
+}
+function makeDict(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+ let rec=null,endRes=null,cbP=()=>{},cbF=()=>{},cbS=()=>{};
+ return{
+  onPartial(f){cbP=f},onFinal(f){cbF=f},onState(f){cbS=f},
+  start(lang){return new Promise((res,rej)=>{
+   rec=new SR();rec.lang=lang;rec.continuous=true;rec.interimResults=true;
+   rec.onstart=()=>{cbS({state:'listening'});res()};
+   rec.onresult=ev=>{let interim='';for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal)cbF({text:x[0].transcript.trim()});else interim+=x[0].transcript}cbP({text:interim})};
+   rec.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){const e=new Error('not_granted');e.code='not_granted';rej(e)}};
+   rec.onend=()=>{cbS({state:'idle'});if(endRes){const f=endRes;endRes=null;f()}};
+   try{rec.start()}catch(e){rej(e)}
+  })},
+  stop(){return new Promise(res=>{if(!rec)return res();endRes=res;try{rec.stop()}catch(_){endRes=null;res()}})}
+ }
+}
+ask=async prompt=>({text:await llm(prompt)});
+dict=makeDict();tts=null;
+if('speechSynthesis' in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(_){}}
+function fillSettings(){$('sProv').value=cfg.provider;$('sKey').value=cfg.key;$('sModel').value=cfg.model;$('sModel').placeholder=DEF[cfg.provider];
+ $('sHelp').querySelectorAll('[data-p]').forEach(n=>n.hidden=n.dataset.p!==cfg.provider)}
+$('sProv').onchange=e=>{cfg.provider=e.target.value;$('sModel').placeholder=DEF[cfg.provider];$('sHelp').querySelectorAll('[data-p]').forEach(n=>n.hidden=n.dataset.p!==cfg.provider)};
+$('sSave').onclick=async()=>{
+ cfg.provider=$('sProv').value;cfg.key=$('sKey').value.trim();cfg.model=$('sModel').value.trim();
+ store.set('mt-provider',cfg.provider);store.set('mt-key',cfg.key);store.set('mt-model',cfg.model);status();
+ if(!cfg.key){$('sMsg').textContent='أدخلي المفتاح أولاً.';return}
+ $('sMsg').textContent='أجرّب المفتاح…';
+ try{const t=await llm('Translate into English. Output only the translation.\n\nمرحباً');$('sMsg').textContent='✓ يعمل. تجربة: «مرحباً» ← '+t.trim();$('setBox').open=false}
+ catch(err){$('sMsg').textContent='✕ '+(err.code==='auth'?'المفتاح غير صحيح.':err.code==='rate_limited'?'تجاوزتِ الحد المسموح مؤقتاً، جرّبي بعد دقيقة.':'لم ينجح: '+err.message)}
+};
+$('sForget').onclick=()=>{cfg.key='';store.set('mt-key','');$('sKey').value='';status();$('sMsg').textContent='حُذف المفتاح من هذا المتصفح.'};
+fillSettings();status();if(!cfg.key)$('setBox').open=true;
+if(dict){
+ dict.onPartial(({text})=>{S.partial=text||'';showSrc()});
+ dict.onFinal(({text})=>{if(text){S.finals.push(text);S.partial='';showSrc()}});
+ dict.onState(({state})=>{if(state==='idle'&&S.listening){S.listening=false;setKeys();flush()}});
+}
+
+$('kMe').onclick=()=>talk('me');$('kThem').onclick=()=>talk('them');
+$('lang').onchange=e=>{S.lang=e.target.value;store.set('ip-lang',S.lang);applyLang();renderAgree()};
+['oCult','oAgree','oMap'].forEach(k=>$(k).onchange=()=>{store.set('ip-'+k,$(k).checked?'1':'0');applyOpts();if(!opt('oCult'))$('whisper').hidden=true});
+$('send').onclick=()=>{const v=$('txt').value;if(v.trim()){S.dir='me';$('src').textContent=v;$('src').dir='rtl';$('txt').value='';translate(v,'me')}};
+$('txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('send').click()}});
+$('replay').onclick=()=>speak(S.last);
+$('flip').onclick=()=>$('out').classList.toggle('flip');
+$('stopV').onclick=()=>{if(tts)try{tts.stop()}catch(_){};if('speechSynthesis' in window)speechSynthesis.cancel()};
+$('aAdd').onclick=async()=>{const ar=$('txt').value.trim();if(!ar){msg('اكتبي البند في مربع الكتابة أولاً ثم اضغطي «+ بند يدوي».');$('txt').focus();return}
+ $('txt').value='';const a={ar,tx:'…',status:'proposed'};S.agree.push(a);renderAgree();
+ if(ask){try{const r=await ask(`Translate into ${L().en}. Output only the translation.\n\n${ar}`,{modelTier:'quick'});a.tx=r.text.trim()}catch(_){a.tx=''}renderAgree()}};
+$('minutes').onclick=()=>navigator.clipboard.writeText(minutes()).then(()=>msg('تم نسخ المحضر، الصقيه في البريد أو المستند.'),()=>msg('تعذّر النسخ.'));
+$('clear').onclick=()=>{S.log=[];S.agree=[];S.removed=[];S.conf={};S.map=null;S.last=null;$('out').textContent='';$('src').textContent='';$('whisper').hidden=true;$('replay').disabled=true;$('flip').disabled=true;renderLog();renderAgree();renderMap()};
+applyLang();applyOpts();renderLog();
+}
+</script>
+</body>
+</html>
