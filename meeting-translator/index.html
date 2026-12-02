@@ -93,6 +93,9 @@ td.tx{direction:ltr;text-align:left}
 .br ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
 .br li{border-inline-start:3px solid var(--them);padding-inline-start:10px}
 .br:nth-child(3n+2) li{border-color:var(--me)}.br:nth-child(3n) li{border-color:var(--ink)}
+.mins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px;margin-bottom:8px}
+.mins textarea{width:100%;min-height:380px;font-size:15px;line-height:1.75}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .log li{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .log .w{font-size:12px;font-weight:700;color:var(--them)}.log .w.me{color:var(--me)}
@@ -176,7 +179,12 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 </div>
 
 <div class="band">
-  <div class="head"><h2>المحضر والسجل</h2><div class="row"><button class="btn pri" id="minutes">نسخ المحضر ثنائي اللغة</button><button class="btn" id="clear">اجتماع جديد</button></div></div>
+  <div class="head"><h2>المحضر والسجل</h2><div class="row"><button class="btn pri" id="minutes">إنشاء المحضر بنسختين</button><button class="btn" id="clear">اجتماع جديد</button></div></div>
+  <div class="mins" id="mins" hidden>
+    <div><div class="mh"><b>المحضر بالعربية</b><button class="btn sm" data-c="mAr">نسخ</button></div><textarea id="mAr" dir="rtl" aria-label="المحضر بالعربية"></textarea></div>
+    <div><div class="mh"><b id="mTxL">Minutes</b><button class="btn sm" data-c="mTx">Copy</button></div><textarea id="mTx" dir="ltr" aria-label="المحضر بلغة الطرف الآخر"></textarea></div>
+  </div>
+  <p class="msg" id="mMsg" role="status"></p>
   <details><summary>سجل الحوار (<span id="logN">0</span>)</summary><ul class="log" id="log"></ul></details>
   <div class="set">
         <label>السرعة <input type="range" id="rate" min="0.7" max="1.5" step="0.1" value="1"></label>
@@ -401,8 +409,40 @@ $('stopV').onclick=()=>{if(tts)try{tts.stop()}catch(_){};if('speechSynthesis' in
 $('aAdd').onclick=async()=>{const ar=$('txt').value.trim();if(!ar){msg('اكتبي البند في مربع الكتابة أولاً ثم اضغطي «+ بند يدوي».');$('txt').focus();return}
  $('txt').value='';const a={ar,tx:'…',status:'proposed'};S.agree.push(a);renderAgree();
  if(ask){try{const r=await ask(`Translate into ${L().en}. Output only the translation.\n\n${ar}`,{modelTier:'quick'});a.tx=r.text.trim()}catch(_){a.tx=''}renderAgree()}};
-$('minutes').onclick=()=>navigator.clipboard.writeText(minutes()).then(()=>msg('تم نسخ المحضر، الصقيه في البريد أو المستند.'),()=>msg('تعذّر النسخ.'));
-$('clear').onclick=()=>{S.log=[];S.agree=[];S.removed=[];S.conf={};S.map=null;S.last=null;$('out').textContent='';$('src').textContent='';$('whisper').hidden=true;$('replay').disabled=true;$('flip').disabled=true;renderLog();renderAgree();renderMap()};
+function localMin(side){
+ const l=L(),ar=side==='ar',d=new Date().toLocaleDateString(ar?'ar-SA':'en-GB');
+ let t=(ar?'محضر اجتماع':'Meeting minutes')+' — '+d+'\n\n';
+ if(S.agree.length){t+=(ar?'البنود المتفق عليها':'Agreed points')+'\n';S.agree.forEach((a,i)=>{const c=S.conf[confKey(a)]||{};t+=`${i+1}. ${ar?a.ar:a.tx} (${c.m&&c.t?(ar?'مؤكد من الطرفين':'confirmed by both'):a.status==='agreed'?(ar?'متفق عليه':'agreed'):(ar?'مقترح':'proposed')})\n`});t+='\n'}
+ if(S.map){t+=(ar?'محاور النقاش: ':'Discussion topics: ')+(ar?S.map.topic.ar:S.map.topic.tx)+'\n';(S.map.branches||[]).forEach(b=>{t+='- '+(ar?b.ar:b.tx)+'\n'});t+='\n'}
+ t+=(ar?'سجل الحوار':'Transcript')+'\n';
+ S.log.forEach(e=>{const txt=ar?(e.dir==='me'?e.src:e.out):(e.dir==='me'?e.out:e.src);t+=`[${e.time}] ${e.dir==='me'?(ar?'المضيف':'Host'):(ar?'الضيف':'Guest')}: ${txt}\n`});
+ return t;
+}
+async function makeMinutes(){
+ if(!S.log.length&&!S.agree.length){$('mMsg').textContent='لا يوجد حوار بعد لإنشاء المحضر.';return}
+ const l=L();$('mins').hidden=false;$('mTxL').textContent='Minutes — '+l.en.split(' (')[0];$('mTx').dir=l.rtl?'rtl':'ltr';
+ $('mAr').value='⏳ يكتب Claude المحضر…';$('mTx').value='…';$('mMsg').textContent='';$('minutes').disabled=true;
+ try{
+  if(!ask)throw new Error('noask');
+  const prompt=`Write formal meeting minutes from the record below, in TWO complete versions:
+1) Arabic, Saudi government style, with these sections: عنوان المحضر، التاريخ، الأطراف (المضيف / الوفد الضيف)، ملخص النقاش، البنود المتفق عليها وحالة كل بند، المهام والمتابعة، ملاحظات.
+2) ${l.en}, the same structure written naturally in ${l.en}.
+Use only facts from the record; do not invent names, numbers or dates. Plain text with line breaks, no markdown symbols.
+Reply with ONLY a JSON object: {"ar":"<Arabic minutes>","tx":"<${l.en} minutes>"}
+
+Record:
+${minutes()}`;
+  let v;try{v=typeof ask.json==='function'?parseJSON(await ask.json(prompt,{modelTier:'default',cache:false})):null}catch(_){v=null}
+  if(!v)v=parseJSON((await ask(prompt,{modelTier:'default',cache:false})).text);
+  if(!v.ar||!v.tx)throw new Error('empty');
+  $('mAr').value=String(v.ar);$('mTx').value=String(v.tx);$('mMsg').textContent='✓ المحضر جاهز بنسختين، يمكنك تعديله قبل النسخ.';
+ }catch(err){$('mAr').value=localMin('ar');$('mTx').value=localMin('tx');$('mMsg').textContent='عرضتُ المحضر الأساسي لأن الصياغة الآلية تعذّرت.'}
+ $('minutes').disabled=false;$('mins').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function copyText(id){const t=$(id);try{await navigator.clipboard.writeText(t.value);$('mMsg').textContent='✓ تم النسخ، الصقيه في البريد أو المستند.'}catch(_){t.focus();t.select();let ok=false;try{ok=document.execCommand('copy')}catch(__){}$('mMsg').textContent=ok?'✓ تم النسخ، الصقيه في البريد أو المستند.':'النص محدد الآن، اضغطي Ctrl+C (أو ⌘+C في ماك) للنسخ.'}}
+$('minutes').onclick=makeMinutes;
+$('mins').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)copyText(b.dataset.c)});
+$('clear').onclick=()=>{$('mins').hidden=true;$('mMsg').textContent='';S.log=[];S.agree=[];S.removed=[];S.conf={};S.map=null;S.last=null;$('out').textContent='';$('src').textContent='';$('whisper').hidden=true;$('replay').disabled=true;$('flip').disabled=true;renderLog();renderAgree();renderMap()};
 applyLang();applyOpts();renderLog();
 }
 </script>
