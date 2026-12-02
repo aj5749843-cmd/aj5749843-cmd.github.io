@@ -152,14 +152,13 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <details class="sets" id="setBox">
     <summary>⚙️ الإعدادات: مفتاح الترجمة</summary>
     <div class="sgrid">
-      <label>المزوّد<select id="sProv"><option value="claude">Claude من Anthropic (موصى به)</option><option value="gemini">Google Gemini (بديل فيه استخدام مجاني)</option></select></label>
+      <label>المزوّد<select id="sProv"><option value="claude">Claude من Anthropic</option></select></label>
       <label>مفتاح API<input id="sKey" type="password" autocomplete="off" dir="ltr" placeholder="الصقي المفتاح هنا"></label>
       <label>النموذج (اختياري)<input id="sModel" dir="ltr"></label>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn pri" id="sSave">حفظ وتجربة</button><button class="btn" id="sForget">حذف المفتاح</button></div>
     <p class="sub" id="sMsg" role="status"></p>
     <div class="sub" id="sHelp">
-      <p data-p="gemini" hidden>احصلي على مفتاح من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> ← Create API key.</p>
       <p data-p="claude">احصلي على مفتاح من <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Anthropic Console</a> (يتطلب رصيداً مدفوعاً).</p>
       <p>🔒 المفتاح يُحفظ في هذا المتصفح فقط، ولا يُرسل إلا إلى المزوّد الذي اخترتِه. كل شخص يفتح الصفحة يحتاج مفتاحه الخاص.</p>
     </div>
@@ -334,7 +333,7 @@ function minutes(){
 }
 
 const DEF={gemini:'gemini-3.5-flash-lite',claude:'claude-haiku-5-5'};
-const cfg={provider:store.get('mt-provider')||'claude',key:store.get('mt-key')||'',model:store.get('mt-model')||''};
+const cfg={provider:'claude',key:store.get('mt-key')||'',model:store.get('mt-model')||''};
 function apiErr(st,m){const e=new Error(m||('HTTP '+st));e.code=(st===401||st===403||(st===400&&/api.?key/i.test(m||'')))?'auth':st===429?'rate_limited':'http';return e}
 async function llm(prompt){
  if(!cfg.key){const e=new Error('no key');e.code='nokey';throw e}
