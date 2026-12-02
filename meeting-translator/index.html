@@ -324,19 +324,29 @@ function renderLog(){
 }
 
 
-function findVoice(code){if(!('speechSynthesis' in window))return null;const vs=speechSynthesis.getVoices();const base=code.split('-')[0].toLowerCase();return vs.find(v=>v.lang.replace('_','-').toLowerCase()===code.toLowerCase())||vs.find(v=>v.lang.toLowerCase().startsWith(base))||null}
+let VOICES=[];
+function loadVoices(){return new Promise(res=>{if(!('speechSynthesis' in window))return res([]);let v=speechSynthesis.getVoices();if(v.length){VOICES=v;return res(v)}let done=false;const fin=()=>{if(done)return;done=true;VOICES=speechSynthesis.getVoices();res(VOICES)};speechSynthesis.addEventListener('voiceschanged',fin,{once:true});setTimeout(fin,2500)})}
+loadVoices();
+function voicesFor(code){const base=code.split('-')[0].toLowerCase();const alt={zh:['zh','cmn','yue']}[base]||[base];return VOICES.filter(v=>{const l=v.lang.replace('_','-').toLowerCase();return alt.some(a=>l.startsWith(a))})}
+function findVoice(code){const list=voicesFor(code);if(!list.length)return null;const exact=list.filter(v=>v.lang.replace('_','-').toLowerCase()===code.toLowerCase());const pool=exact.length?exact:list;return pool.find(v=>/google/i.test(v.name))||pool.find(v=>/natural|online/i.test(v.name))||pool[0]}
 const LNAME={ar:'العربية',en:'الإنجليزية',zh:'الصينية',ja:'اليابانية',ko:'الكورية',fr:'الفرنسية',de:'الألمانية',es:'الإسبانية',it:'الإيطالية',pt:'البرتغالية',ru:'الروسية',tr:'التركية',hi:'الهندية',ur:'الأردية',id:'الإندونيسية',ms:'الملايوية'};
-function sayLocal(text,code,rate){
- if(!('speechSynthesis' in window)){msg('النطق غير متاح في هذا المتصفح، استخدمي Chrome أو Edge.');return}
+function chunks(t){const parts=t.match(/[^。！？!?.,，、;；\n]+[。！？!?.,，、;；\n]*/g)||[t];const out=[];let cur='';parts.forEach(p=>{if((cur+p).length>140){if(cur)out.push(cur);cur=p}else cur+=p});if(cur.trim())out.push(cur);return out}
+let keep=null;
+async function sayLocal(text,code,rate){
+ if(!('speechSynthesis' in window)){msg('النطق غير متاح في هذا المتصفح، استخدمي Chrome أو Edge على الكمبيوتر.');return}
+ if(!VOICES.length)await loadVoices();
  const v=findVoice(code);const nm=LNAME[code.split('-')[0]]||code;
- if(!v){msg('لا يوجد صوت '+nm+' مثبّت في جهازك، فلن تُنطق الجملة. أضيفيه من إعدادات النظام ← الكلام، ثم أعيدي فتح المتصفح.');return}
- const go=()=>{try{speechSynthesis.resume();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=rate||1;u.onerror=ev=>{if(ev.error!=='interrupted'&&ev.error!=='canceled')msg('تعذّر النطق: '+ev.error)};speechSynthesis.speak(u)}catch(_){msg('تعذّر النطق في هذا المتصفح.')}};
- if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,180)}else go();
+ if(!v){msg('لا يوجد صوت '+nm+' في هذا المتصفح. جرّبي Chrome أو Edge على الكمبيوتر، أو أضيفي الصوت من إعدادات النظام ← الكلام.');return}
+ speechSynthesis.cancel();
+ const list=chunks(text);
+ const go=()=>{try{speechSynthesis.resume();list.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.voice=v;u.lang=v.lang;u.rate=rate||1;u.onerror=ev=>{if(ev.error!=='interrupted'&&ev.error!=='canceled')msg('تعذّر النطق ('+ev.error+') بصوت '+v.name+'. تأكدي من اتصال الإنترنت ومن أن صوت الجهاز غير مكتوم.')};if(i===list.length-1)u.onend=()=>{clearInterval(keep);keep=null};speechSynthesis.speak(u)});
+  clearInterval(keep);keep=setInterval(()=>{if(!speechSynthesis.speaking){clearInterval(keep);keep=null;return}speechSynthesis.pause();speechSynthesis.resume()},10000)}catch(_){msg('تعذّر النطق في هذا المتصفح.')}};
+ setTimeout(go,200);
 }
-function voiceTest(){
- const l=L(),c1=findVoice(l.code),c2=findVoice('ar');
- const parts=[(c1?'✓ ':'✕ ')+l.ar+': '+(c1?c1.name:'لا يوجد صوت مثبّت'),(c2?'✓ ':'✕ ')+'العربية: '+(c2?c2.name:'لا يوجد صوت مثبّت')];
- $('vMsg').textContent=parts.join(' · ');
+async function voiceTest(){
+ $('vMsg').textContent='أبحث عن الأصوات…';await loadVoices();
+ const l=L(),c1=findVoice(l.code),c2=findVoice('ar'),n=voicesFor(l.code).length;
+ $('vMsg').textContent=[(c1?'✓ ':'✕ ')+l.ar+': '+(c1?c1.name+' ('+n+' صوت متاح)':'لا يوجد صوت'),(c2?'✓ ':'✕ ')+'العربية: '+(c2?c2.name:'لا يوجد صوت'),'المتصفح: '+(/Edg\//.test(navigator.userAgent)?'Edge':/Chrome\//.test(navigator.userAgent)?'Chrome':'غير Chrome'),'إجمالي الأصوات: '+VOICES.length].join(' · ');
  const sample={en:'Hello, welcome to our meeting.',zh:'你好，欢迎参加我们的会议。',ja:'こんにちは、会議へようこそ。',ko:'안녕하세요, 회의에 오신 것을 환영합니다.',fr:'Bonjour, bienvenue à notre réunion.',de:'Hallo, willkommen zu unserem Treffen.',es:'Hola, bienvenidos a nuestra reunión.'}[l.k]||'Hello';
  if(c1)sayLocal(sample,l.code,1);
 }
@@ -433,7 +443,7 @@ $('txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preve
 $('replay').onclick=()=>speak(S.last);
 $('flip').onclick=()=>$('out').classList.toggle('flip');
 $('stopV').onclick=()=>{if(tts)try{tts.stop()}catch(_){};if('speechSynthesis' in window)speechSynthesis.cancel()};
-$('lang').addEventListener('change',()=>{if(!findVoice(L().code))msg('تنبيه: لا يوجد صوت '+L().ar+' في جهازك. ستظهر الترجمة نصاً فقط حتى تضيفيه من إعدادات النظام.');else msg('')});
+$('lang').addEventListener('change',async()=>{await loadVoices();if(!findVoice(L().code))msg('تنبيه: لا يوجد صوت '+L().ar+' في جهازك. ستظهر الترجمة نصاً فقط حتى تضيفيه من إعدادات النظام.');else msg('')});
 $('aAdd').onclick=async()=>{const ar=$('txt').value.trim();if(!ar){msg('اكتبي البند في مربع الكتابة أولاً ثم اضغطي «+ بند يدوي».');$('txt').focus();return}
  $('txt').value='';const a={ar,tx:'…',status:'proposed'};S.agree.push(a);renderAgree();
  if(ask){try{const r=await ask(`Translate into ${L().en}. Output only the translation.\n\n${ar}`,{modelTier:'quick'});a.tx=r.text.trim()}catch(_){a.tx=''}renderAgree()}};
