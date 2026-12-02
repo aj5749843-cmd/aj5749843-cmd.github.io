@@ -234,6 +234,7 @@ ${text}`;
   const r=await ask(prompt,{modelTier:'quick',cache:false,onText:({text})=>{if(text&&text!=='Thinking...'){e.out=text;$('out').textContent=text}}});
   e.out=(r.text||'').trim();$('out').textContent=e.out;S.last=e;$('replay').disabled=false;$('flip').disabled=!toTarget;renderLog();msg('');
   if(toTarget?$('sayThem').checked:$('sayMe').checked)speak(e);
+  if(cult){$('whisperT').textContent='⏳ أحلل المعنى الثقافي…';$('whisper').hidden=false}
   if(cult||opt('oAgree')||opt('oMap'))queueAnalysis(e);
  }catch(err){
   S.log.splice(S.log.indexOf(e),1);renderLog();
@@ -251,7 +252,7 @@ async function analyse(e){
  if(!ask||!(cult||ag||mp))return;
  const busy=t=>{$('aThink').textContent=ag?t:'';$('mThink').textContent=mp?t:''};busy('يحدّث…');
  const keys=[];
- if(cult)keys.push(e.dir==='them'?`"note": a short Arabic whisper for the Saudi host explaining any hidden meaning, ${l.cul} cultural signal, politeness code or implied intent in the guest's latest words (e.g. "we will consider it" may mean a polite no). Empty string "" if nothing notable.`:`"note": a short Arabic note telling the host what you softened or adapted for ${l.cul} etiquette in her latest words, or a brief cultural tip about how it may be received. Empty string "" if nothing notable.`);
+ if(cult)keys.push(e.dir==='them'?`"note": ALWAYS a short Arabic whisper (1-2 sentences, never empty) for the Saudi host on how to read the guest's latest words in ${l.cul} culture: the real intent behind hedges, politeness codes, implied refusal or hesitation (e.g. "we will consider it / we will study it" is often a polite no), enthusiasm level, or, if it is plainly direct, say so and what it signals.`:`"note": ALWAYS a short Arabic note (1-2 sentences, never empty) telling the host how ${l.cul} listeners are likely to perceive her latest words. If she used a hedge such as "سندرس الأمر" or "إن شاء الله", explain they may read it as a polite refusal or as a real commitment, and suggest a clearer phrase if she means yes. Also mention anything you softened or adapted.`);
  if(ag)keys.push(`"agreements": the COMPLETE updated list of decisions, commitments, action items and agreed points so far, as [{"ar":"Arabic","tx":"${l.en}","status":"proposed"|"agreed"}]. "agreed" only when both sides clearly accepted. Keep existing items' wording unless refined; merge duplicates; max 12. Never re-add these removed items: ${JSON.stringify(S.removed)}`);
  if(mp)keys.push(`"map": a visual map of the discussion: {"topic":{"ar":"","tx":""},"branches":[{"ar":"","tx":"","items":[{"ar":"","tx":""}]}]}. 2-6 branches, each 1-5 short items (max 6 words each). Update the current map; keep its structure stable.`);
  const prompt=`You support a Saudi Arabic-speaking education supervisor in an in-person meeting with ${l.en}-speaking guests.
@@ -265,12 +266,13 @@ ${ag?`\nCurrent agreements: ${JSON.stringify(S.agree.map(a=>({ar:a.ar,tx:a.tx,st
 Reply with ONLY a JSON object with these keys:
 ${keys.map(k=>'- '+k).join('\n')}`;
  try{
-  const r=typeof ask.json==='function'?await ask.json(prompt,{modelTier:'default',cache:false}):parseJSON((await ask(prompt,{modelTier:'default',cache:false})).text);
-  const v=parseJSON(r);
-  if(cult&&typeof v.note==='string'&&v.note.trim()){e.note=v.note.trim();if(S.last===e){$('whisperT').textContent=e.note;$('whisper').hidden=false}renderLog()}
+  let v;
+  try{v=typeof ask.json==='function'?parseJSON(await ask.json(prompt,{modelTier:'default',cache:false})):null}catch(_){v=null}
+  if(!v)v=parseJSON((await ask(prompt,{modelTier:'default',cache:false})).text);
+  if(cult){e.note=(typeof v.note==='string'&&v.note.trim())?v.note.trim():'لا يوجد معنى خفي، الكلام مباشر.';if(S.last===e){$('whisperT').textContent=e.note;$('whisper').hidden=false}renderLog()}
   if(ag&&Array.isArray(v.agreements)){S.agree=v.agreements.filter(a=>a&&a.ar).slice(0,12).map(a=>({ar:String(a.ar),tx:String(a.tx||''),status:a.status==='agreed'?'agreed':'proposed'}));renderAgree()}
   if(mp&&v.map&&v.map.topic){S.map=v.map;renderMap()}
- }catch(err){if(err&&err.code==='rate_limited')msg('التحليل متوقف لحظات بسبب كثرة الطلبات.')}
+ }catch(err){if(cult&&S.last===e){$('whisperT').textContent='تعذّر التحليل الثقافي لهذه الجملة، جرّبي جملة أخرى.'}if(err&&err.code==='rate_limited')msg('التحليل متوقف لحظات بسبب كثرة الطلبات.')}
  busy('');
 }
 
