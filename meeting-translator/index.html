@@ -108,6 +108,11 @@ td.tx{direction:ltr;text-align:left}
 .log .w{font-size:12px;font-weight:700;color:var(--them)}.log .w.me{color:var(--me)}
 .log .s{color:var(--mute);font-size:15px}
 .log .n{font-size:14px;color:var(--noteInk);background:var(--note);border-radius:8px;padding:4px 8px;margin-top:4px}
+.demo{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:16px;background:var(--note);color:var(--noteInk);border-radius:14px;padding:14px 16px}
+.demo span{display:block;font-size:14px}
+.demo[hidden]{display:none}
+details.adv{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+details.adv summary{font-weight:500;font-size:14px;color:var(--mute)}
 details.sets{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:4px 16px 12px}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
 .sgrid label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
@@ -136,6 +141,10 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <label class="sw"><input type="checkbox" id="oMap"><span class="k"></span><span><b>الخريطة المرئية</b><small>أفكار الحوار تتشكّل مخططاً باللغتين</small></span></label>
   </div>
 
+  <div class="demo" id="demoBar" hidden>
+    <div><b>عرض تجريبي</b><span>شاهد اجتماعاً تجريبياً كاملاً: ترجمة فورية، وهمسات ثقافية، ولوحة اتفاق، وخريطة مرئية، ومحضر بنسختين.</span></div>
+    <div class="row"><button class="btn pri" id="demoPlay">▶ شغّل الاجتماع التجريبي</button><button class="btn" id="demoLogin">لديّ رمز دخول</button></div>
+  </div>
   <section class="table">
     <div class="side">
       <button class="key me" id="kMe" aria-label="أنا أتكلم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>
@@ -160,20 +169,17 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   </section>
   <div class="status" id="status"></div>
   <details class="sets" id="setBox">
-    <summary>⚙️ الإعدادات: مفتاح الترجمة</summary>
-    <div class="sgrid">
-      <label>المزوّد<select id="sProv"><option value="claude">Claude من Anthropic</option></select></label>
-      <label>مفتاح API<input id="sKey" type="password" autocomplete="off" dir="ltr" placeholder="الصقي المفتاح هنا"></label>
-      <label>النموذج (اختياري)<input id="sModel" dir="ltr"></label>
-    </div>
-    <div class="row" style="margin-top:10px"><button class="btn pri" id="sSave">حفظ وتجربة</button><button class="btn" id="sForget">حذف المفتاح</button></div>
+    <summary>🔑 الدخول برمز الدخول</summary>
+    <div class="sgrid"><label>رمز الدخول<input id="sCode" type="password" autocomplete="off" dir="ltr" placeholder="الرمز الذي حصلتِ عليه"></label></div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="sSave">دخول وتجربة</button><button class="btn" id="sForget">خروج</button></div>
     <p class="sub" id="sMsg" role="status"></p>
     <div class="row"><button class="btn" id="vTest">🔊 اختبار الصوت للغة المختارة</button></div>
     <p class="sub" id="vMsg" role="status"></p>
-    <div class="sub" id="sHelp">
-      <p data-p="claude">احصلي على مفتاح من <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude Console</a> (يتطلب رصيداً مدفوعاً، الحد الأدنى 5 دولارات).</p>
-      <p>🔒 المفتاح يُحفظ في هذا المتصفح فقط، ولا يُرسل إلا إلى المزوّد الذي اخترتِه. كل شخص يفتح الصفحة يحتاج مفتاحه الخاص.</p>
-    </div>
+    <details class="adv"><summary>متقدم: استخدام مفتاح Claude خاص</summary>
+      <div class="sgrid"><label>مفتاح API<input id="sKey" type="password" autocomplete="off" dir="ltr" placeholder="sk-ant-…"></label></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="sKeySave">حفظ المفتاح وتجربته</button></div>
+      <p class="sub">من <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude Console</a>. يُحفظ في هذا المتصفح فقط.</p>
+    </details>
   </details>
 </div>
 
@@ -231,7 +237,7 @@ function ctxText(){return S.log.slice(-8).map(e=>(e.dir==='me'?'Saudi host (Arab
 
 async function translate(text,dir){
  text=text.trim();if(!text)return;
- if(!ask){msg('أدخلي مفتاح الترجمة من «الإعدادات» أولاً.');$('setBox').open=true;return}
+ if(!ask){msg('هذه نسخة عرض: أدخلي رمز الدخول لاستخدام الأداة، أو شغّلي الاجتماع التجريبي.');return}
  const l=L(),cult=opt('oCult');
  const toTarget=dir==='me';
  const prompt=`You are a professional live interpreter at an in-person meeting between a Saudi education supervisor (Arabic) and ${l.en} speakers.
@@ -255,7 +261,7 @@ ${text}`;
   if(cult||opt('oAgree')||opt('oMap'))queueAnalysis(e);
  }catch(err){
   S.log.splice(S.log.indexOf(e),1);renderLog();
-  if(err&&(err.code==='auth'||err.code==='nokey')){msg(err.code==='nokey'?'أدخلي مفتاح الترجمة من «الإعدادات» أولاً.':'المفتاح غير صحيح أو انتهت صلاحيته. راجعي الإعدادات.');$('setBox').open=true}
+  if(err&&(err.code==='auth'||err.code==='nokey')){msg(err.code==='nokey'?'هذه نسخة عرض: أدخلي رمز الدخول لاستخدام الأداة، أو شغّلي الاجتماع التجريبي.':'رمز الدخول غير صحيح. راجعي «الدخول برمز الدخول».');if(err.code!=='nokey')$('setBox').open=true}
   else if(err&&err.code==='rate_limited')msg('طلبات كثيرة متتالية، انتظري ثواني.');
   else msg('تعذّرت الترجمة: '+((err&&err.message)||'خطأ غير معروف'));
  }
@@ -368,7 +374,7 @@ function talk(dir){
  }else if(S.dir===dir){S.listening=false;setKeys();dict.stop().catch(()=>{}).then(flush)}
 }
 
-function status(){const it=[[dict,'الميكروفون'],[cfg.key,'مفتاح الترجمة'],[tts||('speechSynthesis' in window),'النطق']];$('status').innerHTML=it.map(([ok,n])=>`<span class="${ok?'':'bad'}">${ok?'✓':'✕'} ${n}${ok?'':(n==='مفتاح الترجمة'?' غير مُدخل: افتحي الإعدادات':' غير متاح: استخدمي Chrome أو Edge')}</span>`).join('')}
+function status(){const it=[[dict,'الميكروفون'],[hasAccess(),'الدخول'],[tts||('speechSynthesis' in window),'النطق']];$('status').innerHTML=it.map(([ok,n])=>`<span class="${ok?'':'bad'}">${ok?'✓':'✕'} ${n}${ok?'':(n==='الدخول'?': عرض تجريبي فقط':' غير متاح: استخدمي Chrome أو Edge')}</span>`).join('')}
 
 function minutes(){
  const l=L();const d=new Date().toLocaleDateString('ar-SA');let t=`محضر اجتماع / Meeting minutes — ${d}\n\n`;
@@ -378,23 +384,27 @@ function minutes(){
  return t;
 }
 
-const DEF={gemini:'gemini-3.5-flash-lite',claude:'claude-haiku-5-5'};
-const cfg={provider:'claude',key:store.get('mt-key')||'',model:store.get('mt-model')||''};
-function apiErr(st,m){const e=new Error(m||('HTTP '+st));e.code=(st===401||st===403||(st===400&&/api.?key/i.test(m||'')))?'auth':st===429?'rate_limited':'http';return e}
+const FN='https://wulkwbybjeggejwfhtbc.supabase.co/functions/v1/meeting-translator';
+const PUB='sb_publishable_bVS0hhbEpSCAgmlR3lY7Kw_NPFosfID';
+const cfg={code:store.get('mt-code')||'',key:store.get('mt-key')||''};
+const hasAccess=()=>!!(cfg.code||cfg.key);
+function apiErr(st,m){const e=new Error(m||('HTTP '+st));e.code=(st===401||st===403)?'auth':st===429?'rate_limited':'http';return e}
 async function llm(prompt){
- if(!cfg.key){const e=new Error('no key');e.code='nokey';throw e}
- const model=cfg.model||DEF[cfg.provider];let r,j;
- if(cfg.provider==='claude'){
-  r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:2000,messages:[{role:'user',content:prompt}]})});
-  j=await r.json().catch(()=>({}));
+ if(cfg.code){
+  let r;try{r=await fetch(FN,{method:'POST',headers:{'content-type':'application/json',apikey:PUB},body:JSON.stringify({code:cfg.code,prompt})})}catch(_){const e=new Error('تعذّر الاتصال بالخادم، تحققي من الإنترنت');e.code='http';throw e}
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){const e=new Error('رمز الدخول غير صحيح');e.code='auth';throw e}
+  if(r.status===429){const e=new Error('انتهى الحد اليومي لهذا الرمز، جرّبي غداً');e.code='rate_limited';throw e}
+  if(!r.ok)throw apiErr(r.status,(j.message||j.error||'')+'');
+  return j.text||'';
+ }
+ if(cfg.key){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:2000,messages:[{role:'user',content:prompt}]})});
+  const j=await r.json().catch(()=>({}));
   if(!r.ok)throw apiErr(r.status,j.error&&j.error.message);
   return (j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
  }
- r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}]})});
- j=await r.json().catch(()=>({}));
- if(!r.ok)throw apiErr(r.status,j.error&&j.error.message);
- const c=j.candidates&&j.candidates[0];
- return c&&c.content&&c.content.parts?c.content.parts.map(p=>p.text||'').join(''):'';
+ const e=new Error('no access');e.code='nokey';throw e;
 }
 function makeDict(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
@@ -415,20 +425,14 @@ function makeDict(){
 ask=async prompt=>({text:await llm(prompt)});
 dict=makeDict();tts=null;
 if('speechSynthesis' in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(_){}}
-function fillSettings(){$('sProv').value=cfg.provider;$('sKey').value=cfg.key;$('sModel').value=cfg.model;$('sModel').placeholder=DEF[cfg.provider];
- $('sHelp').querySelectorAll('[data-p]').forEach(n=>n.hidden=n.dataset.p!==cfg.provider)}
-$('sProv').onchange=e=>{cfg.provider=e.target.value;$('sModel').placeholder=DEF[cfg.provider];$('sHelp').querySelectorAll('[data-p]').forEach(n=>n.hidden=n.dataset.p!==cfg.provider)};
-$('sSave').onclick=async()=>{
- cfg.provider=$('sProv').value;cfg.key=$('sKey').value.trim();cfg.model=$('sModel').value.trim();
- store.set('mt-provider',cfg.provider);store.set('mt-key',cfg.key);store.set('mt-model',cfg.model);status();
- if(!cfg.key){$('sMsg').textContent='أدخلي المفتاح أولاً.';return}
- $('sMsg').textContent='أجرّب المفتاح…';
- try{const t=await llm('Translate into English. Output only the translation.\n\nمرحباً');$('sMsg').textContent='✓ يعمل. تجربة: «مرحباً» ← '+t.trim();$('setBox').open=false}
- catch(err){$('sMsg').textContent='✕ '+(err.code==='auth'?'المفتاح غير صحيح.':err.code==='rate_limited'?'تجاوزتِ الحد المسموح مؤقتاً، جرّبي بعد دقيقة.':'لم ينجح: '+err.message)}
-};
+function fillSettings(){$('sCode').value=cfg.code;$('sKey').value=cfg.key;$('demoBar').hidden=hasAccess()}
+async function testAccess(){$('sMsg').textContent='أتحقق…';try{const t=await llm('Translate into English. Output only the translation.\n\nمرحباً');$('sMsg').textContent='✓ تم الدخول. تجربة: «مرحباً» ← '+t.trim();$('setBox').open=false}catch(err){$('sMsg').textContent='✕ '+(err.code==='auth'?(cfg.code?'رمز الدخول غير صحيح.':'المفتاح غير صحيح.'):err.message)}}
+$('sSave').onclick=()=>{cfg.code=$('sCode').value.trim();store.set('mt-code',cfg.code);fillSettings();status();if(!cfg.code){$('sMsg').textContent='أدخلي رمز الدخول أولاً.';return}testAccess()};
+$('sKeySave').onclick=()=>{cfg.key=$('sKey').value.trim();store.set('mt-key',cfg.key);fillSettings();status();if(cfg.key&&!cfg.code)testAccess()};
+$('sForget').onclick=()=>{cfg.code='';cfg.key='';store.set('mt-code','');store.set('mt-key','');fillSettings();status();$('sMsg').textContent='تم الخروج وحُذف الرمز والمفتاح من هذا المتصفح.'};
 $('vTest').onclick=voiceTest;
-$('sForget').onclick=()=>{cfg.key='';store.set('mt-key','');$('sKey').value='';status();$('sMsg').textContent='حُذف المفتاح من هذا المتصفح.'};
-fillSettings();status();if(!cfg.key)$('setBox').open=true;
+$('demoLogin').onclick=()=>{$('setBox').open=true;$('sCode').focus()};
+fillSettings();status();
 if(dict){
  dict.onPartial(({text})=>{S.partial=text||'';showSrc()});
  dict.onFinal(({text})=>{if(text){S.finals.push(text);S.partial='';showSrc()}});
@@ -457,6 +461,7 @@ function localMin(side){
  return t;
 }
 async function makeMinutes(){
+ if(S.demo&&!hasAccess()){$('mins').hidden=false;$('mTxL').textContent='Minutes — English';$('mTx').dir='ltr';$('mAr').value=DEMO_MIN.ar;$('mTx').value=DEMO_MIN.tx;$('mMsg').textContent='هذا محضر الاجتماع التجريبي. مع رمز الدخول يكتبه Claude من اجتماعك الحقيقي.';return}
  if(!S.log.length&&!S.agree.length){$('mMsg').textContent='لا يوجد حوار بعد لإنشاء المحضر.';return}
  const l=L();$('mins').hidden=false;$('mTxL').textContent='Minutes — '+l.en.split(' (')[0];$('mTx').dir=l.rtl?'rtl':'ltr';
  $('mAr').value='⏳ يكتب Claude المحضر…';$('mTx').value='…';$('mMsg').textContent='';$('minutes').disabled=true;
@@ -480,7 +485,69 @@ ${minutes()}`;
 async function copyText(id){const t=$(id);try{await navigator.clipboard.writeText(t.value);$('mMsg').textContent='✓ تم النسخ، الصقيه في البريد أو المستند.'}catch(_){t.focus();t.select();let ok=false;try{ok=document.execCommand('copy')}catch(__){}$('mMsg').textContent=ok?'✓ تم النسخ، الصقيه في البريد أو المستند.':'النص محدد الآن، اضغطي Ctrl+C (أو ⌘+C في ماك) للنسخ.'}}
 $('minutes').onclick=makeMinutes;
 $('mins').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)copyText(b.dataset.c)});
-$('clear').onclick=()=>{$('mins').hidden=true;$('mMsg').textContent='';S.log=[];S.agree=[];S.removed=[];S.conf={};S.map=null;S.last=null;$('out').textContent='';$('src').textContent='';$('whisper').hidden=true;$('replay').disabled=true;$('flip').disabled=true;renderLog();renderAgree();renderMap()};
+$('clear').onclick=()=>{S.demo=false;$('mins').hidden=true;$('mMsg').textContent='';S.log=[];S.agree=[];S.removed=[];S.conf={};S.map=null;S.last=null;$('out').textContent='';$('src').textContent='';$('whisper').hidden=true;$('replay').disabled=true;$('flip').disabled=true;renderLog();renderAgree();renderMap()};
+const A1={ar:'زيارة ميدانية لمدارس الموهوبين في مارس',tx:'Field visit to gifted schools in March',status:'proposed'};
+const DEMO=[
+ {dir:'me',src:'مرحباً بكم، يسعدنا استضافة وفدكم اليوم',out:'Welcome, we are delighted to host your delegation today.',note:'ترحيب رسمي مناسب. يفضّل الضيوف الغربيون بعده الانتقال مباشرة إلى جدول الأعمال.',map:{topic:{ar:'تبادل الخبرات في رعاية الموهوبين',tx:'Gifted education exchange'},branches:[{ar:'الترحيب',tx:'Welcome',items:[{ar:'استضافة الوفد',tx:'Hosting the delegation'}]}]}},
+ {dir:'them',src:"Thank you. We'd love to learn about your gifted education programs.",out:'شكراً لكم. يسعدنا التعرّف على برامجكم لرعاية الموهوبين.',note:'اهتمام حقيقي ومباشر. فرصة مناسبة لعرض نماذج وأرقام محددة.',map:{topic:{ar:'تبادل الخبرات في رعاية الموهوبين',tx:'Gifted education exchange'},branches:[{ar:'الترحيب',tx:'Welcome',items:[{ar:'استضافة الوفد',tx:'Hosting the delegation'}]},{ar:'البرامج',tx:'Programs',items:[{ar:'برامج رعاية الموهوبين',tx:'Gifted programs'}]}]}},
+ {dir:'me',src:'نقترح زيارة ميدانية لمدارس الموهوبين في شهر مارس',out:'We would like to propose a field visit to our gifted schools in March.',note:'اقتراح واضح بتاريخ محدد، وهذا ما يفضّله الطرف الغربي. صيغتُه بأسلوب مهذب: «We would like to propose».',agree:[A1],map:{topic:{ar:'تبادل الخبرات في رعاية الموهوبين',tx:'Gifted education exchange'},branches:[{ar:'البرامج',tx:'Programs',items:[{ar:'برامج رعاية الموهوبين',tx:'Gifted programs'}]},{ar:'الزيارات',tx:'Visits',items:[{ar:'زيارة ميدانية في مارس',tx:'Field visit in March'}]}]}},
+ {dir:'them',src:'That sounds interesting, we will consider it.',out:'يبدو ذلك مثيراً للاهتمام، سننظر فيه.',note:'انتبهي: «سننظر فيه» قد تعني تردداً أو رفضاً مهذباً. اسألي عن الخطوة التالية أو موعد الرد لتحويلها إلى التزام.',agree:[A1]},
+ {dir:'me',src:'متى يمكنكم تأكيد الموعد؟',out:'When would you be able to confirm the date?',note:'سؤال مباشر ومهذب يحوّل الوعد العام إلى التزام بموعد.',agree:[A1]},
+ {dir:'them',src:'We will confirm by the end of next week, and we can share our teacher training materials.',out:'سنؤكد بنهاية الأسبوع القادم، ويمكننا مشاركة مواد تدريب المعلمين.',note:'التزام واضح بموعد، وعرض إضافي يدل على جدية حقيقية في التعاون.',agree:[{...A1,status:'agreed'},{ar:'تأكيد موعد الزيارة بنهاية الأسبوع القادم',tx:'Confirm the visit date by the end of next week',status:'agreed'},{ar:'مشاركة مواد تدريب المعلمين',tx:'Share teacher training materials',status:'agreed'}],map:{topic:{ar:'تبادل الخبرات في رعاية الموهوبين',tx:'Gifted education exchange'},branches:[{ar:'البرامج',tx:'Programs',items:[{ar:'برامج رعاية الموهوبين',tx:'Gifted programs'}]},{ar:'الزيارات',tx:'Visits',items:[{ar:'زيارة ميدانية في مارس',tx:'Field visit in March'},{ar:'التأكيد الأسبوع القادم',tx:'Confirm next week'}]},{ar:'التدريب',tx:'Training',items:[{ar:'مواد تدريب المعلمين',tx:'Teacher training materials'}]}]}}
+];
+const DEMO_MIN={ar:`محضر اجتماع (تجريبي)
+الأطراف: الجهة المضيفة، ووفد ضيف ناطق بالإنجليزية
+
+ملخص النقاش:
+رحّبت الجهة المضيفة بالوفد، وأبدى الوفد رغبته في التعرّف على برامج رعاية الموهوبين. واقترحت الجهة المضيفة زيارة ميدانية لمدارس الموهوبين في شهر مارس.
+
+البنود المتفق عليها:
+1. زيارة ميدانية لمدارس الموهوبين في مارس. (متفق عليه)
+2. يؤكد الوفد موعد الزيارة بنهاية الأسبوع القادم. (متفق عليه)
+3. يشارك الوفد مواد تدريب المعلمين. (متفق عليه)
+
+المتابعة:
+- انتظار تأكيد الوفد للموعد.
+- استلام مواد التدريب ومراجعتها.`,tx:`Meeting minutes (demo)
+Parties: Host organization and an English-speaking visiting delegation
+
+Summary:
+The host welcomed the delegation, which expressed interest in learning about gifted education programs. The host proposed a field visit to gifted schools in March.
+
+Agreed points:
+1. Field visit to gifted schools in March. (Agreed)
+2. The delegation will confirm the visit date by the end of next week. (Agreed)
+3. The delegation will share its teacher training materials. (Agreed)
+
+Follow-up:
+- Await the delegation's confirmation of the date.
+- Receive and review the training materials.`};
+let demoRun=false;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function playDemo(){
+ if(demoRun)return;demoRun=true;$('demoPlay').disabled=true;$('demoPlay').textContent='⏳ الاجتماع يعمل…';
+ $('clear').click();S.lang='en';$('lang').value='en';applyLang();
+ ['oCult','oAgree','oMap'].forEach(k=>$(k).checked=true);applyOpts();S.demo=true;
+ $('kMe').scrollIntoView({behavior:'smooth',block:'center'});
+ for(const st of DEMO){
+  const key=st.dir==='me'?$('kMe'):$('kThem');key.classList.add('on');
+  const src=$('src');src.dir=st.dir==='me'?'rtl':'ltr';src.textContent='';
+  for(let i=2;i<=st.src.length+1;i+=2){src.textContent=st.src.slice(0,i);await sleep(28)}
+  key.classList.remove('on');$('whisper').hidden=true;await sleep(450);
+  const e={dir:st.dir,src:st.src,out:st.out,note:st.note,lang:'en',time:new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})};
+  S.log.push(e);S.last=e;$('replay').disabled=false;$('flip').disabled=st.dir!=='me';
+  $('outL').textContent=st.dir==='me'?'الترجمة لهم (الإنجليزية)':'الترجمة لكِ (العربية)';
+  $('out').classList.remove('flip');$('out').dir=st.dir==='me'?'ltr':'rtl';$('out').textContent=st.out;renderLog();
+  if(st.dir==='me'&&$('sayThem').checked)speak(e);
+  await sleep(800);$('whisperT').textContent=st.note;$('whisper').hidden=false;
+  if(st.agree){S.agree=st.agree.map(a=>({...a}));renderAgree()}
+  if(st.map){S.map=st.map;renderMap()}
+  await sleep(3600);
+ }
+ await makeMinutes();$('mins').scrollIntoView({behavior:'smooth',block:'start'});
+ demoRun=false;$('demoPlay').disabled=false;$('demoPlay').textContent='▶ أعد تشغيل الاجتماع التجريبي';
+}
+$('demoPlay').onclick=playDemo;
+
 applyLang();applyOpts();renderLog();
 }
 </script>
