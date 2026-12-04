@@ -2,7 +2,7 @@
 // يحفظ مفتاح Claude سراً، ويتحقق من رمز الدخول، ويطبّق حداً يومياً للاستخدام.
 // الأسرار المطلوبة (Edge Functions ← Secrets):
 //   ANTHROPIC_API_KEY   مفتاح Claude
-//   MT_ACCESS_CODES     رموز الدخول مفصولة بفواصل، مثل: areej-2026,team-gifted
+//   MT_ACCESS_CODES     رموز الدخول مفصولة بفواصل، مثل: code-one,code-two
 //   MT_DAILY_LIMIT      (اختياري) عدد الطلبات اليومية لكل رمز، الافتراضي 400
 
 const ALLOWED = ["https://aj5749843-cmd.github.io"];
