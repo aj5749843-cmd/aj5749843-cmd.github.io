@@ -240,7 +240,7 @@ async function translate(text,dir){
  if(!ask){msg('هذه نسخة عرض: أدخلي رمز الدخول لاستخدام الأداة، أو شغّلي الاجتماع التجريبي.');return}
  const l=L(),cult=opt('oCult');
  const toTarget=dir==='me';
- const prompt=`You are a professional live interpreter at an in-person meeting between a Saudi education supervisor (Arabic) and ${l.en} speakers.
+ const prompt=`You are a professional live interpreter at an in-person meeting between an Arabic-speaking Saudi host and ${l.en} speakers.
 Translate the speech below ${toTarget?`from Arabic into ${l.en}`:`from ${l.en} into clear, natural Modern Standard Arabic`}.
 It is speech-recognition output: silently fix obvious recognition mistakes; keep names and numbers.${toTarget&&cult?`
 Adapt the wording to ${l.cul} etiquette: appropriate honorifics, politeness level and indirectness, without changing the substance.`:''}
@@ -278,7 +278,7 @@ async function analyse(e){
  if(cult)keys.push(e.dir==='them'?`"note": ALWAYS a short Arabic whisper (1-2 sentences, never empty) for the Saudi host on how to read the guest's latest words in ${l.cul} culture: the real intent behind hedges, politeness codes, implied refusal or hesitation (e.g. "we will consider it / we will study it" is often a polite no), enthusiasm level, or, if it is plainly direct, say so and what it signals.`:`"note": ALWAYS a short Arabic note (1-2 sentences, never empty) telling the host how ${l.cul} listeners are likely to perceive her latest words. If she used a hedge such as "سندرس الأمر" or "إن شاء الله", explain they may read it as a polite refusal or as a real commitment, and suggest a clearer phrase if she means yes. Also mention anything you softened or adapted.`);
  if(ag)keys.push(`"agreements": the COMPLETE updated list of decisions, commitments, action items and agreed points so far, as [{"ar":"Arabic","tx":"${l.en}","status":"proposed"|"agreed"}]. "agreed" only when both sides clearly accepted. Keep existing items' wording unless refined; merge duplicates; max 12. Never re-add these removed items: ${JSON.stringify(S.removed)}`);
  if(mp)keys.push(`"map": a visual map of the discussion: {"topic":{"ar":"","tx":""},"branches":[{"ar":"","tx":"","items":[{"ar":"","tx":""}]}]}. 2-6 branches, each 1-5 short items (max 6 words each). Update the current map; keep its structure stable.`);
- const prompt=`You support a Saudi Arabic-speaking education supervisor in an in-person meeting with ${l.en}-speaking guests.
+ const prompt=`You support an Arabic-speaking Saudi host in an in-person meeting with ${l.en}-speaking guests.
 Conversation so far:
 ${ctxText()}
 
@@ -486,25 +486,25 @@ async function copyText(id){const t=$(id);try{await navigator.clipboard.writeTex
 $('minutes').onclick=makeMinutes;
 $('mins').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)copyText(b.dataset.c)});
 $('clear').onclick=()=>{S.demo=false;$('mins').hidden=true;$('mMsg').textContent='';S.log=[];S.agree=[];S.removed=[];S.conf={};S.map=null;S.last=null;$('out').textContent='';$('src').textContent='';$('whisper').hidden=true;$('replay').disabled=true;$('flip').disabled=true;renderLog();renderAgree();renderMap()};
-const A1={ar:'زيارة ميدانية لمدارس الموهوبين في مارس',tx:'Field visit to gifted schools in March',status:'proposed'};
+const A1={ar:'ورشة عمل مشتركة في مارس',tx:'Joint workshop in March',status:'proposed'};
 const DEMO=[
- {dir:'me',src:'مرحباً بكم، يسعدنا استضافة وفدكم اليوم',out:'Welcome, we are delighted to host your delegation today.',note:'ترحيب رسمي مناسب. يفضّل الضيوف الغربيون بعده الانتقال مباشرة إلى جدول الأعمال.',map:{topic:{ar:'تبادل الخبرات في رعاية الموهوبين',tx:'Gifted education exchange'},branches:[{ar:'الترحيب',tx:'Welcome',items:[{ar:'استضافة الوفد',tx:'Hosting the delegation'}]}]}},
- {dir:'them',src:"Thank you. We'd love to learn about your gifted education programs.",out:'شكراً لكم. يسعدنا التعرّف على برامجكم لرعاية الموهوبين.',note:'اهتمام حقيقي ومباشر. فرصة مناسبة لعرض نماذج وأرقام محددة.',map:{topic:{ar:'تبادل الخبرات في رعاية الموهوبين',tx:'Gifted education exchange'},branches:[{ar:'الترحيب',tx:'Welcome',items:[{ar:'استضافة الوفد',tx:'Hosting the delegation'}]},{ar:'البرامج',tx:'Programs',items:[{ar:'برامج رعاية الموهوبين',tx:'Gifted programs'}]}]}},
- {dir:'me',src:'نقترح زيارة ميدانية لمدارس الموهوبين في شهر مارس',out:'We would like to propose a field visit to our gifted schools in March.',note:'اقتراح واضح بتاريخ محدد، وهذا ما يفضّله الطرف الغربي. صيغتُه بأسلوب مهذب: «We would like to propose».',agree:[A1],map:{topic:{ar:'تبادل الخبرات في رعاية الموهوبين',tx:'Gifted education exchange'},branches:[{ar:'البرامج',tx:'Programs',items:[{ar:'برامج رعاية الموهوبين',tx:'Gifted programs'}]},{ar:'الزيارات',tx:'Visits',items:[{ar:'زيارة ميدانية في مارس',tx:'Field visit in March'}]}]}},
- {dir:'them',src:'That sounds interesting, we will consider it.',out:'يبدو ذلك مثيراً للاهتمام، سننظر فيه.',note:'انتبهي: «سننظر فيه» قد تعني تردداً أو رفضاً مهذباً. اسألي عن الخطوة التالية أو موعد الرد لتحويلها إلى التزام.',agree:[A1]},
+ {dir:'me',src:'مرحباً بكم، يسعدنا استضافة وفدكم اليوم',out:'Welcome, we are delighted to host your delegation today.',note:'ترحيب رسمي مناسب. يفضّل الضيوف الغربيون بعده الانتقال مباشرة إلى جدول الأعمال.',map:{topic:{ar:'فرص التعاون',tx:'Cooperation opportunities'},branches:[{ar:'الترحيب',tx:'Welcome',items:[{ar:'استضافة الوفد',tx:'Hosting the delegation'}]}]}},
+ {dir:'them',src:"Thank you. We'd love to explore how we can work together.",out:'شكراً لكم. يسعدنا استكشاف فرص التعاون بيننا.',note:'رغبة حقيقية ومباشرة في التعاون. فرصة مناسبة لطرح مقترح محدد.',map:{topic:{ar:'فرص التعاون',tx:'Cooperation opportunities'},branches:[{ar:'الترحيب',tx:'Welcome',items:[{ar:'استضافة الوفد',tx:'Hosting the delegation'}]},{ar:'التعاون',tx:'Cooperation',items:[{ar:'استكشاف فرص العمل المشترك',tx:'Exploring joint work'}]}]}},
+ {dir:'me',src:'نقترح ورشة عمل مشتركة في شهر مارس',out:'We would like to propose a joint workshop in March.',note:'اقتراح واضح بتاريخ محدد، وهذا ما يفضّله الطرف الغربي. صيغتُه بأسلوب مهذب: «We would like to propose».',agree:[A1],map:{topic:{ar:'فرص التعاون',tx:'Cooperation opportunities'},branches:[{ar:'التعاون',tx:'Cooperation',items:[{ar:'استكشاف فرص العمل المشترك',tx:'Exploring joint work'}]},{ar:'ورشة العمل',tx:'Workshop',items:[{ar:'ورشة مشتركة في مارس',tx:'Joint workshop in March'}]}]}},
+ {dir:'them',src:'That sounds interesting, we will consider it.',out:'يبدو ذلك مثيراً للاهتمام، سننظر فيه.',note:'انتبه: «سننظر فيه» قد تعني تردداً أو رفضاً مهذباً. اسأل عن الخطوة التالية أو موعد الرد لتحويلها إلى التزام.',agree:[A1]},
  {dir:'me',src:'متى يمكنكم تأكيد الموعد؟',out:'When would you be able to confirm the date?',note:'سؤال مباشر ومهذب يحوّل الوعد العام إلى التزام بموعد.',agree:[A1]},
- {dir:'them',src:'We will confirm by the end of next week, and we can share our teacher training materials.',out:'سنؤكد بنهاية الأسبوع القادم، ويمكننا مشاركة مواد تدريب المعلمين.',note:'التزام واضح بموعد، وعرض إضافي يدل على جدية حقيقية في التعاون.',agree:[{...A1,status:'agreed'},{ar:'تأكيد موعد الزيارة بنهاية الأسبوع القادم',tx:'Confirm the visit date by the end of next week',status:'agreed'},{ar:'مشاركة مواد تدريب المعلمين',tx:'Share teacher training materials',status:'agreed'}],map:{topic:{ar:'تبادل الخبرات في رعاية الموهوبين',tx:'Gifted education exchange'},branches:[{ar:'البرامج',tx:'Programs',items:[{ar:'برامج رعاية الموهوبين',tx:'Gifted programs'}]},{ar:'الزيارات',tx:'Visits',items:[{ar:'زيارة ميدانية في مارس',tx:'Field visit in March'},{ar:'التأكيد الأسبوع القادم',tx:'Confirm next week'}]},{ar:'التدريب',tx:'Training',items:[{ar:'مواد تدريب المعلمين',tx:'Teacher training materials'}]}]}}
+ {dir:'them',src:'We will confirm by the end of next week, and we can share our training materials.',out:'سنؤكد بنهاية الأسبوع القادم، ويمكننا مشاركة مواد التدريب لدينا.',note:'التزام واضح بموعد، وعرض إضافي يدل على جدية حقيقية في التعاون.',agree:[{...A1,status:'agreed'},{ar:'تأكيد موعد الورشة بنهاية الأسبوع القادم',tx:'Confirm the workshop date by the end of next week',status:'agreed'},{ar:'مشاركة مواد التدريب',tx:'Share training materials',status:'agreed'}],map:{topic:{ar:'فرص التعاون',tx:'Cooperation opportunities'},branches:[{ar:'التعاون',tx:'Cooperation',items:[{ar:'استكشاف فرص العمل المشترك',tx:'Exploring joint work'}]},{ar:'ورشة العمل',tx:'Workshop',items:[{ar:'ورشة مشتركة في مارس',tx:'Joint workshop in March'},{ar:'التأكيد الأسبوع القادم',tx:'Confirm next week'}]},{ar:'المواد',tx:'Materials',items:[{ar:'مواد التدريب',tx:'Training materials'}]}]}}
 ];
 const DEMO_MIN={ar:`محضر اجتماع (تجريبي)
 الأطراف: الجهة المضيفة، ووفد ضيف ناطق بالإنجليزية
 
 ملخص النقاش:
-رحّبت الجهة المضيفة بالوفد، وأبدى الوفد رغبته في التعرّف على برامج رعاية الموهوبين. واقترحت الجهة المضيفة زيارة ميدانية لمدارس الموهوبين في شهر مارس.
+رحّبت الجهة المضيفة بالوفد، وأبدى الوفد رغبته في استكشاف فرص التعاون. واقترحت الجهة المضيفة ورشة عمل مشتركة في شهر مارس.
 
 البنود المتفق عليها:
-1. زيارة ميدانية لمدارس الموهوبين في مارس. (متفق عليه)
-2. يؤكد الوفد موعد الزيارة بنهاية الأسبوع القادم. (متفق عليه)
-3. يشارك الوفد مواد تدريب المعلمين. (متفق عليه)
+1. ورشة عمل مشتركة في مارس. (متفق عليه)
+2. يؤكد الوفد موعد الورشة بنهاية الأسبوع القادم. (متفق عليه)
+3. يشارك الوفد مواد التدريب لديه. (متفق عليه)
 
 المتابعة:
 - انتظار تأكيد الوفد للموعد.
@@ -512,12 +512,12 @@ const DEMO_MIN={ar:`محضر اجتماع (تجريبي)
 Parties: Host organization and an English-speaking visiting delegation
 
 Summary:
-The host welcomed the delegation, which expressed interest in learning about gifted education programs. The host proposed a field visit to gifted schools in March.
+The host welcomed the delegation, which expressed interest in exploring cooperation opportunities. The host proposed a joint workshop in March.
 
 Agreed points:
-1. Field visit to gifted schools in March. (Agreed)
-2. The delegation will confirm the visit date by the end of next week. (Agreed)
-3. The delegation will share its teacher training materials. (Agreed)
+1. Joint workshop in March. (Agreed)
+2. The delegation will confirm the workshop date by the end of next week. (Agreed)
+3. The delegation will share its training materials. (Agreed)
 
 Follow-up:
 - Await the delegation's confirmation of the date.
