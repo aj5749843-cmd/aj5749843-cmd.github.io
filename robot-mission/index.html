@@ -2,6 +2,7 @@
 body{margin:0}
 a{color:#382972}a:hover{color:#1A7590}
 @keyframes glow{0%,12%{border-color:#208CAA;box-shadow:0 0 0 5px rgba(32,140,170,0.22)}20%,100%{border-color:#DDE3EA;box-shadow:0 0 0 0 rgba(32,140,170,0)}}
+@keyframes route{0%{transform:translate(var(--x1),0);opacity:0}8%{opacity:1}25%{transform:translate(var(--x1),32px)}75%{transform:translate(var(--x2),32px)}92%{opacity:1}100%{transform:translate(var(--x2),64px);opacity:0}}
 @keyframes hl{0%{border-color:#DDE3EA;box-shadow:0 0 0 0 rgba(32,140,170,0)}12%,80%{border-color:#208CAA;box-shadow:0 0 0 5px rgba(32,140,170,0.22)}100%{border-color:#8CC9D8;box-shadow:0 0 0 0 rgba(32,140,170,0)}}
 @keyframes show{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes tick{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
@@ -32,7 +33,7 @@ a{color:inherit}</style></head><body style='margin:0;background:#F2F5F9;display:
 <div style="padding: 10px 18px; border-radius: 6px; background: #EEEEF3; color: #382972; font-size: 16px; font-weight: 700">العام الدراسي 1448هـ</div>
 </div>
 
-<div style="background: #FFFFFF; padding: 16px 40px 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; animation: show .8s ease-out both .2s">
+<div style="background: #FFFFFF; padding: 16px 40px 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
 <div style="display: flex; flex-direction: column; gap: 6px">
 <h1 style="margin: 0; font-size: 48px; line-height: 1.25; font-weight: 700; color: #382972">روبوت متكامل يعمل <span style="color: #208CAA">كنظام واحد</span></h1>
 <div style="font-size: 19px; color: #3E4652">يستشعر ← يفكّر ← ينفّذ: 10 مشاريع مفتوحة المصدر لبناء روبوت متكامل</div>
@@ -42,11 +43,11 @@ a{color:inherit}</style></head><body style='margin:0;background:#F2F5F9;display:
 
 <div style="flex: 1; padding: 18px 32px 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px">
 
-<div style="display: flex; align-items: center; gap: 10px; font-size: 19px"><span style="font-family: 'IBM Plex Mono', monospace; color: #208CAA">01</span><span style="font-weight: 700; color: #382972">استشعار</span><span style="flex: 1; height: 1px; background: #C9D3DD"></span><span style="color: #5B6573; font-size: 16px">3 حساسات</span></div>
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 12px"><div style="position: relative; height: 36px; display: flex; align-items: center; justify-content: space-between; font-size: 19px"><svg style="position: absolute; left: 0; top: -14px; overflow: visible; z-index: 0" width="1016" height="64" viewBox="0 0 1016 64" fill="none" aria-hidden="true"><path d="M165.3 32H850.7M508.0 -4V32M165.3 32V64M508.0 32V64M850.7 32V64" stroke="#C3D0DB" stroke-width="2" stroke-linecap="round"/><path d="M165.3 32H850.7M508.0 -4V32M165.3 32V64M508.0 32V64M850.7 32V64" stroke="#208CAA" stroke-width="2" stroke-dasharray="4 8" stroke-linecap="round" style="animation: flow 1s linear infinite"/><circle cx="508.0" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/><circle cx="165.3" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/><circle cx="508.0" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/><circle cx="850.7" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/></svg><span style="position: absolute; left: 0; top: -14px; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #208CAA; box-shadow: 0 0 0 4px rgba(32,140,170,0.18); opacity: 0; --x1: 508.0px; --x2: 165.3px; animation: route 2.4s linear infinite 0.0s"></span><span style="position: absolute; left: 0; top: -14px; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #2BADDF; box-shadow: 0 0 0 4px rgba(32,140,170,0.18); opacity: 0; --x1: 508.0px; --x2: 850.7px; animation: route 2.4s linear infinite 0.6s"></span><span style="position: absolute; left: 0; top: -14px; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #7358A5; box-shadow: 0 0 0 4px rgba(32,140,170,0.18); opacity: 0; --x1: 508.0px; --x2: 508.0px; animation: route 2.4s linear infinite 1.2s"></span><div style="position: relative; display: flex; align-items: center; gap: 10px; padding: 4px 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #DDE3EA"><span style="font-family: 'IBM Plex Mono', monospace; color: #208CAA">01</span><span style="font-weight: 700; color: #382972">استشعار</span></div><div style="position: relative; padding: 4px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #DDE3EA; color: #5B6573; font-size: 15px">3 حساسات</div></div>
+<div style="position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
 
 <a href="https://github.com/ultralytics/ultralytics" style="background: #FFFFFF; border: 2px solid #DDE3EA; border-radius: 16px; padding: 9px; display: flex; flex-direction: column; gap: 7px; text-decoration: none; animation: glow 12s ease-in-out infinite 0.0s">
-<div style="position: relative; height: 158px; border-radius: 11px; background: #EAF1F7; overflow: hidden">
+<div style="position: relative; height: 158px; border-radius: 11px; background: #EAF1F7; overflow: hidden"><div style="position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.92); font-size: 12px; font-weight: 700; color: #1A7590"><span style="width: 7px; height: 7px; border-radius: 50%; background: #2BC48A; animation: pulse 1.2s infinite"></span>مباشر</div>
 <img data-scene="yolo" src="3d/yolo.webp" alt="كاميرا ترصد الأجسام وتحدّدها" style="width: 100%; height: 100%; object-fit: cover; display: block">
 </div>
 <div style="display: flex; flex-direction: column; gap: 1px; padding: 0 4px">
@@ -58,7 +59,7 @@ a{color:inherit}</style></head><body style='margin:0;background:#F2F5F9;display:
 </a>
 
 <a href="https://github.com/UZ-SLAMLab/ORB_SLAM3" style="background: #FFFFFF; border: 2px solid #DDE3EA; border-radius: 16px; padding: 9px; display: flex; flex-direction: column; gap: 7px; text-decoration: none; animation: glow 12s ease-in-out infinite 1.2s">
-<div style="position: relative; height: 158px; border-radius: 11px; background: #EAF1F7; overflow: hidden">
+<div style="position: relative; height: 158px; border-radius: 11px; background: #EAF1F7; overflow: hidden"><div style="position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.92); font-size: 12px; font-weight: 700; color: #1A7590"><span style="width: 7px; height: 7px; border-radius: 50%; background: #2BC48A; animation: pulse 1.2s infinite"></span>مباشر</div>
 <img data-scene="slam" src="3d/slam.webp" alt="روبوت يرسم خريطة المكان" style="width: 100%; height: 100%; object-fit: cover; display: block">
 </div>
 <div style="display: flex; flex-direction: column; gap: 1px; padding: 0 4px">
@@ -70,7 +71,7 @@ a{color:inherit}</style></head><body style='margin:0;background:#F2F5F9;display:
 </a>
 
 <a href="https://github.com/xioTechnologies/Fusion" style="background: #FFFFFF; border: 2px solid #DDE3EA; border-radius: 16px; padding: 9px; display: flex; flex-direction: column; gap: 7px; text-decoration: none; animation: glow 12s ease-in-out infinite 2.4s">
-<div style="position: relative; height: 158px; border-radius: 11px; background: #EAF1F7; overflow: hidden">
+<div style="position: relative; height: 158px; border-radius: 11px; background: #EAF1F7; overflow: hidden"><div style="position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.92); font-size: 12px; font-weight: 700; color: #1A7590"><span style="width: 7px; height: 7px; border-radius: 50%; background: #2BC48A; animation: pulse 1.2s infinite"></span>مباشر</div>
 <img data-scene="imu" src="3d/imu.webp" alt="لوحة حساس IMU تميل" style="width: 100%; height: 100%; object-fit: cover; display: block">
 </div>
 <div style="display: flex; flex-direction: column; gap: 1px; padding: 0 4px">
@@ -80,45 +81,45 @@ a{color:inherit}</style></head><body style='margin:0;background:#F2F5F9;display:
 <div dir="ltr" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #1A7590; text-align: right">xioTechnologies/Fusion ↗</div>
 </div>
 </a>
-</div>
+</div></div>
 
-<div style="display: flex; align-items: center; gap: 10px; font-size: 19px"><span style="font-family: 'IBM Plex Mono', monospace; color: #7358A5">02</span><span style="font-weight: 700; color: #382972">تفكير وتعلّم</span><span style="flex: 1; height: 1px; background: #C9D3DD"></span><span style="color: #5B6573; font-size: 16px">4 نماذج</span></div>
-<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 12px"><div style="position: relative; height: 36px; display: flex; align-items: center; justify-content: space-between; font-size: 19px"><svg style="position: absolute; left: 0; top: -14px; overflow: visible; z-index: 0" width="1016" height="64" viewBox="0 0 1016 64" fill="none" aria-hidden="true"><path d="M122.5 32H893.5M165.3 -260V32M508.0 -260V32M850.7 -260V32M122.5 32V64M379.5 32V64M636.5 32V64M893.5 32V64" stroke="#C3D0DB" stroke-width="2" stroke-linecap="round"/><path d="M122.5 32H893.5M165.3 -260V32M508.0 -260V32M850.7 -260V32M122.5 32V64M379.5 32V64M636.5 32V64M893.5 32V64" stroke="#208CAA" stroke-width="2" stroke-dasharray="4 8" stroke-linecap="round" style="animation: flow 1s linear infinite"/><circle cx="165.3" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/><circle cx="508.0" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/><circle cx="850.7" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/><circle cx="122.5" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/><circle cx="379.5" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/><circle cx="636.5" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/><circle cx="893.5" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/></svg><span style="position: absolute; left: 0; top: -14px; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #208CAA; box-shadow: 0 0 0 4px rgba(32,140,170,0.18); opacity: 0; --x1: 165.3px; --x2: 379.5px; animation: route 2.4s linear infinite 0.0s"></span><span style="position: absolute; left: 0; top: -14px; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #7358A5; box-shadow: 0 0 0 4px rgba(32,140,170,0.18); opacity: 0; --x1: 508.0px; --x2: 636.5px; animation: route 2.4s linear infinite 0.6s"></span><span style="position: absolute; left: 0; top: -14px; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #2BADDF; box-shadow: 0 0 0 4px rgba(32,140,170,0.18); opacity: 0; --x1: 850.7px; --x2: 893.5px; animation: route 2.4s linear infinite 1.2s"></span><span style="position: absolute; left: 0; top: -14px; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #208CAA; box-shadow: 0 0 0 4px rgba(32,140,170,0.18); opacity: 0; --x1: 508.0px; --x2: 122.5px; animation: route 2.4s linear infinite 1.8s"></span><div style="position: relative; display: flex; align-items: center; gap: 10px; padding: 4px 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #DDE3EA"><span style="font-family: 'IBM Plex Mono', monospace; color: #7358A5">02</span><span style="font-weight: 700; color: #382972">تفكير وتعلّم</span></div><div style="position: relative; padding: 4px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #DDE3EA; color: #5B6573; font-size: 15px">4 نماذج</div></div>
+<div style="position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
 
 <a href="https://github.com/openvla/openvla" style="background: #FFFFFF; border: 2px solid #DDE3EA; border-radius: 16px; padding: 9px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; animation: glow 12s ease-in-out infinite 3.6s">
-<div style="height: 96px; border-radius: 10px; overflow: hidden; background: #F1EEF8"><img data-scene="openvla" src="3d/openvla.webp" alt="ذراع تلتقط مكعبًا بأمر" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>
+<div style="position: relative; height: 96px; border-radius: 10px; overflow: hidden; background: #F1EEF8"><div style="position: absolute; top: 6px; right: 6px; display: flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.92); font-size: 11px; font-weight: 700; color: #1A7590"><span style="width: 7px; height: 7px; border-radius: 50%; background: #2BC48A; animation: pulse 1.2s infinite"></span>مباشر</div><img data-scene="openvla" src="3d/openvla.webp" alt="ذراع تلتقط مكعبًا بأمر" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px"><div style="font-size: 20px; font-weight: 700; color: #382972"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #7358A5">04</span> OpenVLA</div></div>
 <div style="font-size: 14.5px; line-height: 1.45; color: #3E4652">يحوّل ما يراه والأمر المكتوب إلى حركة</div>
 <div dir="ltr" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #5E4793; text-align: right; overflow-wrap: anywhere">openvla/openvla ↗</div>
 </a>
 
 <a href="https://github.com/octo-models/octo" style="background: #FFFFFF; border: 2px solid #DDE3EA; border-radius: 16px; padding: 9px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; animation: glow 12s ease-in-out infinite 4.8s">
-<div style="height: 96px; border-radius: 10px; overflow: hidden; background: #F1EEF8"><img data-scene="octo" src="3d/octo.webp" alt="روبوتات مختلفة على منصة دوّارة" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>
+<div style="position: relative; height: 96px; border-radius: 10px; overflow: hidden; background: #F1EEF8"><div style="position: absolute; top: 6px; right: 6px; display: flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.92); font-size: 11px; font-weight: 700; color: #1A7590"><span style="width: 7px; height: 7px; border-radius: 50%; background: #2BC48A; animation: pulse 1.2s infinite"></span>مباشر</div><img data-scene="octo" src="3d/octo.webp" alt="روبوتات مختلفة على منصة دوّارة" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px"><div style="font-size: 20px; font-weight: 700; color: #382972"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #7358A5">05</span> Octo</div></div>
 <div style="font-size: 14.5px; line-height: 1.45; color: #3E4652">نموذج عام تعلّم من روبوتات كثيرة مختلفة</div>
 <div dir="ltr" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #5E4793; text-align: right; overflow-wrap: anywhere">octo-models/octo ↗</div>
 </a>
 
 <a href="https://github.com/isaac-sim/IsaacLab" style="background: #FFFFFF; border: 2px solid #DDE3EA; border-radius: 16px; padding: 9px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; animation: glow 12s ease-in-out infinite 6.0s">
-<div style="height: 96px; border-radius: 10px; overflow: hidden; background: #F1EEF8"><img data-scene="isaac" src="3d/isaac.webp" alt="روبوتات كثيرة تتدرّب معًا" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>
+<div style="position: relative; height: 96px; border-radius: 10px; overflow: hidden; background: #F1EEF8"><div style="position: absolute; top: 6px; right: 6px; display: flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.92); font-size: 11px; font-weight: 700; color: #1A7590"><span style="width: 7px; height: 7px; border-radius: 50%; background: #2BC48A; animation: pulse 1.2s infinite"></span>مباشر</div><img data-scene="isaac" src="3d/isaac.webp" alt="روبوتات كثيرة تتدرّب معًا" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px"><div style="font-size: 20px; font-weight: 700; color: #382972"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #7358A5">06</span> Isaac Lab</div></div>
 <div style="font-size: 14.5px; line-height: 1.45; color: #3E4652">يدرّب المهارات في بيئات محاكاة كثيرة معًا</div>
 <div dir="ltr" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #5E4793; text-align: right; overflow-wrap: anywhere">isaac-sim/IsaacLab ↗</div>
 </a>
 
 <a href="https://github.com/Genesis-Embodied-AI/Genesis" style="background: #FFFFFF; border: 2px solid #DDE3EA; border-radius: 16px; padding: 9px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; animation: glow 12s ease-in-out infinite 7.2s">
-<div style="height: 96px; border-radius: 10px; overflow: hidden; background: #F1EEF8"><img data-scene="genesis" src="3d/genesis.webp" alt="كرات تسقط في محاكاة فيزيائية" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>
+<div style="position: relative; height: 96px; border-radius: 10px; overflow: hidden; background: #F1EEF8"><div style="position: absolute; top: 6px; right: 6px; display: flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.92); font-size: 11px; font-weight: 700; color: #1A7590"><span style="width: 7px; height: 7px; border-radius: 50%; background: #2BC48A; animation: pulse 1.2s infinite"></span>مباشر</div><img data-scene="genesis" src="3d/genesis.webp" alt="كرات تسقط في محاكاة فيزيائية" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px"><div style="font-size: 20px; font-weight: 700; color: #382972"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #7358A5">07</span> Genesis</div></div>
 <div style="font-size: 14.5px; line-height: 1.45; color: #3E4652">محاكاة فيزيائية سريعة لاختبار الحركة</div>
 <div dir="ltr" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #5E4793; text-align: right; overflow-wrap: anywhere">Genesis-Embodied-AI/Genesis ↗</div>
 </a>
-</div>
+</div></div>
 
-<div style="display: flex; align-items: center; gap: 10px; font-size: 19px"><span style="font-family: 'IBM Plex Mono', monospace; color: #2BADDF">03</span><span style="font-weight: 700; color: #382972">تنفيذ</span><span style="flex: 1; height: 1px; background: #C9D3DD"></span><span style="color: #5B6573; font-size: 16px">3 مشغّلات</span></div>
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 12px"><div style="position: relative; height: 36px; display: flex; align-items: center; justify-content: space-between; font-size: 19px"><svg style="position: absolute; left: 0; top: -14px; overflow: visible; z-index: 0" width="1016" height="64" viewBox="0 0 1016 64" fill="none" aria-hidden="true"><path d="M122.5 32H893.5M122.5 -260V32M379.5 -260V32M636.5 -260V32M893.5 -260V32M165.3 32V64M508.0 32V64M850.7 32V64" stroke="#C3D0DB" stroke-width="2" stroke-linecap="round"/><path d="M122.5 32H893.5M122.5 -260V32M379.5 -260V32M636.5 -260V32M893.5 -260V32M165.3 32V64M508.0 32V64M850.7 32V64" stroke="#208CAA" stroke-width="2" stroke-dasharray="4 8" stroke-linecap="round" style="animation: flow 1s linear infinite"/><circle cx="122.5" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/><circle cx="379.5" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/><circle cx="636.5" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/><circle cx="893.5" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/><circle cx="165.3" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/><circle cx="508.0" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/><circle cx="850.7" cy="32" r="3.5" fill="#FFFFFF" stroke="#208CAA" stroke-width="2"/></svg><span style="position: absolute; left: 0; top: -14px; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #7358A5; box-shadow: 0 0 0 4px rgba(32,140,170,0.18); opacity: 0; --x1: 122.5px; --x2: 165.3px; animation: route 2.4s linear infinite 0.0s"></span><span style="position: absolute; left: 0; top: -14px; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #208CAA; box-shadow: 0 0 0 4px rgba(32,140,170,0.18); opacity: 0; --x1: 379.5px; --x2: 508.0px; animation: route 2.4s linear infinite 0.6s"></span><span style="position: absolute; left: 0; top: -14px; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #2BADDF; box-shadow: 0 0 0 4px rgba(32,140,170,0.18); opacity: 0; --x1: 636.5px; --x2: 508.0px; animation: route 2.4s linear infinite 1.2s"></span><span style="position: absolute; left: 0; top: -14px; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #7358A5; box-shadow: 0 0 0 4px rgba(32,140,170,0.18); opacity: 0; --x1: 893.5px; --x2: 850.7px; animation: route 2.4s linear infinite 1.8s"></span><div style="position: relative; display: flex; align-items: center; gap: 10px; padding: 4px 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #DDE3EA"><span style="font-family: 'IBM Plex Mono', monospace; color: #2BADDF">03</span><span style="font-weight: 700; color: #382972">تنفيذ</span></div><div style="position: relative; padding: 4px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #DDE3EA; color: #5B6573; font-size: 15px">3 مشغّلات</div></div>
+<div style="position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
 
 <a href="https://github.com/odriverobotics/ODrive" style="background: #FFFFFF; border: 2px solid #DDE3EA; border-radius: 16px; padding: 9px; display: flex; flex-direction: column; gap: 7px; text-decoration: none; animation: glow 12s ease-in-out infinite 8.4s">
-<div style="position: relative; height: 158px; border-radius: 11px; background: #EAF1F7; overflow: hidden">
+<div style="position: relative; height: 158px; border-radius: 11px; background: #EAF1F7; overflow: hidden"><div style="position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.92); font-size: 12px; font-weight: 700; color: #1A7590"><span style="width: 7px; height: 7px; border-radius: 50%; background: #2BC48A; animation: pulse 1.2s infinite"></span>مباشر</div>
 <img data-scene="odrive" src="3d/odrive.webp" alt="لوحة تحكم ومحرك يدور" style="width: 100%; height: 100%; object-fit: cover; display: block">
 </div>
 <div style="display: flex; flex-direction: column; gap: 1px; padding: 0 4px">
@@ -130,7 +131,7 @@ a{color:inherit}</style></head><body style='margin:0;background:#F2F5F9;display:
 </a>
 
 <a href="https://github.com/nasa-jpl/open-source-rover" style="background: #FFFFFF; border: 2px solid #DDE3EA; border-radius: 16px; padding: 9px; display: flex; flex-direction: column; gap: 7px; text-decoration: none; animation: glow 12s ease-in-out infinite 9.6s">
-<div style="position: relative; height: 158px; border-radius: 11px; background: #F6E9DE; overflow: hidden">
+<div style="position: relative; height: 158px; border-radius: 11px; background: #F6E9DE; overflow: hidden"><div style="position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.92); font-size: 12px; font-weight: 700; color: #1A7590"><span style="width: 7px; height: 7px; border-radius: 50%; background: #2BC48A; animation: pulse 1.2s infinite"></span>مباشر</div>
 <img data-scene="rover" src="3d/rover.webp" alt="مركبة بست عجلات تسير" style="width: 100%; height: 100%; object-fit: cover; display: block">
 </div>
 <div style="display: flex; flex-direction: column; gap: 1px; padding: 0 4px">
@@ -142,7 +143,7 @@ a{color:inherit}</style></head><body style='margin:0;background:#F2F5F9;display:
 </a>
 
 <a href="https://github.com/PCrnjak/PAROL6-Desktop-robot-arm" style="background: #FFFFFF; border: 2px solid #DDE3EA; border-radius: 16px; padding: 9px; display: flex; flex-direction: column; gap: 7px; text-decoration: none; animation: glow 12s ease-in-out infinite 10.8s">
-<div style="position: relative; height: 158px; border-radius: 11px; background: #EAF1F7; overflow: hidden">
+<div style="position: relative; height: 158px; border-radius: 11px; background: #EAF1F7; overflow: hidden"><div style="position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.92); font-size: 12px; font-weight: 700; color: #1A7590"><span style="width: 7px; height: 7px; border-radius: 50%; background: #2BC48A; animation: pulse 1.2s infinite"></span>مباشر</div>
 <img data-scene="parol" src="3d/parol.webp" alt="ذراع بست محاور" style="width: 100%; height: 100%; object-fit: cover; display: block">
 </div>
 <div style="display: flex; flex-direction: column; gap: 1px; padding: 0 4px">
@@ -152,7 +153,7 @@ a{color:inherit}</style></head><body style='margin:0;background:#F2F5F9;display:
 <div dir="ltr" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #1A7590; text-align: right">PCrnjak/PAROL6-Desktop-robot-arm ↗</div>
 </div>
 </a>
-</div>
+</div></div>
 
 </div>
 
