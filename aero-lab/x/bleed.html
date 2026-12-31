@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>هواء النزف وتبريد المقصورة وأداء المحرك · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="يُسحب هواء ساخن مضغوط من ضاغط المحرك للمقصورة، ويُبرد في حزم التكييف. زيدي كمية النزف وشاهدي كم تبرد المقصورة وكم يخسر المحرك من دفعه ووقوده.">
+<meta property="og:title" content="هواء النزف وتبريد المقصورة وأداء المحرك · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="يُسحب هواء ساخن مضغوط من ضاغط المحرك للمقصورة، ويُبرد في حزم التكييف. زيدي كمية النزف وشاهدي كم تبرد المقصورة وكم يخسر المحرك من دفعه ووقوده.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#systems">أنظمة الطائرة</a></div><span class="chip">أنظمة الطائرة</span><h1>هواء النزف وتبريد المقصورة وأداء المحرك</h1><p>يُسحب هواء ساخن مضغوط من ضاغط المحرك للمقصورة، ويُبرد في حزم التكييف. زيدي كمية النزف وشاهدي كم تبرد المقصورة وكم يخسر المحرك من دفعه ووقوده.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>الطيران والمقصورة</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>الحرارة المزالة والحمل الحراري</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>عقوبة الدفع والوقود مع نسبة النزف</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>هواء النزف يخرج من الضاغط ساخنًا جدًا (فوق 200°م)، فيمر بحزمة تكييف تبرده بالتمدد والمبادلات الحرارية حتى يصبح باردًا. لكن هذا الهواء كلّف المحرك عملًا لضغطه، فكل كيلوغرام منه يقلل الدفع ويرفع استهلاك الوقود. لذلك صممت بعض الطائرات الحديثة (مثل بوينغ 787) نظامًا كهربائيًا بلا نزف.</p><div class="eq">Q<sub>cool</sub> = ṁ<sub>bleed</sub> c<sub>p</sub> (T<sub>cabin</sub> − T<sub>supply</sub>)  ·  ΔF/F ≈ −k<sub>F</sub>·(ṁ<sub>bleed</sub>/ṁ<sub>core</sub>)  ·  ΔTSFC/TSFC ≈ +k<sub>S</sub>·(ṁ<sub>bleed</sub>/ṁ<sub>core</sub>)</div><p class="lim">حدود النموذج: معاملات عقوبة خطية تقريبية لمحرك مروحي تمثيلي، وحزمة تكييف بدرجة حرارة تغذية ثابتة.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;
+const sB=Lab.slider(sl,{id:'b',label:'نسبة هواء النزف من تدفق القلب',min:0,max:8,step:.1,val:3,unit:'%'},up),sP=Lab.slider(sl,{id:'p',label:'عدد الركاب',min:20,max:240,step:5,val:180},up),sO=Lab.slider(sl,{id:'o',label:'الحرارة الخارجية على الأرض',min:-10,max:50,step:1,val:45,unit:'°م'},up),sS=Lab.slider(sl,{id:'s',label:'حرارة الهواء الخارج من حزم التكييف',min:-5,max:15,step:1,val:2,unit:'°م'},up);
+const core=25;// kg/s per engine core, 2 engines
+function at(bp){const mb=2*core*bp/100,load=sP.get()*.1+8+Math.max(0,sO.get()-24)*.6,Tc=sS.get()+load/(mb*1.005+1e-6),Qcool=mb*1.005*(24-sS.get()),dF=1.8*bp,dS=1.2*bp,vent=mb*60/sP.get();return{mb,load,Tc,Qcool,dF,dS,vent}}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let R,T=0,last=performance.now();
+function calc(){const b=sB.get();R=at(b);const fuel=2400*R.dS/100;
+ Lab.kpis(document.getElementById('kp'),[{l:'تدفق هواء النزف',v:Lab.f(R.mb,2),u:'كغ/ث'},{l:'حرارة المقصورة المتوازنة',v:b>0?Lab.f(Math.min(60,R.Tc),1):'—',u:'°م',c:R.Tc>27?'rd':R.Tc<18?'au':'gr'},{l:'الهواء لكل راكب',v:Lab.f(R.vent,2),u:'كغ/دقيقة (الحد الأدنى 0.25)',c:R.vent<.25?'rd':'gr'},{l:'خسارة الدفع',v:Lab.f(R.dF,1)+'%',c:'au'},{l:'زيادة استهلاك الوقود',v:Lab.f(R.dS,1)+'%',u:'≈ '+Lab.f(fuel,0)+' كغ إضافية في الساعة'}]);
+ const q=[],l=[];for(let x=.2;x<=8;x+=.1){q.push([x,at(x).Qcool]);l.push([x,at(x).load])}
+ Lab.plot(document.getElementById('p1'),{series:[{pts:q,color:'#5cc8f2'},{pts:l,color:'#ff7a6b',dash:'5 4',wd:1.6}],vlines:[[b,'#f2cd72']],xl:'نسبة النزف %',yl:'كيلوواط'});Lab.legend(document.getElementById('l1'),[['#5cc8f2','قدرة التبريد للوصول إلى 24°م'],['#ff7a6b','الحمل الحراري']]);
+ const pf=[],ps=[];for(let x=0;x<=8;x+=.1){pf.push([x,at(x).dF]);ps.push([x,at(x).dS])}Lab.plot(document.getElementById('p2'),{series:[{pts:pf,color:'#d9ad45'},{pts:ps,color:'#9aa8ff'}],marks:[[b,R.dF]],xl:'نسبة النزف %',yl:'العقوبة %'});Lab.legend(document.getElementById('l2'),[['#d9ad45','خسارة الدفع'],['#9aa8ff','زيادة استهلاك الوقود']]);
+ document.getElementById('tg').textContent='المحرك ← حزمة التكييف ← المقصورة';
+ Lab.coach(document.getElementById('co'),'م. هيفاء','مهندسة أنظمة الطائرات',R.vent<.25?'الهواء الداخل لا يكفي لتجديد هواء المقصورة. الحد الأدنى نحو ربع كيلوغرام لكل راكب في الدقيقة.':R.Tc>27?`في حرارة ${sO.get()}°م يحتاج التبريد هواء نزف أكثر، وهذا يكلف الوقود. لهذا تُبرد الطائرة أحيانًا على الأرض بوحدة تكييف أرضية بدل المحركات.`:'توازن جيد بين الراحة والوقود. احفظي A ثم ارفعي عدد الركاب وشاهدي كم يجب زيادة النزف.');T=0}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(dirty){dirty=false;calc()}const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);
+ const box=(x,y,w,h,t,sub,col)=>{c.fillStyle='#132b55';c.strokeStyle=col;c.lineWidth=2;c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h);c.fillStyle='#eef3fb';c.font='600 15px Readex Pro';c.textAlign='center';c.fillText(t,x+w/2,y+h/2);c.font='13px B612 Mono';c.fillStyle='#9fb2cf';c.fillText(sub,x+w/2,y+h/2+20)};
+ box(W*.74,H*.3,W*.2,H*.3,'المحرك','~220°C','#d9ad45');box(W*.42,H*.3,W*.18,H*.3,'حزمة التكييف',sS.get()+'°C','#5cc8f2');box(W*.06,H*.22,W*.24,H*.46,'المقصورة',Lab.f(Math.min(60,R.Tc),1)+'°C',R.Tc>27?'#ff7a6b':'#4fd08a');
+ const n=Math.round(4+sB.get()*3);[[W*.74,W*.6,'#ff9b5a'],[W*.42,W*.3,'#5cc8f2']].forEach(([x1,x2,col])=>{for(let k=0;k<n;k++){const u=((T*.6+k/n)%1),x=x1-(x1-x2)*u;c.fillStyle=col;c.beginPath();c.arc(x,H*.45+Math.sin(k*2.3)*H*.06,3,0,7);c.fill()}});
+ c.fillStyle='#9fb2cf';c.font='13px IBM Plex Sans Arabic';c.textAlign='center';c.fillText('الركاب والأجهزة والشمس: '+Lab.f(R.load,0)+' كيلوواط حرارة',W*.18,H*.78);requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

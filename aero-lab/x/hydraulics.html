@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شبكة الهيدروليك وديناميكا المشغّل · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="المضخة تضغط السائل، والمركم يخزّن طاقة احتياطية، والمشغّل يحرك سطح التحكم. أعطي أمر حركة، ثم أوقفي المضخة، وراقبي الضغط والموضع.">
+<meta property="og:title" content="شبكة الهيدروليك وديناميكا المشغّل · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="المضخة تضغط السائل، والمركم يخزّن طاقة احتياطية، والمشغّل يحرك سطح التحكم. أعطي أمر حركة، ثم أوقفي المضخة، وراقبي الضغط والموضع.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#systems">أنظمة الطائرة</a></div><span class="chip">أنظمة الطائرة</span><h1>شبكة الهيدروليك وديناميكا المشغّل</h1><p>المضخة تضغط السائل، والمركم يخزّن طاقة احتياطية، والمشغّل يحرك سطح التحكم. أعطي أمر حركة، ثم أوقفي المضخة، وراقبي الضغط والموضع.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>النظام والأحداث</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>الضغط في الشبكة مع الزمن</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>موضع السطح مقابل الأمر</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>أسطح التحكم في الطائرات الكبيرة أثقل من أن تُحرك باليد، فيحركها مكبس هيدروليكي بضغط نحو 3000 رطل/بوصة². المضخة تحافظ على الضغط، والمركم (خزان غاز مضغوط) يغذي الحركات السريعة ويعطي احتياطًا قصيرًا إذا توقفت المضخة. مع كل حركة يُستهلك سائل فينخفض الضغط، وإذا انخفض كثيرًا تتباطأ حركة السطح.</p><div class="eq">dp/dt = (β/V)(Q<sub>pump</sub> − Q<sub>act</sub> − Q<sub>leak</sub> + Q<sub>acc</sub>)  ·  Q<sub>act</sub> = A·ẋ  ·  ẋ ∝ √(p − p<sub>load</sub>)</div><p class="lim">حدود النموذج: شبكة بعقدة ضغط واحدة، ومركم بقانون غاز متساوي الحرارة، ومشغّل بصمام سيرفو تناسبي مبسط.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;
+const sA=Lab.slider(sl,{id:'a',label:'حجم غاز المركم الابتدائي',min:0,max:4,step:.1,val:1.5,unit:'لتر'},up),sP=Lab.slider(sl,{id:'p',label:'تدفق المضخة',min:5,max:60,step:1,val:35,unit:'لتر/دقيقة'},up),sL=Lab.slider(sl,{id:'l',label:'الحمل الهوائي على السطح',min:0,max:80,step:1,val:30,unit:'%'},up),
+ sF=Lab.slider(sl,{id:'f',label:'لحظة توقف المضخة',min:2,max:9,step:.5,val:5,unit:'ث'},up),sC=Lab.slider(sl,{id:'c',label:'سعة أمر الحركة',min:5,max:25,step:1,val:20,unit:'°'},up);
+function sim(){const dt=.002,beta=1.2e9,Vl=.004,Pmax=207e5,pre=100e5;let p=Pmax,x=0,gasV=sA.get()/1000,acc=gasV>0;const tr=[];
+ for(let t=0;t<=12;t+=dt){const cmd=t<1?0:t<3?sC.get():t<6?-sC.get():t<8.5?sC.get():0;const pumpOn=t<sF.get();
+  let Qp=pumpOn?sP.get()/60000*Math.max(0,1-p/Pmax*.9)*3:0;const pl=sL.get()/100*150e5*Math.sign(x||1)*Math.abs(x)/25,dp=Math.max(0,p-Math.abs(pl)-10e5),e=cmd-x,v=Math.max(-60,Math.min(60,e*8))*Math.sqrt(dp/180e5);x+=v*dt;
+  const Qa=Math.abs(v)*1.2e-5,Ql=p*1e-13;let Qacc=0;if(acc){const Vg=gasV*pre/Math.max(p,pre);Qacc=0;}
+  const Ceff=acc?Vl/beta+gasV*pre/(p*p):Vl/beta;p+=(Qp-Qa-Ql)/Ceff*dt;p=Math.max(1e5,Math.min(Pmax,p));if(Math.round(t/dt)%10===0)tr.push([t,p/1e5,x,cmd])}return tr}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let tr,T=0,last=performance.now();
+function calc(){tr=sim();const after=tr.filter(q=>q[0]>sF.get()),pmin=Math.min(...tr.map(q=>q[1])),err=Math.max(...tr.filter(q=>q[0]>7&&q[0]<8.4).map(q=>Math.abs(q[3]-q[2])));
+ const tOk=after.find(q=>q[1]<80);
+ Lab.kpis(document.getElementById('kp'),[{l:'أدنى ضغط',v:Lab.f(pmin,0),u:'بار (التشغيلي 207)',c:pmin<100?'rd':'gr'},{l:'زمن العمل بعد توقف المضخة',v:tOk?Lab.f(tOk[0]-sF.get(),1)+' ث':'> '+Lab.f(12-sF.get(),1)+' ث',c:'au',u:'حتى ينخفض الضغط تحت 80 بار'},{l:'خطأ تتبع الأمر الأخير',v:Lab.f(err,1)+'°',c:err>3?'rd':'gr'}]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:tr.map(q=>[q[0],q[1]]),color:'#d9ad45'}],vlines:[[sF.get(),'#ff7a6b']],xl:'الزمن (ث)',yl:'الضغط (بار)',yr:[0,220]});Lab.legend(document.getElementById('l1'),[['#d9ad45','ضغط الشبكة'],['#ff7a6b','توقف المضخة']]);
+ Lab.plot(document.getElementById('p2'),{series:[{pts:tr.map(q=>[q[0],q[3]]),color:'#9aa8ff',dash:'5 4',wd:1.5},{pts:tr.map(q=>[q[0],q[2]]),color:'#5cc8f2'}],xl:'الزمن (ث)',yl:'الزاوية (°)'});Lab.legend(document.getElementById('l2'),[['#9aa8ff','الأمر'],['#5cc8f2','موضع السطح الفعلي']]);
+ document.getElementById('tg').textContent='المضخة ← المركم ← المشغّل ← سطح التحكم';
+ Lab.coach(document.getElementById('co'),'م. هيفاء','مهندسة أنظمة الطائرات',sA.get()<.3?'دون مركم ينهار الضغط فور توقف المضخة، فيتوقف السطح عن الاستجابة. المركم هو «النَفَس الاحتياطي» للنظام.':`بعد توقف المضخة أعطى المركم السطح طاقة لحركات إضافية. في الطائرات الحقيقية توجد ثلاث شبكات هيدروليكية مستقلة، ومضخة طوارئ تديرها مروحة هوائية (RAT).`);T=0}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(dirty){dirty=false;calc()}const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const i=Math.min(tr.length-1,Math.floor((T%12)/12*tr.length)),q=tr[i];
+ const box=(x,y,w,h,t,col)=>{c.fillStyle='#132b55';c.strokeStyle=col;c.lineWidth=2;c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h);c.fillStyle='#eef3fb';c.font='600 14px Readex Pro';c.textAlign='center';c.fillText(t,x+w/2,y+h+18)};
+ const pc=q[1]/207,col=`hsl(${30+pc*15},90%,${30+pc*30}%)`;c.strokeStyle=col;c.lineWidth=8;c.beginPath();c.moveTo(W*.85,H*.5);c.lineTo(W*.2,H*.5);c.stroke();
+ box(W*.8,H*.38,W*.12,H*.24,'المضخة',q[0]<sF.get()?'#4fd08a':'#ff7a6b');box(W*.55,H*.2,W*.08,H*.28,'المركم','#d9ad45');c.fillStyle='rgba(242,205,114,.5)';c.fillRect(W*.55,H*.2+H*.28*(1-Math.min(1,(sA.get()/4)*(100/Math.max(q[1],100)))),W*.08,H*.28*Math.min(1,(sA.get()/4)*(100/Math.max(q[1],100))));
+ box(W*.2,H*.42,W*.18,H*.16,'المشغّل','#5cc8f2');const px=W*.2+W*.09+q[2]/25*W*.06;c.fillStyle='#8fa3c0';c.fillRect(px-4,H*.44,8,H*.12);c.fillRect(px,H*.49,W*-.12,6);
+ c.save();c.translate(W*.07,H*.5);c.rotate(-q[2]*Math.PI/180);c.fillStyle='#4fd08a';c.fillRect(0,-5,W*.05,10);c.restore();c.fillStyle='#eef3fb';c.font='15px B612 Mono';c.textAlign='center';c.fillText('t = '+Lab.f(q[0],1)+' s · p = '+Lab.f(q[1],0)+' bar · δ = '+Lab.f(q[2],1)+'°',W/2,H-14);requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

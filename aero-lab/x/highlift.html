@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أجهزة زيادة الرفع وتوازن الطائرة · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="انشري القلابات والشرائح للإقلاع والهبوط. شاهدي كيف يزيد الرفع الأقصى وتنخفض سرعة الانهيار، لكن السحب وعزم الانحدار وحمل الذيل يتغيرون معًا.">
+<meta property="og:title" content="أجهزة زيادة الرفع وتوازن الطائرة · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="انشري القلابات والشرائح للإقلاع والهبوط. شاهدي كيف يزيد الرفع الأقصى وتنخفض سرعة الانهيار، لكن السحب وعزم الانحدار وحمل الذيل يتغيرون معًا.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#aerodynamics">الديناميكا الهوائية</a></div><span class="chip">الديناميكا الهوائية</span><h1>أجهزة زيادة الرفع وتوازن الطائرة</h1><p>انشري القلابات والشرائح للإقلاع والهبوط. شاهدي كيف يزيد الرفع الأقصى وتنخفض سرعة الانهيار، لكن السحب وعزم الانحدار وحمل الذيل يتغيرون معًا.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>الشكل والطيران</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>منحنى الرفع مع زاوية الهجوم</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>الرفع مقابل السحب (القطبية)</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>القلاب يزيد تحدّب الجناح ومساحته، فيرفع معامل الرفع الأقصى ويسمح بالطيران بسرعة أقل في الإقلاع والهبوط. لكنه يزيد السحب، ويدفع مقدمة الطائرة للأسفل بعزم إضافي، فيجب أن يدفع الذيل الأفقي لأسفل أكثر ليوازنها، وهذا يأكل جزءًا من الرفع الذي كسبناه. الشرائح في مقدمة الجناح تؤخر الانهيار إلى زاوية أكبر.</p><div class="eq">V<sub>s</sub> = √(2W / (ρ S C<sub>L,max</sub>))  ·  ΔC<sub>L</sub> ≈ 0.9 ΔC<sub>l</sub>(S<sub>flap</sub>/S) cos Λ  ·  L<sub>t</sub> = (M<sub>0</sub> + W(x<sub>cg</sub>−x<sub>ac</sub>))/l<sub>t</sub></div><p class="lim">حدود النموذج: زيادات رفع وسحب تقريبية من مراجع التصميم الأولي لطائرة ركاب تمثيلية، وتوازن طولي ساكن.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;let slat=true;
+const sF=Lab.slider(sl,{id:'f',label:'انحراف القلابات',min:0,max:40,step:1,val:15,unit:'°'},up),sW=Lab.slider(sl,{id:'w',label:'وزن الطائرة',min:50,max:79,step:1,val:66,unit:'طن'},up),sX=Lab.slider(sl,{id:'x',label:'مركز الثقل',min:15,max:35,step:1,val:27,unit:'% MAC'},up),sA=Lab.slider(sl,{id:'a',label:'زاوية الهجوم',min:-2,max:20,step:.5,val:8,unit:'°'},up);
+const sd=document.createElement('div');sl.appendChild(sd);Lab.seg(sd,[['1','الشرائح منشورة'],['0','الشرائح مطوية']],'1',k=>{slat=k==='1';up()});
+const S=122.6,MAC=4.2,lt=16.5,D=Math.PI/180;
+function aero(f,s){const dcl=1.6*Math.sin(f*D*1.6)*(f>30?.97:1),a0=-2-f*.28,amax=(s?15:11)+f*-.04,CLa=.095,clmax=CLa*(amax-a0)*.92,cd0=.018+.00055*f*f*.12+(s?.002:0),cm0=-.05-.012*f;return{a0,amax,CLa,clmax,cd0,cm0,K:1/(Math.PI*9.4*.8)}}
+function CL(a,r){return a<=r.amax?r.CLa*(a-r.a0)*(a>r.amax-3?1-.08*(a-r.amax+3)/3:1):r.clmax-(a-r.amax)*.06}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let st;
+function calc(){const f=sF.get(),r=aero(f,slat),r0=aero(0,slat),W=sW.get()*1000*9.81,Vs=Math.sqrt(2*W/(1.225*S*r.clmax)),Vs0=Math.sqrt(2*W/(1.225*S*r0.clmax)),Vref=1.23*Vs,q=.5*1.225*Vref*Vref,CLr=W/(q*S),cd=r.cd0+r.K*CLr*CLr;
+ const xcg=sX.get()/100,Lt=(r.cm0*q*S*MAC+W*(xcg-.25)*MAC)/lt;st={f,Lt};
+ Lab.kpis(document.getElementById('kp'),[{l:'معامل الرفع الأقصى',v:Lab.f(r.clmax,2),c:'au',u:'دون قلابات '+Lab.f(r0.clmax,2)},{l:'سرعة الانهيار',v:Lab.f(Vs*1.944,0),u:'عقدة · دون قلابات '+Lab.f(Vs0*1.944,0)},{l:'سرعة الاقتراب Vref',v:Lab.f(Vref*1.944,0),u:'عقدة'},{l:'نسبة الرفع للسحب عند Vref',v:Lab.f(CLr/cd,1)},{l:'حمل الذيل',v:Lab.f(Lt/1000,1),u:'كيلونيوتن (سالب = لأسفل)',c:Lt<-60000?'rd':''}]);
+ const c1=[],c0=[];for(let a=-4;a<=22;a+=.5){c1.push([a,CL(a,r)]);c0.push([a,CL(a,r0)])}
+ Lab.plot(document.getElementById('p1'),{series:[{pts:c0,color:'#9aa8ff',dash:'5 4',wd:1.5},{pts:c1,color:'#5cc8f2'}],marks:[[sA.get(),CL(sA.get(),r)]],xl:'زاوية الهجوم (°)',yl:'C_L'});Lab.legend(document.getElementById('l1'),[['#5cc8f2','بقلاباتك'],['#9aa8ff','قلابات مطوية']]);
+ const p1=[],p0=[];for(let cl=0;cl<=r.clmax;cl+=.05)p1.push([r.cd0+r.K*cl*cl,cl]);for(let cl=0;cl<=r0.clmax;cl+=.05)p0.push([r0.cd0+r0.K*cl*cl,cl]);
+ Lab.plot(document.getElementById('p2'),{series:[{pts:p0,color:'#9aa8ff',dash:'5 4',wd:1.5},{pts:p1,color:'#d9ad45'}],marks:[[cd,CLr]],xl:'C_D',yl:'C_L'});Lab.legend(document.getElementById('l2'),[['#d9ad45','بقلاباتك'],['#9aa8ff','مطوية'],['#f2cd72','الاقتراب عند Vref']]);
+ document.getElementById('tg').textContent='القلابات '+f+'° · '+(slat?'الشرائح منشورة':'الشرائح مطوية');
+ Lab.coach(document.getElementById('co'),'م. لين','كبيرة مهندسي الديناميكا الهوائية',f>30?`القلابات الكاملة تخفض سرعة الاقتراب إلى ${Lab.f(Vref*1.944,0)} عقدة، لكن نسبة الرفع للسحب هبطت إلى ${Lab.f(CLr/cd,1)}: الطائرة تحتاج قدرة أكبر، وهذا مقبول في الهبوط فقط.`:!slat?'دون الشرائح تنهار الطائرة عند زاوية أصغر بكثير. الشرائح تسمح للهواء بالالتفاف حول المقدمة دون أن ينفصل.':'جرّبي حفظ هذا الإعداد كـ A، ثم انشري القلابات إلى 30° وقارني سرعة الانهيار وحمل الذيل.');draw()}
+function draw(){const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const cx=W*.62,cy=H*.45,ch=W*.5,f=st.f*D,s=slat;
+ const foil=t=>{const y=.12*ch*(.2969*Math.sqrt(t)-.126*t-.3516*t*t+.2843*t**3-.1015*t**4)*5;return y};
+ c.fillStyle='#2c4f85';c.strokeStyle='#f2cd72';c.lineWidth=2;c.beginPath();for(let t=.02;t<=.72;t+=.01)c.lineTo(cx-ch/2+t*ch,cy-foil(t));for(let t=.72;t>=.02;t-=.01)c.lineTo(cx-ch/2+t*ch,cy+foil(t)*.7);c.closePath();c.fill();c.stroke();
+ const hx=cx-ch/2+.74*ch,fl=ch*.26;c.save();c.translate(hx,cy+4+st.f*.6);c.rotate(f);c.beginPath();c.moveTo(0,-foil(.72)*.8);c.lineTo(fl,0);c.lineTo(0,foil(.72)*.5);c.closePath();c.fill();c.stroke();c.restore();
+ c.save();c.translate(cx-ch/2-(s?ch*.06:0),cy+(s?ch*.03:0));c.rotate(s?-.35:0);c.beginPath();c.ellipse(0,0,ch*.05,ch*.025,0,0,7);c.fill();c.stroke();c.restore();
+ for(let k=0;k<6;k++){const y=cy-ch*.25+k*ch*.1;c.strokeStyle='rgba(92,200,242,.35)';c.beginPath();c.moveTo(W*.02,y);c.bezierCurveTo(cx-ch*.3,y-(k<3?ch*.05:0),cx+ch*.3,y-(k<3?ch*.04:0)+st.f*.6*(k>2?1:.4),W,y+st.f*1.2);c.stroke()}
+ c.strokeStyle='#ff7a6b';c.lineWidth=3;const tl=Math.max(-H*.3,st.Lt/1000*1.2);c.beginPath();c.moveTo(W*.1,cy);c.lineTo(W*.1,cy-tl);c.stroke();c.fillStyle='#ff9b8f';c.font='13px IBM Plex Sans Arabic';c.textAlign='center';c.fillText('حمل الذيل',W*.1,cy+22)}
+const loop=()=>{if(dirty){dirty=false;calc()}requestAnimationFrame(loop)};loop();
+
+</script>
+</body></html>

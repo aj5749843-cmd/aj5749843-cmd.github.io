@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الطاقة الكهربائية وإدارة الأحمال · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="للطائرة مولدان ووحدة طاقة مساعدة وبطارية. افقدي مصدرًا، وشاهدي كيف تُربط القضبان وتُفصل الأحمال الأقل أهمية، وكم دقيقة تبقى في البطارية.">
+<meta property="og:title" content="الطاقة الكهربائية وإدارة الأحمال · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="للطائرة مولدان ووحدة طاقة مساعدة وبطارية. افقدي مصدرًا، وشاهدي كيف تُربط القضبان وتُفصل الأحمال الأقل أهمية، وكم دقيقة تبقى في البطارية.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#systems">أنظمة الطائرة</a></div><span class="chip">أنظمة الطائرة</span><h1>الطاقة الكهربائية وإدارة الأحمال</h1><p>للطائرة مولدان ووحدة طاقة مساعدة وبطارية. افقدي مصدرًا، وشاهدي كيف تُربط القضبان وتُفصل الأحمال الأقل أهمية، وكم دقيقة تبقى في البطارية.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>المصادر والأحمال</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>الطلب مقابل القدرة المتاحة</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>شحن البطارية مع الزمن</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>الطائرة الحديثة تحتاج كهرباء للأجهزة والإضاءة والمطبخ والتدفئة. كل مولد يغذي قضيبًا، ويمكن ربط القضبان إذا فُقد مولد. إذا قلت القدرة عن الطلب يفصل النظام تلقائيًا الأحمال الأقل أهمية (مثل المطبخ) ليحمي الأساسية (أجهزة الطيران). وفي أسوأ حالة تغذي البطارية الأحمال الحرجة فقط لدقائق محدودة.</p><div class="eq">P<sub>avail</sub> = Σ P<sub>sources</sub>  ·  إذا P<sub>demand</sub> &gt; P<sub>avail</sub> تُفصل الأحمال بالأولوية  ·  t<sub>bat</sub> = E<sub>bat</sub> / P<sub>critical</sub></div><p class="lim">حدود النموذج: قدرات وأحمال تمثيلية، ومنطق فصل أحمال بأولويات ثابتة، دون عابرات الجهد والتردد.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;const src={g1:1,g2:1,apu:0};let tie=true,shed=true;
+const sd=document.createElement('div');sl.appendChild(sd);
+const tg=(k,t)=>{const b=document.createElement('button');b.type='button';b.className='btn ghost';b.style.cssText='width:100%;margin-bottom:8px;justify-content:center';const set=()=>{b.textContent=t+': '+(src[k]?'يعمل':'متوقف');b.style.borderColor=src[k]?'#4fd08a':'#ff7a6b'};set();b.onclick=()=>{src[k]=src[k]?0:1;set();up()};sd.appendChild(b)};
+tg('g1','المولد الأيسر');tg('g2','المولد الأيمن');tg('apu','وحدة الطاقة المساعدة APU');const s2=document.createElement('div');sl.appendChild(s2);Lab.seg(s2,[['1','ربط القضيبين'],['0','القضيبان منفصلان']],'1',k=>{tie=k==='1';up()});const s3=document.createElement('div');sl.appendChild(s3);Lab.seg(s3,[['1','فصل الأحمال آليًا'],['0','دون فصل']],'1',k=>{shed=k==='1';up()});
+const sB=Lab.slider(sl,{id:'b',label:'سعة البطارية',min:20,max:80,step:5,val:40,unit:'أمبير·ساعة'},up);
+const LD=[['أجهزة الطيران والملاحة',4,1,0],['الاتصالات',2,1,1],['إضاءة القمرة والطوارئ',1.5,1,0],['مضخات الوقود',8,2,1],['تسخين النوافذ والمستشعرات',10,2,0],['إضاءة المقصورة',6,3,1],['أنظمة الترفيه',12,4,0],['المطبخ (الأفران والقهوة)',45,4,1]];
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let st;
+function calc(){const P={g1:src.g1*90,g2:src.g2*90,apu:src.apu*90},bus=[P.g1,P.g2];if(tie){const s=bus[0]+bus[1]+P.apu;bus[0]=bus[1]=s/2}else{if(!bus[0]&&P.apu)bus[0]=P.apu;else if(!bus[1]&&P.apu)bus[1]=P.apu}
+ const loads=LD.map(l=>({n:l[0],p:l[1],pr:l[2],b:l[3],on:true,batt:false}));const busP=[0,1].map(b=>bus[b]);
+ [0,1].forEach(b=>{let avail=busP[b];const L=loads.filter(l=>tie||l.b===b).filter(l=>!tie||b===0);L.sort((a,c)=>a.pr-c.pr);});
+ let avail=tie?busP[0]+busP[1]:null;const order=[...loads].sort((a,b)=>a.pr-b.pr);
+ if(tie){order.forEach(l=>{if(avail>=l.p){avail-=l.p}else{l.on=!shed&&avail>0?(avail-=l.p,true):false}})}else{[0,1].forEach(b=>{let a=busP[b];order.filter(l=>l.b===b).forEach(l=>{if(a>=l.p)a-=l.p;else l.on=!shed&&a>0?(a-=l.p,true):false})})}
+ const anyGen=busP[0]+busP[1]>0;let crit=0;if(!anyGen){loads.forEach(l=>{l.on=l.pr===1;l.batt=l.on;if(l.on)crit+=l.p})}
+ const dem=loads.reduce((s,l)=>s+l.p,0),served=loads.filter(l=>l.on).reduce((s,l)=>s+l.p,0),cap=busP[0]+busP[1],batMin=crit?sB.get()*28/(crit*1000)*60*.8:null;st={loads,busP,anyGen};
+ Lab.kpis(document.getElementById('kp'),[{l:'القدرة المتاحة',v:Lab.f(cap,0),u:'كيلوفولت·أمبير'},{l:'الطلب الكلي',v:Lab.f(dem,0),u:'كيلوفولت·أمبير'},{l:'الأحمال المغذاة',v:loads.filter(l=>l.on).length+' / '+loads.length,c:served<dem?'au':'gr'},{l:'زمن البطارية',v:batMin?Lab.f(batMin,0)+' دقيقة':'لا حاجة',c:batMin?'rd':'gr',u:batMin?'للأحمال الحرجة فقط':'المولدات تكفي'}]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:[[1,0],[1,cap]],color:'#4fd08a',wd:26},{pts:[[2,0],[2,dem]],color:'#d9ad45',wd:26},{pts:[[3,0],[3,served]],color:'#5cc8f2',wd:26}],xl:'المتاح · الطلب · المغذّى',yl:'كيلوفولت·أمبير',xr:[.3,3.7],yr:[0,Math.max(cap,dem)*1.15+1]});Lab.legend(document.getElementById('l1'),[['#4fd08a','المتاح'],['#d9ad45','الطلب'],['#5cc8f2','المغذّى فعلًا']]);
+ const bt=[];if(batMin){for(let t=0;t<=batMin*1.1;t+=batMin/40)bt.push([t,Math.max(0,100-t/batMin*80)])}else bt.push([0,100],[60,100]);
+ Lab.plot(document.getElementById('p2'),{series:[{pts:bt,color:'#ff7a6b'}],xl:'الزمن (دقيقة)',yl:'شحن البطارية %',yr:[0,105]});Lab.legend(document.getElementById('l2'),[['#ff7a6b','الشحن المتبقي (حد الاستخدام 20%)']]);
+ document.getElementById('tg').textContent='مخطط التوزيع الكهربائي';
+ Lab.coach(document.getElementById('co'),'م. سارة','مهندسة إلكترونيات الطيران',!st.anyGen?`كل المولدات متوقفة: البطارية تغذي الأحمال الحرجة فقط لنحو ${Lab.f(batMin,0)} دقيقة. في هذه الحالة تُنشر مروحة الطوارئ الهوائية (RAT) لتوليد الكهرباء.`:served<dem?'القدرة أقل من الطلب، ففُصل المطبخ والترفيه أولًا لحماية أجهزة الطيران. هذه الأولويات مبرمجة مسبقًا.':'كل الأحمال مغذاة. أوقفي مولدًا ثم افصلي ربط القضيبين، وشاهدي ماذا يحدث للأحمال على القضيب الميت.');draw()}
+function draw(){const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const gx=[W*.75,W*.25],by=H*.38;['المولد الأيسر','المولد الأيمن'].forEach((t,i)=>{const on=[src.g1,src.g2][i];c.fillStyle=on?'#4fd08a':'#5b6b80';c.beginPath();c.arc(gx[i],H*.12,22,0,7);c.fill();c.fillStyle='#06101f';c.font='700 15px B612 Mono';c.textAlign='center';c.fillText('G',gx[i],H*.12+5);c.fillStyle='#eef3fb';c.font='13px IBM Plex Sans Arabic';c.fillText(t,gx[i],H*.12-30);
+  c.strokeStyle=on?'#4fd08a':'#5b6b80';c.lineWidth=3;c.beginPath();c.moveTo(gx[i],H*.12+22);c.lineTo(gx[i],by);c.stroke()});
+ c.fillStyle=src.apu?'#d9ad45':'#5b6b80';c.fillRect(W/2-18,H*.08,36,28);c.fillStyle='#eef3fb';c.fillText('APU',W/2,H*.08-6);
+ [0,1].forEach(b=>{const x0=b?W*.08:W*.52,on=st.busP[b]>0;c.strokeStyle=on?'#5cc8f2':'#ff7a6b';c.lineWidth=7;c.beginPath();c.moveTo(x0,by);c.lineTo(x0+W*.4,by);c.stroke()});
+ c.strokeStyle=tie?'#d9ad45':'#3a4658';c.lineWidth=4;c.setLineDash(tie?[]:[6,5]);c.beginPath();c.moveTo(W*.48,by);c.lineTo(W*.52,by);c.stroke();c.setLineDash([]);
+ st.loads.forEach((l,i)=>{const col=i%4,row=Math.floor(i/4),x=W*(.88-col*.24),y=H*(.55+row*.22);c.fillStyle=l.on?(l.batt?'rgba(255,122,107,.25)':'rgba(79,208,138,.18)'):'rgba(91,107,128,.15)';c.strokeStyle=l.on?(l.batt?'#ff7a6b':'#4fd08a'):'#3a4658';c.lineWidth=1.5;c.fillRect(x-W*.105,y,W*.21,H*.16);c.strokeRect(x-W*.105,y,W*.21,H*.16);
+  c.fillStyle=l.on?'#eef3fb':'#7d8ba0';c.font='13px IBM Plex Sans Arabic';c.textAlign='center';c.fillText(l.n,x,y+H*.07);c.font='12px B612 Mono';c.fillText(l.p+' kVA · P'+l.pr,x,y+H*.12)})}
+const loop=()=>{if(dirty){dirty=false;calc()}requestAnimationFrame(loop)};loop();
+
+</script>
+</body></html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أعطال بيانات الهواء واستجابة التحكم · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="الطيار الآلي يثبّت السرعة اعتمادًا على ما يقيسه. أدخلي عطلًا في مصدر الضغط، وشاهدي كيف يتحرك الطيار الآلي بشكل صحيح بالنسبة للقراءة الخاطئة، فتبتعد الطائرة عن السرعة الحقيقية.">
+<meta property="og:title" content="أعطال بيانات الهواء واستجابة التحكم · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="الطيار الآلي يثبّت السرعة اعتمادًا على ما يقيسه. أدخلي عطلًا في مصدر الضغط، وشاهدي كيف يتحرك الطيار الآلي بشكل صحيح بالنسبة للقراءة الخاطئة، فتبتعد الطائرة عن السرعة الحقيقية.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#flight-dynamics">ديناميكا الطيران</a></div><span class="chip">ديناميكا الطيران</span><h1>أعطال بيانات الهواء واستجابة التحكم</h1><p>الطيار الآلي يثبّت السرعة اعتمادًا على ما يقيسه. أدخلي عطلًا في مصدر الضغط، وشاهدي كيف يتحرك الطيار الآلي بشكل صحيح بالنسبة للقراءة الخاطئة، فتبتعد الطائرة عن السرعة الحقيقية.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>العطل والتحكم</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>السرعة الحقيقية والمقيسة</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>زاوية الانحدار التي يأمر بها الطيار الآلي</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>نظام التحكم يثق بحساساته. إذا انسد أنبوب بيتو وأخذ العدّاد يقرأ سرعة أعلى مع الصعود، يرفع الطيار الآلي المقدمة ليبطئ، فتصعد الطائرة أكثر وتزداد القراءة خطأً: حلقة تغذية راجعة تعمل ضد الطائرة. لهذا تُركّب ثلاثة مصادر لبيانات الهواء وتُقارن، وتُطفأ الأنظمة الآلية عند الاختلاف.</p><div class="eq">θ<sub>cmd</sub> = K<sub>p</sub>(V<sub>meas</sub> − V<sub>ref</sub>) + K<sub>i</sub>∫(V<sub>meas</sub> − V<sub>ref</sub>)dt  ·  V̇ = −g sin γ − D/m + T/m</div><p class="lim">حدود النموذج: نموذج نقطي للحركة الطولية مع متحكم سرعة بالانحدار، وعطل انسداد كامل لأنبوب بيتو أو الفتحة الساكنة.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;let fault='pitot';
+const fd=document.createElement('div');sl.appendChild(fd);Lab.seg(fd,[['none','لا عطل'],['pitot','انسداد أنبوب بيتو'],['static','انسداد الفتحة الساكنة']],'pitot',k=>{fault=k;up()});
+const sT=Lab.slider(sl,{id:'t',label:'لحظة حدوث العطل',min:10,max:60,step:1,val:20,unit:'ث'},up),sK=Lab.slider(sl,{id:'k',label:'كسب متحكم السرعة',min:.2,max:2,step:.05,val:1},up),sC=Lab.slider(sl,{id:'c',label:'معدل الصعود المطلوب',min:0,max:12,step:.5,val:6,unit:'م/ث'},up),sS=Lab.slider(sl,{id:'s',label:'مقارنة مصدر ثانٍ وفصل الطيار الآلي',min:0,max:1,step:1,val:0,fmt:v=>v?'مفعّلة':'معطّلة'},up);
+const g=9.81,pAt=h=>101325*Math.pow(1-2.25577e-5*h,5.25588),rho=h=>pAt(h)/(287.05*(288.15-.0065*h));
+const cas=(pt,ps)=>Math.max(0,340.3*Math.sqrt(5*(Math.pow(Math.max(0,pt-ps)/101325+1,2/7)-1)));
+function sim(){let h=3000,V=130,th=4,I=0,pt0=null,ps0=null,off=null;const tr=[];const Vref=130,m=60000,S=122,T0=110000;
+ for(let t=0;t<=150;t+=.05){const p=pAt(h),M=V/340,pt=p*Math.pow(1+.2*M*M,3.5);if(t>=sT.get()&&pt0===null){pt0=pt;ps0=p}
+  let ptm=pt,psm=p;if(fault==='pitot'&&pt0!==null)ptm=pt0;if(fault==='static'&&pt0!==null)psm=ps0;const Vm=cas(ptm,psm)/Math.sqrt(rho(h)/1.225),Vt=cas(pt,p)/Math.sqrt(rho(h)/1.225);
+  if(sS.get()&&off===null&&Math.abs(Vm-Vt)>8)off=t;const e=Vm-Vref;let gcmd;if(off===null){I+=e*.05;gcmd=Math.max(-8,Math.min(15,(.35*e+.02*I)*sK.get()+sC.get()/V*57.3))}else gcmd=sC.get()/V*57.3;
+  th+=(gcmd-th)*.05*1.2;const q=.5*rho(h)*V*V,CL=m*g/(q*S),D=q*S*(.022+CL*CL/(Math.PI*9*.8));V+=(T0*Math.pow(rho(h)/1.225,.8)-D-m*g*Math.sin(th*Math.PI/180))/m*.05;h+=V*Math.sin(th*Math.PI/180)*.05;
+  if(Math.round(t*20)%10===0)tr.push([t,V,Vm,th,h]);if(V<55)break}return{tr,off}}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let R,T=0,last=performance.now();
+function calc(){R=sim();const e=R.tr[R.tr.length-1],vmin=Math.min(...R.tr.map(q=>q[1])),vmax=Math.max(...R.tr.map(q=>q[1]));
+ Lab.kpis(document.getElementById('kp'),[{l:'السرعة الحقيقية في النهاية',v:Lab.f(e[1]*1.944,0),u:'عقدة (المطلوبة 253)',c:Math.abs(e[1]-130)>20?'rd':'gr'},{l:'ما يقرؤه النظام',v:Lab.f(e[2]*1.944,0),u:'عقدة'},{l:'أدنى سرعة حقيقية',v:Lab.f(vmin*1.944,0),u:'عقدة',c:vmin<75?'rd':''},{l:'فصل الطيار الآلي',v:R.off!==null?'عند '+Lab.f(R.off,0)+' ث':'لم يحدث',c:R.off!==null?'gr':''},{l:'تغير الارتفاع',v:Lab.f(e[4]-3000,0),u:'م'}]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:R.tr.map(q=>[q[0],q[1]*1.944]),color:'#5cc8f2'},{pts:R.tr.map(q=>[q[0],q[2]*1.944]),color:'#ff7a6b',dash:'6 4'}],vlines:[[sT.get(),'#d9ad45']].concat(R.off!==null?[[R.off,'#4fd08a']]:[]),xl:'الزمن (ث)',yl:'السرعة (عقدة)'});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','السرعة الحقيقية'],['#ff7a6b','السرعة المقيسة'],['#d9ad45','حدوث العطل'],['#4fd08a','فصل الطيار الآلي']]);
+ Lab.plot(document.getElementById('p2'),{series:[{pts:R.tr.map(q=>[q[0],q[3]]),color:'#d9ad45'}],xl:'الزمن (ث)',yl:'زاوية الانحدار (°)'});Lab.legend(document.getElementById('l2'),[['#d9ad45','زاوية المقدمة']]);
+ document.getElementById('tg').textContent=fault==='none'?'لا عطل':fault==='pitot'?'أنبوب بيتو مسدود':'الفتحة الساكنة مسدودة';
+ Lab.coach(document.getElementById('co'),'م. سارة','مهندسة إلكترونيات الطيران',fault==='pitot'&&R.off===null&&vmin<80?'الطائرة تصعد فيقرأ النظام سرعة أعلى، فيرفع المقدمة ليبطئ، فتصعد أكثر... حتى تقترب السرعة الحقيقية من الانهيار. فعّلي مقارنة المصدر الثاني لتري كيف يحمي فصل الطيار الآلي الطائرة.':R.off!==null?'المقارنة بين مصدرين كشفت الاختلاف بسرعة، ففُصل الطيار الآلي وبقيت الطائرة على انحدار ثابت. لهذا تحمل الطائرات ثلاثة أنظمة بيانات هواء.':'غيّري نوع العطل ولحظته وشاهدي الفرق بين السرعة الحقيقية والمقيسة.');T=0}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt*12;if(dirty){dirty=false;calc()}const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const n=Math.min(R.tr.length-1,Math.floor(T)),q=R.tr[n];
+ const hs=R.tr.map(p=>p[4]),h0=Math.min(...hs),h1=Math.max(...hs)+1,X=t=>W*.95-t/150*W*.9,Y=h=>H*.85-(h-h0)/(h1-h0)*H*.7;c.strokeStyle='rgba(92,200,242,.4)';c.lineWidth=2;c.beginPath();R.tr.slice(0,n+1).forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[4])):c.moveTo(X(p[0]),Y(p[4])));c.stroke();
+ c.save();c.translate(X(q[0]),Y(q[4]));c.rotate(q[3]*Math.PI/180);c.fillStyle='#eef3fb';c.beginPath();c.moveTo(-22,0);c.lineTo(16,-3);c.lineTo(16,3);c.closePath();c.fill();c.fillRect(8,-12,4,10);c.restore();
+ c.fillStyle='#eef3fb';c.font='15px B612 Mono';c.textAlign='center';c.fillText('true '+Lab.f(q[1]*1.944,0)+' kt · indicated '+Lab.f(q[2]*1.944,0)+' kt · h '+Lab.f(q[4],0)+' m',W/2,24);requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

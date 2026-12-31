@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تسارع المحرك واستقرار الضاغط · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="ادفعي ذراع الوقود وشاهدي الدوار يتسارع، ثم انتقلي إلى نظام ضاغط فيه مجرى وخزان. زيدي معامل غرايتزر B وشاهدي متى يتحول التشغيل المستقر إلى دورة انهيار.">
+<meta property="og:title" content="تسارع المحرك واستقرار الضاغط · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="ادفعي ذراع الوقود وشاهدي الدوار يتسارع، ثم انتقلي إلى نظام ضاغط فيه مجرى وخزان. زيدي معامل غرايتزر B وشاهدي متى يتحول التشغيل المستقر إلى دورة انهيار.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#propulsion">الدفع</a></div><span class="chip">الدفع</span><h1>تسارع المحرك واستقرار الضاغط</h1><p>ادفعي ذراع الوقود وشاهدي الدوار يتسارع، ثم انتقلي إلى نظام ضاغط فيه مجرى وخزان. زيدي معامل غرايتزر B وشاهدي متى يتحول التشغيل المستقر إلى دورة انهيار.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>المحرك</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>سرعة الدوار والوقود مع الزمن</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>دورة الضاغط: الضغط مقابل التدفق</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>المحرك لا يتسارع فورًا: يجب أن تمتلئ كتلة الدوار الدوارة بطاقة حركية، ووحدة التحكم تحد كمية الوقود حتى لا تقترب من الانهيار أو تسخن التوربين. وفي نظام الضغط، يعمل الهواء في المجرى ككتلة متحركة والحجم بعده كنابض. إذا كان معامل غرايتزر B كبيرًا (سرعة عالية أو حجم كبير) تتحول الاضطرابات الصغيرة إلى دورة انهيار كاملة بدل أن تخمد.</p><div class="eq">I ω̇ = τ<sub>turb</sub> − τ<sub>comp</sub>  ·  dΦ/dt = B(Ψ<sub>c</sub>(Φ) − Ψ)  ·  dΨ/dt = (Φ − Φ<sub>T</sub>(Ψ))/B</div><p class="lim">حدود النموذج: دوار بعزم قصور واحد ومنحنيات عزم مبسطة، ونموذج مور–غرايتزر ثنائي الحالة للضاغط بخاصية تكعيبية.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;
+const sF=Lab.slider(sl,{id:'f',label:'معدل زيادة الوقود المسموح',min:5,max:60,step:1,val:20,unit:'%/ث'},up),sI=Lab.slider(sl,{id:'i',label:'عزم قصور الدوار',min:.5,max:3,step:.1,val:1,unit:'× القياسي'},up),
+ sB=Lab.slider(sl,{id:'b',label:'معامل غرايتزر B',min:.1,max:2,step:.05,val:.5},up),sT=Lab.slider(sl,{id:'t',label:'فتحة الخانق',min:.3,max:.9,step:.01,val:.55},up);
+const Psi0=.3,Hh=.18,Ww=.25,Psic=F=>Psi0+Hh*(1+1.5*(F/Ww-1)-.5*Math.pow(F/Ww-1,3));
+function spool(){let w=.6,f=.36,t=0;const tr=[];let t95=null;while(t<20){const ft=t<1?.36:1;f=Math.min(ft,f+sF.get()/100*.05);const tauT=1.25*f*(1.1-.2*w)*(w>.3?1:.5),tauC=.9*w*w;w+=(tauT-tauC)/(1.5*sI.get())*.05;t+=.05;if(t95===null&&w>=.95)t95=t-1;tr.push([t,w*100,f*100])}return{tr,t95}}
+function mg(){let F=.5,P=.62;const tr=[],B=sB.get(),g=sT.get();for(let t=0;t<200;t+=.01){const FT=g*Math.sqrt(Math.max(P,0));const dF=(Psic(F)-P),dP=(F-FT)/(4*B*B);F+=dF*.01*2;P+=dP*.01*2;if(t>100&&Math.round(t*100)%10===0)tr.push([F,P,t])}return tr}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let S,G,T=0,last=performance.now();
+function calc(){S=spool();G=mg();const Fs=G.map(q=>q[0]),amp=Math.max(...Fs)-Math.min(...Fs),surge=amp>.05;
+ Lab.kpis(document.getElementById('kp'),[{l:'زمن التسارع من الخمول إلى 95%',v:S.t95?Lab.f(S.t95,1):'> 19',u:'ثانية (المطلوب أقل من 5)',c:S.t95&&S.t95<5?'gr':'au'},{l:'حالة الضاغط',v:surge?'دورة انهيار':'مستقر',c:surge?'rd':'gr'},{l:'سعة تذبذب التدفق',v:Lab.f(amp,3)}]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:S.tr.map(q=>[q[0],q[1]]),color:'#5cc8f2'},{pts:S.tr.map(q=>[q[0],q[2]]),color:'#d9ad45'}],xl:'الزمن (ث)',yl:'%'});Lab.legend(document.getElementById('l1'),[['#5cc8f2','سرعة الدوار'],['#d9ad45','تدفق الوقود']]);
+ const ch=[],th=[];for(let F=0;F<=.6;F+=.01){ch.push([F,Psic(F)]);th.push([sT.get()*Math.sqrt(Math.max(0,.2+F*1.2)),.2+F*1.2])}
+ Lab.plot(document.getElementById('p2'),{series:[{pts:ch,color:'#9aa8ff',wd:1.6},{pts:G.map(q=>[q[0],q[1]]),color:surge?'#ff7a6b':'#4fd08a'}],xl:'معامل التدفق Φ',yl:'معامل الضغط Ψ',xr:[0,.65]});Lab.legend(document.getElementById('l2'),[['#9aa8ff','خاصية الضاغط'],[surge?'#ff7a6b':'#4fd08a',surge?'دورة الانهيار':'نقطة التشغيل المستقرة']]);
+ document.getElementById('tg').textContent='المسار في مستوى الضغط والتدفق';
+ Lab.coach(document.getElementById('co'),'م. أسماء','مهندسة الدفع والطاقة',surge?`مع B = ${sB.get()} والخانق مضيّق، تتحول الاضطرابات إلى دورة انهيار: يتدفق الهواء للأمام ثم يرتد مرارًا. افتحي الخانق أو اخفضي B.`:sF.get()>45?'زيادة الوقود بسرعة كبيرة تسرّع المحرك، لكنها تقرّبه من الانهيار وتسخن التوربين. لهذا تحد وحدة التحكم (FADEC) معدل الزيادة.':'جرّبي تضييق الخانق تدريجيًا وارفعي B حتى تري المسار ينتقل من نقطة ثابتة إلى حلقة كبيرة.');T=0}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt*60;if(dirty){dirty=false;calc()}const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const X=F=>W*.08+F/.65*W*.84,Y=P=>H*.92-(P-.2)/.65*H*.84;
+ c.strokeStyle='#9aa8ff';c.lineWidth=2;c.beginPath();for(let F=0;F<=.65;F+=.01)F?c.lineTo(X(F),Y(Psic(F))):c.moveTo(X(F),Y(Psic(F)));c.stroke();
+ const n=Math.floor(T)%G.length;c.strokeStyle='rgba(255,122,107,.35)';c.beginPath();G.forEach((q,i)=>i?c.lineTo(X(q[0]),Y(q[1])):c.moveTo(X(q[0]),Y(q[1])));c.stroke();const q=G[n];c.fillStyle='#f2cd72';c.beginPath();c.arc(X(q[0]),Y(q[1]),8,0,7);c.fill();
+ c.fillStyle='#9fb2cf';c.font='13px IBM Plex Sans Arabic';c.textAlign='center';c.fillText('معامل التدفق ←',W/2,H-6);requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الأجنحة المرنة والرفرفة · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="الجناح ليس صلبًا: ينحني ويلتوي، والقوى الهوائية تعتمد على التوائه. زيدي السرعة وشاهدي الاهتزازات تتلاشى ثم تنمو بلا حد عند سرعة الرفرفة.">
+<meta property="og:title" content="الأجنحة المرنة والرفرفة · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="الجناح ليس صلبًا: ينحني ويلتوي، والقوى الهوائية تعتمد على التوائه. زيدي السرعة وشاهدي الاهتزازات تتلاشى ثم تنمو بلا حد عند سرعة الرفرفة.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#structures">الهياكل والمواد</a></div><span class="chip">الهياكل والمواد</span><h1>الأجنحة المرنة والرفرفة</h1><p>الجناح ليس صلبًا: ينحني ويلتوي، والقوى الهوائية تعتمد على التوائه. زيدي السرعة وشاهدي الاهتزازات تتلاشى ثم تنمو بلا حد عند سرعة الرفرفة.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>الجناح والسرعة</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>تخميد الأنماط مع السرعة</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>استجابة الطرف مع الزمن</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>للجناح نمطا اهتزاز: انحناء لأعلى وأسفل، والتواء حول محوره. مع زيادة السرعة تقترب تردداتهما، والقوى الهوائية تنقل الطاقة من نمط لآخر. عند سرعة معينة يصبح التخميد صفرًا ثم سالبًا، فينمو الاهتزاز في ثوانٍ وقد يحطم الجناح: هذه «الرفرفة». لذلك يُبعد مركز الكتلة إلى الأمام بأثقال توازن، وتُختبر كل طائرة جديدة في رحلات خاصة.</p><div class="eq">m ḧ + S<sub>α</sub> α̈ + k<sub>h</sub> h = −L  ·  S<sub>α</sub> ḧ + I<sub>α</sub> α̈ + k<sub>α</sub> α = M<sub>ea</sub>  ·  L = q S C<sub>Lα</sub>(α + ḣ/V)</div><p class="lim">حدود النموذج: مقطع نموذجي بدرجتي حرية وقوى هوائية شبه ساكنة مع تخميد بنيوي صغير (ليست نظرية ثيودورسن الكاملة).</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;
+const sV=Lab.slider(sl,{id:'v',label:'سرعة الطيران',min:20,max:300,step:1,val:90,unit:'م/ث'},up),sX=Lab.slider(sl,{id:'x',label:'بعد مركز الكتلة خلف محور المرونة',min:-.1,max:.5,step:.01,val:.25,unit:'× نصف الوتر'},up),
+ sE=Lab.slider(sl,{id:'e',label:'بعد المركز الهوائي أمام محور المرونة',min:0,max:.5,step:.01,val:.2,unit:'× نصف الوتر'},up),sR=Lab.slider(sl,{id:'r',label:'نسبة تردد الانحناء إلى الالتواء',min:.2,max:.9,step:.01,val:.4},up),sZ=Lab.slider(sl,{id:'z',label:'التخميد البنيوي',min:0,max:5,step:.1,val:1,unit:'%'},up);
+const b=1,c=2,m=80,ra2=.25,CLa=2*Math.PI,rho=1.0,wa=2*Math.PI*10;
+function mats(V){const Ia=m*ra2*b*b,Sa=m*sX.get()*b,wh=wa*sR.get(),kh=m*wh*wh,ka=Ia*wa*wa,z=sZ.get()/100,q=.5*rho*V*V,e=sE.get()*b,f=q*c*CLa;
+ const M=[[m,Sa],[Sa,Ia]],K=[[kh,f],[0,ka-f*e]],C=[[2*z*m*wh+f/V,0],[-f*e/V,2*z*Ia*wa]];const d=M[0][0]*M[1][1]-M[0][1]*M[1][0],Mi=[[M[1][1]/d,-M[0][1]/d],[-M[1][0]/d,M[0][0]/d]];
+ const mm=(A,B)=>[[A[0][0]*B[0][0]+A[0][1]*B[1][0],A[0][0]*B[0][1]+A[0][1]*B[1][1]],[A[1][0]*B[0][0]+A[1][1]*B[1][0],A[1][0]*B[0][1]+A[1][1]*B[1][1]]];const MK=mm(Mi,K),MC=mm(Mi,C);
+ return[[0,0,1,0],[0,0,0,1],[-MK[0][0],-MK[0][1],-MC[0][0],-MC[0][1]],[-MK[1][0],-MK[1][1],-MC[1][0],-MC[1][1]]]}
+function charpoly(A){const n=4;let Mk=A.map(r=>r.map(()=>0)),c=[1];for(let k=1;k<=n;k++){const AM=A.map((r,i)=>r.map((_,j)=>r.reduce((s,a,l)=>s+a*Mk[l][j],0)));const N=AM.map((r,i)=>r.map((v,j)=>v+(i===j?c[k-1]:0)));Mk=N;const AN=A.map((r,i)=>r.map((_,j)=>r.reduce((s,a,l)=>s+a*N[l][j],0)));c.push(-AN.reduce((s,r,i)=>s+r[i],0)/k)}return c}
+function roots(cf){const n=cf.length-1;let z=[...Array(n)].map((_,k)=>[Math.cos(2*Math.PI*k/n+.4)*.9*Math.pow(Math.abs(cf[n]),1/n),Math.sin(2*Math.PI*k/n+.4)*.9*Math.pow(Math.abs(cf[n]),1/n)]);const mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],div=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]};
+ for(let it=0;it<300;it++)z=z.map((zi,i)=>{let p=[1,0];for(let k=1;k<=n;k++)p=[mul(p,zi)[0]+cf[k],mul(p,zi)[1]];let q=[1,0];z.forEach((zj,j)=>{if(j!==i)q=mul(q,[zi[0]-zj[0],zi[1]-zj[1]])});const d=div(p,q);return[zi[0]-d[0],zi[1]-d[1]]});return z}
+function modes(V){const r=roots(charpoly(mats(V))).filter(z=>z[1]>1e-6).sort((a,b)=>a[1]-b[1]);return r.map(z=>({w:z[1],zeta:-z[0]/Math.hypot(z[0],z[1])}))}
+function sim(V){const A=mats(V);let x=[.05,0,0,0];const tr=[],dt=.002;const f=s=>A.map(r=>r.reduce((a,v,i)=>a+v*s[i],0));for(let t=0;t<=4;t+=dt){const k1=f(x),k2=f(x.map((v,i)=>v+k1[i]*dt/2)),k3=f(x.map((v,i)=>v+k2[i]*dt/2)),k4=f(x.map((v,i)=>v+k3[i]*dt));x=x.map((v,i)=>v+(k1[i]+2*k2[i]+2*k3[i]+k4[i])*dt/6);if(Math.round(t/dt)%5===0)tr.push([t,Math.max(-1,Math.min(1,x[0])),Math.max(-1,Math.min(1,x[1]))])}return tr}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let tr,T=0,last=performance.now();
+function calc(){const d1=[],d2=[];let vf=null;let prev=null;for(let v=10;v<=320;v+=5){const md=modes(v);if(md.length<2)continue;d1.push([v,md[0].zeta*100]);d2.push([v,md[1].zeta*100]);const mn=Math.min(md[0].zeta,md[1].zeta);if(vf===null&&prev!==null&&prev>0&&mn<=0)vf=v;prev=mn}
+ const qd=(m*ra2*wa*wa)/(c*CLa*Math.max(1e-6,sE.get()*b)),vd=Math.sqrt(2*qd/rho);tr=sim(sV.get());const cur0=modes(sV.get()),cur=cur0.length?cur0:[{w:0,zeta:-1}],zmin=Math.min(...cur.map(q=>q.zeta));
+ Lab.kpis(document.getElementById('kp'),[{l:'سرعة الرفرفة',v:vf?Lab.f(vf,0):'> 320',u:'م/ث',c:'rd'},{l:'سرعة الانحراف الالتوائي',v:sE.get()>0?Lab.f(vd,0):'لا يحدث',u:'م/ث'},{l:'أقل تخميد الآن',v:Lab.f(zmin*100,2)+'%',c:zmin<0?'rd':zmin<.02?'au':'gr',u:zmin<0?'اهتزاز ينمو: رفرفة!':'الاهتزاز يتلاشى'},{l:'ترددات الأنماط',v:cur.map(q=>Lab.f(q.w/(2*Math.PI),1)).join(' / '),u:'هرتز'}]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:d1,color:'#5cc8f2'},{pts:d2,color:'#d9ad45'},{pts:[[10,0],[320,0]],color:'#ff7a6b',wd:1.4}],vlines:[[sV.get(),'#f2cd72']],xl:'السرعة (م/ث)',yl:'التخميد %',yr:[-10,25]});Lab.legend(document.getElementById('l1'),[['#5cc8f2','النمط الأول'],['#d9ad45','النمط الثاني'],['#ff7a6b','حد الاستقرار']]);
+ Lab.plot(document.getElementById('p2'),{series:[{pts:tr.map(q=>[q[0],q[1]*10]),color:'#5cc8f2'},{pts:tr.map(q=>[q[0],q[2]*57.3/10]),color:'#d9ad45'}],xl:'الزمن (ث)',yl:'القيمة'});Lab.legend(document.getElementById('l2'),[['#5cc8f2','الانحناء (سم ×1)'],['#d9ad45','الالتواء (°)']]);
+ document.getElementById('tg').textContent='مقطع الجناح يهتز بعد دفعة صغيرة';
+ Lab.coach(document.getElementById('co'),'د. نورة','مهندسة هياكل الطائرات',zmin<0?`فوق سرعة الرفرفة: الاهتزاز يتضاعف في كل دورة. حرّكي مركز الكتلة نحو محور المرونة (أثقال توازن في المقدمة) وشاهدي سرعة الرفرفة ترتفع.`:sX.get()<.05?'مركز الكتلة قريب من محور المرونة أو أمامه: الانحناء والالتواء لا يتبادلان الطاقة بسهولة، فتبتعد الرفرفة.':`احفظي A ثم قرّبي ترددي النمطين (ارفعي النسبة) وشاهدي سرعة الرفرفة تنخفض: تقارب الترددات يسهّل اقترانهما.`);T=0}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt*.5;if(dirty){dirty=false;calc()}const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const i=Math.floor((T%4)/4*tr.length),q=tr[Math.min(i,tr.length-1)],cx=W/2,cy=H/2-Math.max(-.4,Math.min(.4,q[1]*4))*H,ch=W*.35,a=-Math.max(-.6,Math.min(.6,q[2]));
+ c.strokeStyle='rgba(92,200,242,.25)';for(let k=0;k<7;k++){const y=H*.15+k*H*.12;c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+ c.save();c.translate(cx,cy);c.rotate(a);c.fillStyle='#2c4f85';c.strokeStyle='#f2cd72';c.lineWidth=2;c.beginPath();c.ellipse(-ch*.1,0,ch/2,ch*.06,0,0,7);c.fill();c.stroke();c.fillStyle='#4fd08a';c.beginPath();c.arc(0,0,6,0,7);c.fill();c.fillStyle='#ff7a6b';c.beginPath();c.arc(sX.get()*ch/2,0,6,0,7);c.fill();c.fillStyle='#5cc8f2';c.beginPath();c.arc(-sE.get()*ch/2,0,5,0,7);c.fill();c.restore();
+ c.strokeStyle='#8fa3c0';c.lineWidth=2;c.beginPath();for(let k=0;k<=12;k++){c.lineTo(cx+(k%2?8:-8),H*.02+(cy-H*.02)*k/12)}c.stroke();
+ c.font='13px IBM Plex Sans Arabic';c.textAlign='left';[['#4fd08a','محور المرونة'],['#ff7a6b','مركز الكتلة'],['#5cc8f2','المركز الهوائي']].forEach(([col,t],k)=>{c.fillStyle=col;c.beginPath();c.arc(16,H-18-k*18,5,0,7);c.fill();c.fillStyle='#9fb2cf';c.fillText(t,28,H-13-k*18)});requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

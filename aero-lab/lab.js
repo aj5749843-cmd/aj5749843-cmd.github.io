@@ -3,7 +3,7 @@ const LOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id
 const R=document.documentElement.dataset.root||'..';
 function page(o){
  document.body.insertAdjacentHTML('afterbegin',`<header class="top"><div class="wrap"><a class="brand" href="${R}/">${LOGO}<span><b>معمل هندسة الطيران الافتراضي</b><small>استكشف الطيران والفضاء بالعربية</small></span></a>
- <nav aria-label="القائمة"><a href="${R}/#experiments">التجارب</a><a href="${R}/#applied">التطبيقية</a><a href="${R}/#paths">مسارات التعلم</a><a href="${R}/topics.html">المواضيع</a><a href="${R}/#reach">الأثر</a></nav></div></header>`);
+ <nav aria-label="القائمة"><a href="${R}/#experiments">التجارب</a><a href="${R}/#applied">التطبيقية</a><a href="${R}/#coupled">المترابطة</a><a href="${R}/#paths">مسارات التعلم</a><a href="${R}/topics.html">المواضيع</a><a href="${R}/#reach">الأثر</a></nav></div></header>`);
  document.body.insertAdjacentHTML('beforeend',`<footer class="ft"><div class="wrap cols"><div><h4>معمل هندسة الطيران الافتراضي</h4><p>نماذج تعليمية مبسّطة للاستكشاف والتعلّم، وليست بديلًا عن التحليل الهندسي المعتمد.</p></div><div><h4>استكشف</h4><a href="${R}/stations/">محطات التحليل الخمس</a><a href="${R}/topics.html">كل المواضيع</a><a href="${R}/#experiments">كل التجارب</a></div><div><h4>عن المعمل</h4><a href="${R}/limits.html">أدلة النماذج وحدودها</a><a href="#">العودة للأعلى ↑</a></div></div><div class="wrap" style="margin-top:18px;font-size:13.5px">© 2026 معمل هندسة الطيران الافتراضي</div></footer>`);
 }
 const f=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';

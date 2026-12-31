@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تأثير الأرض ومناورة التسوية · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="قرب الأرض تُضغط دوامات الجناح فيقل السحب المستحث ويزيد الرفع. نفّذي التسوية قبل الملامسة، وقارني الهبوط مع تأثير الأرض ودونه.">
+<meta property="og:title" content="تأثير الأرض ومناورة التسوية · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="قرب الأرض تُضغط دوامات الجناح فيقل السحب المستحث ويزيد الرفع. نفّذي التسوية قبل الملامسة، وقارني الهبوط مع تأثير الأرض ودونه.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#performance">أداء الطائرات</a></div><span class="chip">أداء الطائرات</span><h1>تأثير الأرض ومناورة التسوية</h1><p>قرب الأرض تُضغط دوامات الجناح فيقل السحب المستحث ويزيد الرفع. نفّذي التسوية قبل الملامسة، وقارني الهبوط مع تأثير الأرض ودونه.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>الاقتراب والتسوية</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>الارتفاع مع المسافة</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>الرفع النسبي والسرعة</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>حين يقترب الجناح من الأرض بمسافة أقل من طول باعه، تمنع الأرض الهواء من الاندفاع للأسفل خلف الجناح. فيقل السحب المستحث ويزيد الرفع قليلًا، فتشعر الطائرة كأنها «تطفو» فوق المدرج. إذا لم يخفض الطيار القدرة يتأخر الهبوط وتطول المسافة.</p><div class="eq">φ(h/b) = (16h/b)² / (1 + (16h/b)²)  ·  C<sub>Di,ge</sub> = φ · C<sub>Di</sub>  ·  ΔC<sub>L,ge</sub> ≈ C<sub>L</sub>(1/√φ − 1)·0.3</div><p class="lim">حدود النموذج: معامل ماكورميك لتأثير الأرض، وحركة طولية نقطية مع تسوية بمعدل ثابت، دون أثر الرياح.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;
+const sH=Lab.slider(sl,{id:'h',label:'ارتفاع بدء التسوية',min:5,max:25,step:1,val:12,unit:'م'},up),sP=Lab.slider(sl,{id:'p',label:'القدرة أثناء التسوية',min:0,max:40,step:1,val:10,unit:'%'},up),sB=Lab.slider(sl,{id:'b',label:'باع الجناح',min:20,max:65,step:1,val:35,unit:'م'},up),sR=Lab.slider(sl,{id:'r',label:'معدل رفع المقدمة',min:.5,max:3,step:.1,val:1.5,unit:'°/ث'},up);
+const phi=(h,b)=>{const x=16*h/b;return x*x/(1+x*x)};
+function sim(ge){const m=66000,S=122,b=sB.get(),g=9.81,K=1/(Math.PI*9.4*.8),V0=70,q0=.5*1.225*V0*V0,CL0=m*g/(q0*S);let x=0,h=15,V=V0,gam=-3*Math.PI/180,dth=0,t=0,fl=false;const tr=[],dt=.02;
+ while(h>0&&t<60){if(!fl&&h<=sH.get())fl=true;if(fl)dth=Math.min(5,dth+sR.get()*dt);const q=.5*1.225*V*V,ph=ge?phi(h+3,b):1,base=CL0+.1*dth,CL=base*(ge?1+.25*(1/Math.sqrt(Math.max(ph,.15))-1):1),L=q*S*CL,D=q*S*(.05+K*CL*CL*ph);
+  const T=fl?sP.get()/100*220000:(.05*q0*S+K*CL0*CL0*q0*S+m*g*Math.sin(-3*Math.PI/180)*1),dV=(T-D-m*g*Math.sin(gam))/m;V+=dV*dt;if(fl)gam+=(L-m*g*Math.cos(gam))/(m*V)*dt;h+=V*Math.sin(gam)*dt;x+=V*Math.cos(gam)*dt;t+=dt;if(gam>0)gam=0;
+  if(Math.round(t/dt)%5===0)tr.push([x,h,V,ph,L/(m*g)])}return{tr,x,V,vz:V*Math.sin(gam)}}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let A,B,T=0,last=performance.now();
+function calc(){A=sim(true);B=sim(false);
+ Lab.kpis(document.getElementById('kp'),[{l:'مسافة الطفو مع تأثير الأرض',v:Lab.f(A.x,0),u:'م من 15 م ارتفاعًا',c:'au'},{l:'دون تأثير الأرض',v:Lab.f(B.x,0),u:'م'},{l:'معدل الهبوط عند الملامسة',v:Lab.f(-A.vz,2),u:'م/ث (دون التأثير '+Lab.f(-B.vz,2)+')',c:-A.vz>3?'rd':'gr'},{l:'السرعة عند الملامسة',v:Lab.f(A.V*1.944,0),u:'عقدة'}]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:B.tr.map(q=>[q[0],q[1]]),color:'#9aa8ff',dash:'5 4',wd:1.6},{pts:A.tr.map(q=>[q[0],q[1]]),color:'#5cc8f2'}],xl:'المسافة (م)',yl:'الارتفاع (م)'});Lab.legend(document.getElementById('l1'),[['#5cc8f2','مع تأثير الأرض'],['#9aa8ff','دونه']]);
+ Lab.plot(document.getElementById('p2'),{series:[{pts:A.tr.map(q=>[q[0],q[3]]),color:'#4fd08a'},{pts:A.tr.map(q=>[q[0],q[2]/70]),color:'#d9ad45'}],xl:'المسافة (م)',yl:'القيمة'});Lab.legend(document.getElementById('l2'),[['#4fd08a','نسبة السحب المستحث الباقي φ'],['#d9ad45','السرعة ÷ سرعة الاقتراب']]);
+ document.getElementById('tg').textContent='الهبوط مع تأثير الأرض ودونه';
+ Lab.coach(document.getElementById('co'),'الكابتن هيا','قائدة طائرات واختبارات طيران',A.x-B.x>150?`تأثير الأرض جعل الطائرة تطفو ${Lab.f(A.x-B.x,0)} م إضافية فوق المدرج. اخفضي القدرة أثناء التسوية ليقصر الطفو.`:'التسوية جيدة: ملامسة ناعمة دون طفو طويل. الأجنحة الكبيرة تشعر بتأثير الأرض من ارتفاع أعلى.');T=0}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt*25;if(dirty){dirty=false;calc()}const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const xm=Math.max(A.x,B.x)*1.05,X=x=>W*.95-x/xm*W*.9,Y=h=>H*.82-h/16*H*.65;
+ c.fillStyle='#2a2f38';c.fillRect(0,H*.82,W,H*.05);c.fillStyle='rgba(79,208,138,.08)';c.fillRect(0,Y(sB.get()/2),W,H*.82-Y(sB.get()/2));c.fillStyle='#4fd08a';c.font='13px IBM Plex Sans Arabic';c.textAlign='left';c.fillText('منطقة تأثير الأرض (أقل من نصف الباع)',12,Y(sB.get()/2)-6);
+ [[B,'#9aa8ff'],[A,'#5cc8f2']].forEach(([r,col])=>{const n=Math.min(r.tr.length-1,Math.floor(T));c.strokeStyle=col;c.lineWidth=2;c.beginPath();r.tr.slice(0,n+1).forEach((q,i)=>i?c.lineTo(X(q[0]),Y(q[1])):c.moveTo(X(q[0]),Y(q[1])));c.stroke();const q=r.tr[n];c.fillStyle=col;c.beginPath();c.moveTo(X(q[0])-16,Y(q[1]));c.lineTo(X(q[0])+12,Y(q[1])-4);c.lineTo(X(q[0])+12,Y(q[1])+4);c.fill()});requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>
