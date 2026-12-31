@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر القضايا العلمية · أريج الجبرتي</title>
+<meta name="description" content="قضايا علمية تفاعلية باللغة العربية: قصة مصوّرة ثم معمل افتراضي ثلاثي الأبعاد يحقق فيه الطالب بنفسه.">
+<meta property="og:title" content="مختبر القضايا العلمية">
+<meta property="og:description" content="لهب أخضر في الثانية فجراً… حقّق بنفسك.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/qadaya/og.jpg">
+<meta property="og:url" content="https://aj5749843-cmd.github.io/qadaya/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: catalog (navy hero + case cards) → case briefing → full-screen 3D lab with story dialog, notebook, quiz and observation modals → report */
+  --navy:#0f2140; --navy2:#1a3563; --gold:#d4a73c; --gold2:#f0d48a;
+  --bg:#eef2f6; --surface:#ffffff; --ink:#14213a; --muted:#5b6880; --line:#dde3ec;
+  --ok:#1e8a4b; --bad:#c03838; --case:#2f6fd6;
+  --f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --f-body:"IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.65}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
+[hidden]{display:none!important}
+.btn{border:0;border-radius:12px;padding:10px 20px;font-weight:600;font-size:15px;background:var(--navy);color:#fff}
+.btn:hover{background:var(--navy2)}
+.btn.gold{background:var(--gold);color:var(--navy)}
+.btn.gold:hover{background:var(--gold2)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.ghost.light{border-color:rgba(255,255,255,.35);color:#fff}
+
+/* ---------- catalog ---------- */
+#home{min-height:100%;overflow:auto}
+.hero{background:radial-gradient(1200px 400px at 80% -10%,#24447a 0%,var(--navy) 60%);color:#fff;padding:38px 22px 70px}
+.wrap{max-width:1180px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .mk{width:44px;height:44px;border-radius:12px;background:var(--gold);color:var(--navy);display:grid;place-items:center}
+.brand b{font-family:var(--f-display);font-size:20px;display:block;line-height:1.2}
+.brand small{color:#c6d1e4;font-size:13px}
+.hero h1{font-size:clamp(28px,4vw,46px);margin:34px 0 10px;max-width:20ch}
+.hero p{color:#c6d1e4;max-width:62ch;margin:0;font-size:17px}
+.stats{display:flex;gap:26px;margin-top:24px;flex-wrap:wrap}
+.stats div b{display:block;font-family:var(--f-display);font-size:26px;color:var(--gold)}
+.stats div span{color:#c6d1e4;font-size:14px}
+.cases{margin-top:-44px;padding:0 22px 50px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.case{background:var(--surface);border-radius:18px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;box-shadow:0 10px 26px rgba(15,33,64,.08)}
+.case .art{height:190px;position:relative;background:var(--c);overflow:hidden}
+.case .art canvas{width:100%;height:100%;display:block}
+.case .tag{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.92);color:var(--navy);border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:700}
+.case .done{position:absolute;top:12px;left:12px;background:var(--gold);color:var(--navy);border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:700}
+.case .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.case h2{font-size:20px}
+.case p{margin:0;color:var(--muted);font-size:14.5px;flex:1}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:12.5px;background:var(--bg);color:var(--muted);border-radius:999px;padding:2px 10px}
+.case.soon{opacity:.75}
+.case.soon .btn{background:var(--line);color:var(--muted);cursor:default}
+.how{margin-top:34px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.how div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.how b{display:block;font-family:var(--f-display);font-size:16px}
+.how span{font-family:var(--f-mono);color:var(--gold);font-weight:600;font-size:13px}
+.how p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+@media (max-width:760px){.how{grid-template-columns:1fr 1fr}}
+
+/* ---------- lab ---------- */
+#lab{position:fixed;inset:0;background:#cfd8e0}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:absolute;top:12px;inset-inline:12px;display:flex;align-items:center;gap:12px;background:rgba(15,33,64,.92);color:#fff;border-radius:16px;padding:8px 12px;z-index:5;backdrop-filter:blur(8px)}
+.top .t{flex:1;min-width:0}
+.top .t small{display:block;color:var(--gold);font-size:12px;font-weight:600}
+.top .t b{font-family:var(--f-display);font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{display:flex;gap:3px;align-items:center}
+.prog i{width:14px;height:6px;border-radius:3px;background:rgba(255,255,255,.22)}
+.prog i.on{background:var(--gold)}
+.pts{font-family:var(--f-mono);background:rgba(255,255,255,.1);border-radius:10px;padding:4px 12px;white-space:nowrap}
+.pts b{color:var(--gold)}
+.tb{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:10px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.tb:hover{background:rgba(255,255,255,.1)}
+.dlg{position:absolute;bottom:16px;inset-inline-start:16px;width:min(460px,calc(100% - 32px));background:#fff;border-radius:20px;box-shadow:0 18px 40px rgba(10,25,50,.25);z-index:6;overflow:hidden;border-top:5px solid var(--case)}
+.dlg .who{display:flex;align-items:center;gap:12px;padding:14px 18px 0}
+.av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--navy),#2b5597);display:grid;place-items:center;flex:none;box-shadow:0 0 0 3px var(--gold2)}
+.who b{font-family:var(--f-display);font-size:16px;display:block;line-height:1.2}
+.who small{color:var(--muted);font-size:12.5px}
+.dlg .txt{padding:10px 18px 4px;font-size:16.5px;min-height:60px}
+.dlg .hint{margin:4px 18px 0;background:#fff7e0;color:#7a5a10;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center}
+.dlg .hint i{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(212,167,60,.3);animation:pl 1s infinite alternate}
+@keyframes pl{to{box-shadow:0 0 0 8px rgba(212,167,60,.05)}}
+.dlg .act{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px 16px}
+.note{position:absolute;top:80px;inset-inline-end:16px;width:300px;background:#fff;border-radius:16px;box-shadow:0 14px 30px rgba(10,25,50,.2);z-index:6;padding:14px 16px;max-height:calc(100% - 300px);overflow:auto}
+.note h3{font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.note table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+.note td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
+.note td:last-child{font-weight:700;text-align:left;color:var(--navy)}
+.note .empty{color:var(--muted);font-size:14px;margin:8px 0 0}
+.modal{position:absolute;inset:0;background:rgba(10,20,40,.55);display:grid;place-items:center;z-index:9;padding:16px}
+.mbox{background:#fff;border-radius:22px;width:min(620px,100%);max-height:calc(100% - 20px);overflow:auto;box-shadow:0 30px 60px rgba(0,0,0,.3)}
+.mhead{background:var(--navy);color:#fff;padding:16px 22px;display:flex;justify-content:space-between;align-items:center}
+.mhead small{color:var(--gold);font-weight:700;font-size:13px;display:block}
+.mhead h3{font-size:19px}
+.mbody{padding:18px 22px 22px;display:grid;gap:12px}
+.opt{display:flex;gap:12px;align-items:center;text-align:start;width:100%;border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;font-size:15.5px}
+.opt:hover:not(:disabled){border-color:var(--navy)}
+.opt span{width:30px;height:30px;border-radius:9px;background:var(--bg);display:grid;place-items:center;font-weight:700;flex:none}
+.opt.right{border-color:var(--ok);background:#eaf6ef}
+.opt.right span{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:#fbecec}
+.opt.wrong span{background:var(--bad);color:#fff}
+.fb{border-radius:12px;padding:10px 14px;font-size:15px}
+.fb.ok{background:#eaf6ef;color:#145c33}
+.fb.no{background:#fbecec;color:#8a2424}
+.obs canvas{width:100%;border-radius:14px;background:#f3f6f8;display:block}
+.obs p{margin:0;color:var(--muted)}
+.theory{display:grid;gap:10px}
+.theory div{background:var(--bg);border-radius:12px;padding:12px 14px}
+.theory b{font-family:var(--f-display);display:block}
+.theory p{margin:4px 0 0;font-size:14.5px;color:var(--muted)}
+.brief ul{margin:0;padding-inline-start:20px;color:var(--muted)}
+.brief .row{display:flex;gap:8px;flex-wrap:wrap}
+.rep .score{display:flex;align-items:center;gap:18px;background:var(--bg);border-radius:16px;padding:14px 18px}
+.rep .score b{font-family:var(--f-display);font-size:40px;color:var(--navy)}
+.stars{font-size:30px;letter-spacing:4px;color:var(--gold)}
+.stars .off{color:#d3d9e2}
+.toast{position:absolute;top:84px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:8px 18px;border-radius:999px;font-weight:600;z-index:8;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.toast b{color:var(--gold)}
+.loading{position:absolute;inset:0;display:grid;place-items:center;background:#cfd8e0;z-index:20;font-family:var(--f-display);color:var(--navy);font-size:18px}
+@media (max-width:820px){
+  .note{top:auto;bottom:calc(16px + 260px);width:auto;inset-inline:16px;max-height:30vh}
+  .prog{display:none}
+  .dlg .txt{font-size:15.5px}
+}
+
+/* ---------- comic story ---------- */
+#comic{position:fixed;inset:0;z-index:50;background:radial-gradient(1000px 600px at 50% 30%,#1a3563,#0a1426);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:12px}
+.cm-top{width:min(1100px,100%);display:flex;align-items:center;gap:12px;color:#fff}
+.cm-top .t{flex:1}
+.cm-top small{color:var(--gold);font-weight:700;font-size:13px;display:block}
+.cm-top b{font-family:var(--f-display);font-size:20px}
+.cm-stage{position:relative;width:min(1100px,100%,calc((100vh - 170px)*16/9));aspect-ratio:16/9;background:#fff;padding:10px;border-radius:6px;box-shadow:0 30px 70px rgba(0,0,0,.5);transform:rotate(-.4deg)}
+.cm-panel{position:absolute;inset:10px;border:6px solid #111;overflow:hidden;background:#111;opacity:0;transition:opacity .45s}
+.cm-panel.on{opacity:1}
+.cm-panel img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:var(--o,50% 50%)}
+.cm-panel.on img{animation:kb 9s ease-out forwards}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.09)}}
+.cm-cap{position:absolute;top:0;right:0;background:#ffe27a;color:#111;font-family:var(--f-display);font-weight:700;font-size:clamp(13px,1.5vw,19px);padding:7px 16px;border-left:5px solid #111;border-bottom:5px solid #111;z-index:2}
+.cm-bub{position:absolute;background:#fff;color:#111;border:3.5px solid #111;border-radius:26px;padding:12px 18px;font-family:var(--f-display);font-weight:600;font-size:clamp(13px,1.55vw,21px);line-height:1.5;z-index:3;opacity:0;transform:scale(.6);transition:opacity .3s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.cm-panel.on .cm-bub{opacity:1;transform:scale(1);transition-delay:.55s}
+.cm-bub .who{display:block;font-size:.72em;color:var(--case);font-weight:700;margin-bottom:1px}
+.cm-bub::after,.cm-bub::before{content:"";position:absolute;width:0;height:0;border-style:solid}
+.cm-bub.bl::before{left:34px;bottom:-26px;border-width:26px 22px 0 0;border-color:#111 transparent transparent transparent}
+.cm-bub.bl::after{left:38px;bottom:-18px;border-width:19px 16px 0 0;border-color:#fff transparent transparent transparent}
+.cm-bub.br::before{right:34px;bottom:-26px;border-width:26px 0 0 22px;border-color:#111 transparent transparent transparent}
+.cm-bub.br::after{right:38px;bottom:-18px;border-width:19px 0 0 16px;border-color:#fff transparent transparent transparent}
+.cm-num{position:absolute;bottom:0;left:0;background:#111;color:#fff;font-family:var(--f-mono);font-size:13px;padding:3px 10px;z-index:2}
+.cm-bar{width:min(1100px,100%);display:flex;align-items:center;gap:10px}
+.cm-dots{flex:1;display:flex;gap:6px;justify-content:center}
+.cm-dots i{width:34px;height:6px;border-radius:3px;background:rgba(255,255,255,.25);cursor:pointer}
+.cm-dots i.on{background:var(--gold)}
+@media (max-width:700px){.cm-stage{transform:none;aspect-ratio:3/4;width:100%}.cm-panel{background:#fff}.cm-panel img{height:58%}.cm-panel.on img{animation:none}.cm-bub{left:4%!important;width:92%!important;top:63%!important;font-size:17px;padding:10px 14px;border-radius:18px}.cm-bub::before,.cm-bub::after{display:none}.cm-num{top:calc(58% - 24px);bottom:auto}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!-- ================= CATALOG ================= -->
+<div id="home">
+  <section class="hero"><div class="wrap">
+    <div class="brand"><span class="mk"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 14h9"/></svg></span>
+      <span><b>مختبر القضايا العلمية</b><small>معامل افتراضية ثلاثية الأبعاد</small></span></div>
+    <h1>كل تجربة قضية، وأنت المحقق العلمي</h1>
+    <p>ادخل المعمل ثلاثي الأبعاد مع مشرفة المختبر د. نوف: افحص العينات بأجهزة حقيقية، وسجّل نتائجك، وأجب عن أسئلة التحقيق، ثم احلّ القضية واحصل على تقريرك.</p>
+    <div class="stats"><div><b>3</b><span>قضايا جاهزة</span></div><div><b>+40</b><span>خطوة تفاعلية</span></div><div><b>12</b><span>سؤال تحقيق</span></div><div><b>3D</b><span>معمل كامل</span></div></div>
+  </div></section>
+  <section class="cases"><div class="wrap">
+    <div class="grid" id="grid"></div>
+    <div class="how">
+      <div><span>01</span><b>اقرأ القضية</b><p>تعرّف على المشكلة وهدف التحقيق</p></div>
+      <div><span>02</span><b>افحص في المعمل</b><p>انقر الأجهزة المضيئة وأجرِ التجارب</p></div>
+      <div><span>03</span><b>أجب عن الأسئلة</b><p>اجمع النقاط مع كل إجابة صحيحة</p></div>
+      <div><span>04</span><b>احلّ القضية</b><p>احصل على تقرير بنتيجتك ونجومك</p></div>
+    </div>
+  </div></section>
+</div>
+
+<div id="comic" hidden>
+  <div class="cm-top"><div class="t"><small id="cmSub">القصة المصورة</small><b id="cmTitle"></b></div><button class="tb" id="cmSkip">تخطي القصة</button></div>
+  <div class="cm-stage" id="cmStage"></div>
+  <div class="cm-bar"><button class="btn ghost light" id="cmPrev">السابق</button><div class="cm-dots" id="cmDots"></div><button class="btn gold" id="cmNext">التالي</button></div>
+</div>
+<!-- ================= LAB ================= -->
+<div id="lab" hidden>
+  <canvas id="gl" aria-label="المعمل ثلاثي الأبعاد"></canvas>
+  <div class="top">
+    <button class="tb" id="exit">→ القضايا</button>
+    <div class="t"><small id="tSub"></small><b id="tTitle"></b></div>
+    <div class="prog" id="prog"></div>
+    <span class="pts">النقاط <b id="pts">0</b></span>
+    <button class="tb" id="bTheory">ملف المعرفة</button>
+    <button class="tb" id="bNote">دفتر النتائج</button>
+  </div>
+  <aside class="note" id="note" hidden><h3>دفتر النتائج <button class="tb" style="color:var(--ink);border-color:var(--line);padding:2px 10px" id="noteX">إخفاء</button></h3><div id="noteBody"></div></aside>
+  <div class="dlg" id="dlg">
+    <div class="who"><span class="av"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f0d48a" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/><path d="M8.6 7.2C9 4.6 10.4 3.4 12 3.4s3 1.2 3.4 3.8"/></svg></span><div><b>د. نوف</b><small>مشرفة المختبر</small></div></div>
+    <div class="txt" id="dTxt"></div>
+    <div class="hint" id="dHint" hidden><i></i><span id="dHintT"></span></div>
+    <div class="act" id="dAct"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+  <div class="loading" id="loading">جارٍ تجهيز المعمل…</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k;
+const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const AR='"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif';
+let store={};try{store=JSON.parse(localStorage.getItem('qadaya-v1')||'{}')||{}}catch(e){}
+function save(){try{localStorage.setItem('qadaya-v1',JSON.stringify(store))}catch(e){}}
+
+/* ================= three setup ================= */
+let R,scene,cam,controls,raf=null,frame=[];
+const tweens=[];
+function tw(dur,fn){return new Promise(res=>tweens.push({t0:performance.now(),dur,fn,res}))}
+function initThree(){
+  if(R)return;
+  {const sS=THREE.Color.prototype.setStyle,sH=THREE.Color.prototype.setHex;THREE.Color.prototype.setStyle=function(v){sS.call(this,v);return this.convertSRGBToLinear()};THREE.Color.prototype.setHex=function(v){sH.call(this,v);return this.convertSRGBToLinear()}}
+  R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;
+  cam=new THREE.PerspectiveCamera(42,1,.05,100);controls=new THREE.OrbitControls(cam,$('#gl'));controls.enableDamping=true;controls.dampingFactor=.08;
+  controls.minDistance=1.2;controls.maxDistance=9;controls.maxPolarAngle=Math.PI*.49;
+  addEventListener('resize',resize);
+}
+function resize(){if(!R)return;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function loop(now){raf=requestAnimationFrame(loop);
+  for(let i=tweens.length-1;i>=0;i--){const t=tweens[i];const k=clamp((now-t.t0)/t.dur,0,1);t.fn(ease(k),k);if(k>=1){tweens.splice(i,1);t.res()}}
+  controls.update();frame.forEach(f=>f(now/1000));R.render(scene,cam)}
+const rawC=h=>{const n=parseInt(h.slice(1),16);return new THREE.Color().setRGB((n>>16&255)/255,(n>>8&255)/255,(n&255)/255)};
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.05},o));
+const GLASS=()=>new THREE.MeshPhysicalMaterial({color:'#e8f6ff',transparent:true,opacity:.28,roughness:.05,metalness:0,side:THREE.DoubleSide,depthWrite:false});
+function mesh(g,m,x=0,y=0,z=0){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o}
+const box=(w,h,d,m,x,y,z)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z);
+const cyl=(a,b,h,m,x,y,z,s=32,open=false)=>mesh(new THREE.CylinderGeometry(a,b,h,s,1,open),m,x,y,z);
+const sph=(r,m,x,y,z)=>mesh(new THREE.SphereGeometry(r,24,16),m,x,y,z);
+function cnv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]}
+function texOf(c){const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+function rr(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
+function label(text,o={}){const W=512,H=112;const[c,x]=cnv(W,H);x.fillStyle=o.bg||'rgba(255,255,255,.95)';rr(x,4,4,W-8,H-8,24);x.fill();if(o.bar){x.fillStyle=o.bar;rr(x,4,4,W-8,12,6);x.fill()}
+  x.direction='rtl';x.textAlign='center';x.fillStyle=o.fg||'#14213a';let f=o.fs||50;do{x.font=`700 ${f}px ${AR}`;f-=2}while(x.measureText(text).width>470);x.fillText(text,W/2,74);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texOf(c),transparent:true,depthWrite:false}));const sc=o.scale||.5;s.scale.set(sc,sc*H/W,1);s.renderOrder=3;return s}
+function stickerTex(text,col){const[c,x]=cnv(256,128);x.fillStyle='#fff';x.fillRect(0,0,256,128);x.fillStyle=col||'#0f2140';x.fillRect(0,0,256,22);x.direction='rtl';x.textAlign='center';x.fillStyle='#14213a';let f=44;do{x.font=`700 ${f}px ${AR}`;f-=2}while(x.measureText(text).width>236);x.fillText(text,128,86);return texOf(c)}
+/* device screen */
+function screen(w,h){const[c,x]=cnv(320,160);const t=texOf(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));
+  const set=(main,sub,col)=>{x.fillStyle='#0d1f17';x.fillRect(0,0,320,160);x.fillStyle=col||'#7dffb0';x.textAlign='center';x.direction='ltr';x.font='600 64px "IBM Plex Mono",monospace';x.fillText(main,160,92);if(sub){x.direction='rtl';x.font=`600 26px ${AR}`;x.fillStyle='#9fd9b8';x.fillText(sub,160,136)}t.needsUpdate=true};set('---');m.userData.set=set;return m}
+
+/* ================= shared lab room ================= */
+function buildRoom(caseObj){
+  const s=new THREE.Scene();s.background=rawC('#d8e1e8');s.fog=new THREE.Fog(rawC('#d8e1e8'),14,28);
+  s.add(new THREE.HemisphereLight('#ffffff','#9aa6b2',.6));
+  const d=new THREE.DirectionalLight('#fff8ee',.9);d.position.set(3,7,5);d.castShadow=true;d.shadow.mapSize.set(2048,2048);Object.assign(d.shadow.camera,{left:-6,right:6,top:6,bottom:-4,near:1,far:20});d.shadow.bias=-.0004;s.add(d);
+  const p=new THREE.PointLight('#e6f2ff',.35,12);p.position.set(0,3.4,1);s.add(p);
+  // floor tiles
+  {const[c,x]=cnv(512,512);for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)%2?'#c9d2da':'#d9e0e6';x.fillRect(i*64,j*64,64,64)}const t=texOf(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,5);
+   const f=new THREE.Mesh(new THREE.PlaneGeometry(30,30),M('#fff',{map:t,roughness:.7}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;s.add(f)}
+  const wall=M('#eef2f5',{roughness:.95});
+  const bw=new THREE.Mesh(new THREE.PlaneGeometry(30,8),wall);bw.position.set(0,4,-1.6);bw.receiveShadow=true;s.add(bw);
+  [-7,7].forEach(xx=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(14,8),wall);w.position.set(xx,4,4);w.rotation.y=xx<0?Math.PI/2:-Math.PI/2;s.add(w)});
+  // bench: cabinets + dark epoxy top
+  const cab=M('#dfe5ea',{roughness:.6}),top=M('#2a3439',{roughness:.35}),hand=M('#9aa6ae',{metalness:.7,roughness:.3});
+  s.add(box(7.2,.86,1.3,cab,0,.43,-.75));s.add(box(7.4,.08,1.42,top,0,.9,-.75));
+  for(let i=0;i<6;i++){s.add(box(1.1,.7,.02,M('#e9eef2'),-3+i*1.2,.45,-.09));s.add(box(.3,.03,.03,hand,-3+i*1.2,.7,-.07))}
+  // back panel with shelf & bottles
+  s.add(box(7.2,1.6,.08,M('#e4eaef'),0,1.75,-1.42));s.add(box(7.2,.05,.32,M('#c6d0d8'),0,2.05,-1.26));s.add(box(7.2,.05,.32,M('#c6d0d8'),0,1.5,-1.26));
+  const bc=['#7a4a1d','#2f6fd6','#1e8a4b','#c0392b','#7a4fd0','#d4a73c','#5a3a18','#1f8a8a'];
+  for(let i=0;i<18;i++){const x=-3.3+i*.38+(i%3)*.04,y=i%2?2.08:1.53;const h=.18+((i*37)%10)/50;const g=cyl(.055,.06,h,M(bc[i%8],{roughness:.2,transparent:true,opacity:.85}),x,y+h/2,-1.26);s.add(g);s.add(cyl(.03,.03,.04,M('#222'),x,y+h+.02,-1.26))}
+  // whiteboard with case title
+  {const[c,x]=cnv(1024,400);x.fillStyle='#ffffff';x.fillRect(0,0,1024,400);x.strokeStyle='#c6d0d8';x.lineWidth=12;x.strokeRect(6,6,1012,388);
+   x.direction='rtl';x.textAlign='right';x.fillStyle=caseObj.color;x.font=`700 34px ${AR}`;x.fillText('القضية',980,70);x.fillStyle='#14213a';x.font=`700 64px ${AR}`;x.fillText(caseObj.title,980,150);
+   x.font=`500 32px ${AR}`;x.fillStyle='#5b6880';caseObj.board.forEach((l,i)=>x.fillText('• '+l,980,220+i*50));
+   const wb=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.25),new THREE.MeshStandardMaterial({map:texOf(c),roughness:.4}));wb.position.set(-1.2,3.25,-1.55);s.add(wb)}
+  // window
+  {const fr=M('#ffffff');s.add(box(2.2,1.5,.06,fr,2.3,3.2,-1.56));const gl=new THREE.Mesh(new THREE.PlaneGeometry(2,1.3),new THREE.MeshBasicMaterial({color:'#bfe3f5'}));gl.position.set(2.3,3.2,-1.52);s.add(gl);s.add(box(.05,1.3,.04,fr,2.3,3.2,-1.5))}
+  // fume hood (right)
+  const hood=new THREE.Group();hood.position.set(5.0,0,-.6);s.add(hood);hood.add(box(1.8,.9,1.2,cab,0,.45,0));hood.add(box(1.8,1.5,1.2,M('#e9eef2'),0,1.9,-.1));
+  const hg=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.0),GLASS());hg.position.set(0,1.75,.52);hood.add(hg);hood.add(box(1.84,.12,1.24,M('#2a3439'),0,2.62,-.1));
+  // stools
+  [-1.5,1.5].forEach(x=>{s.add(cyl(.22,.22,.06,M('#0f2140'),x,.66,.55));s.add(cyl(.03,.03,.63,M('#888',{metalness:.7}),x,.33,.55));s.add(cyl(.2,.2,.02,M('#888',{metalness:.7}),x,.02,.55))});
+  return s;
+}
+
+/* ================= equipment ================= */
+function beaker(r=.11,h=.2,col=null,level=0){const g=new THREE.Group();g.add(cyl(r,r*.95,h,GLASS(),0,h/2,0,32,true));g.add(cyl(r*.95,r*.95,.004,GLASS(),0,.002,0));
+  const lm=M(col||'#9fd3ff',{transparent:true,opacity:.82,roughness:.15});const liq=cyl(r*.9,r*.88,1,lm,0,0,0);liq.castShadow=false;g.add(liq);
+  for(let i=1;i<4;i++)g.add(box(.035,.003,.003,M('#7a8a96'),r*.75,h*i/4,r*.62));
+  g.userData.setLevel=v=>{liq.visible=v>.01;liq.scale.y=Math.max(.001,v*h*.9);liq.position.y=v*h*.45+.003};g.userData.liq=lm;g.userData.setLevel(level);return g}
+function jar(text,col,fill){const g=new THREE.Group();g.add(cyl(.075,.075,.18,GLASS(),0,.09,0,24,true));const f=cyl(.07,.07,.12,M(fill,{roughness:.95}),0,.065,0);g.add(f);g.add(cyl(.08,.08,.04,M(col),0,.2,0));
+  const st=new THREE.Mesh(new THREE.PlaneGeometry(.13,.065),new THREE.MeshBasicMaterial({map:stickerTex(text,col)}));st.position.set(0,.1,.077);g.add(st);g.userData.fill=f;return g}
+function bottle(text,col,liq){const g=new THREE.Group();g.add(cyl(.065,.07,.22,M(liq,{transparent:true,opacity:.75,roughness:.1}),0,.11,0));g.add(cyl(.03,.04,.06,M(liq,{transparent:true,opacity:.75}),0,.25,0));g.add(cyl(.032,.032,.04,M(col),0,.3,0));
+  const st=new THREE.Mesh(new THREE.PlaneGeometry(.12,.06),new THREE.MeshBasicMaterial({map:stickerTex(text,col)}));st.position.set(0,.12,.071);g.add(st);return g}
+function meter(name,col){const g=new THREE.Group();g.add(box(.26,.08,.18,M('#f3f5f7'),0,.04,0));g.add(box(.2,.11,.03,M(col),0,.13,-.06));const sc=screen(.17,.085);sc.position.set(0,.135,-.044);g.add(sc);
+  const probe=new THREE.Group();probe.position.set(.2,.0,0);probe.add(cyl(.012,.012,.26,M('#e9edf0'),0,.13,0));probe.add(cyl(.016,.016,.05,M(col),0,.28,0));g.add(probe);
+  const holder=box(.03,.32,.03,M('#9aa6ae',{metalness:.6}),.2,.16,-.05);g.add(holder);
+  const l=label(name,{scale:.34,bar:col});l.position.set(0,.36,0);g.add(l);g.userData={screen:sc,probe,home:probe.position.clone()};return g}
+function microscope(){const g=new THREE.Group();const k=M('#f3f5f7'),d=M('#2a3439');g.add(box(.26,.04,.32,d,0,.02,0));g.add(box(.06,.36,.08,k,0,.2,-.11));g.add(box(.2,.025,.18,d,0,.16,.02));
+  const tube=cyl(.035,.035,.2,k,0,.34,.02);tube.rotation.x=-.35;g.add(tube);g.add(cyl(.025,.025,.06,d,0,.46,-.03));g.add(cyl(.03,.02,.06,d,0,.21,.04));g.add(sph(.03,M('#ffe9a0',{emissive:'#ffd86a',emissiveIntensity:.6}),0,.07,.04));
+  const l=label('المجهر',{scale:.3,bar:'#0f2140'});l.position.set(0,.62,0);g.add(l);return g}
+function petri(text){const g=new THREE.Group();g.add(cyl(.09,.09,.03,GLASS(),0,.015,0,32,true));const agar=cyl(.085,.085,.012,M('#e9d37a',{roughness:.6,transparent:true,opacity:.95}),0,.008,0);g.add(agar);
+  const st=new THREE.Mesh(new THREE.PlaneGeometry(.12,.05),new THREE.MeshBasicMaterial({map:stickerTex(text,'#7a4fd0')}));st.rotation.x=-Math.PI/2;st.position.set(0,.032,.13);g.add(st);g.userData.agar=agar;return g}
+
+/* ================= CASES ================= */
+const CASES=[
+/* ---------------- CASE 1: soil salinity ---------------- */
+{id:'qassim',title:'لغز نخيل القصيم',subject:'أحياء وكيمياء',level:'المرحلة المتوسطة',mins:'15 دقيقة',color:'#1e8a4b',
+ summary:'مزارع في القصيم يروي نخيله كل يوم، لكن السعف يصفرّ والنخيل يذبل. افحص عينات التربة وماء البئر واكتشف السبب.',
+ board:['نخيل يذبل رغم الري اليومي','العينات: تربة المزرعة، تربة سليمة، ماء البئر','المطلوب: تحديد السبب واقتراح الحل'],
+ learn:['قياس الرقم الهيدروجيني (pH) للتربة','قياس ملوحة الماء والتربة بالتوصيل الكهربائي','تفسير ذبول النبات بالخاصية الأسموزية','اقتراح حل علمي لمشكلة زراعية'],
+ theory:[['الرقم الهيدروجيني pH','مقياس من 0 إلى 14: أقل من 7 حمضي، و7 متعادل، وأكبر من 7 قاعدي. معظم النباتات تفضّل تربة بين 6 و7.5.'],['التوصيل الكهربائي EC','الماء المالح يوصل الكهرباء أكثر لأن الأملاح الذائبة أيونات. وحدة القياس dS/m، والتربة فوق 4 dS/m تُعد مالحة.'],['الخاصية الأسموزية','ينتقل الماء عبر غشاء الخلية من المحلول الأقل تركيزاً إلى الأعلى تركيزاً. فإذا كانت التربة أعلى ملوحة من الجذر خرج الماء من الجذر فذبل النبات.']],
+ cam:[0,2.1,2.6, 0,1.0,-.7],
+ build(s){
+  const o={};const g=new THREE.Group();s.add(g);
+  o.jarFarm=jar('تربة المزرعة','#7a4a1d','#b98a52');o.jarFarm.position.set(-1.2,.94,-.55);
+  o.jarGood=jar('تربة سليمة','#1e8a4b','#5a3a1e');o.jarGood.position.set(-.95,.94,-.75);
+  o.well=bottle('ماء البئر','#2f6fd6','#cfe9f7');o.well.position.set(-.7,.94,-.55);
+  o.beaker=beaker(.11,.22,'#c9a26b',0);o.beaker.position.set(0,.94,-.45);
+  o.ph=meter('جهاز pH','#2f6fd6');o.ph.position.set(.55,.94,-.6);
+  o.ec=meter('جهاز الملوحة EC','#d4a73c');o.ec.position.set(1.05,.94,-.6);
+  o.micro=microscope();o.micro.position.set(1.7,.94,-.6);
+  const water=bottle('ماء مقطّر','#5b6880','#eef7fc');water.position.set(.35,.94,-.95);g.add(water);
+  Object.values(o).forEach(v=>g.add(v));
+  // palm model on the side (sick)
+  const palm=new THREE.Group();palm.position.set(-2.6,.94,-.7);g.add(palm);palm.add(cyl(.12,.1,.18,M('#b5651f'),0,.09,0));palm.add(cyl(.11,.11,.02,M('#7a4a1d'),0,.18,0));
+  const trunk=cyl(.03,.04,.5,M('#8a6a44'),0,.43,0);palm.add(trunk);
+  for(let i=0;i<7;i++){const f=new THREE.Group();f.position.set(0,.68,0);f.rotation.y=i*Math.PI*2/7;const leaf=box(.36,.01,.06,M(i%2?'#c9b14a':'#9aa846'),.18,0,0);leaf.rotation.z=-.6;f.add(leaf);palm.add(f)}
+  const pl=label('نخلة من المزرعة',{scale:.36,bar:'#1e8a4b'});pl.position.set(0,1.0,0);palm.add(pl);
+  const B=o.beaker;
+  const pour=async(src,col,toLevel=.75)=>{const home=src.position.clone();await tw(700,e=>{src.position.set(lerp(home.x,B.position.x+.16,e),lerp(home.y,home.y+.32,e),lerp(home.z,B.position.z,e))});
+    B.userData.liq.color.copy(new THREE.Color(col));await tw(700,e=>{src.rotation.z=e*1.9;B.userData.setLevel(toLevel*e)});await tw(500,e=>{src.rotation.z=1.9*(1-e)});
+    await tw(700,e=>{src.position.set(lerp(B.position.x+.16,home.x,e),lerp(home.y+.32,home.y,e),lerp(B.position.z,home.z,e))})};
+  const empty=()=>tw(500,e=>B.userData.setLevel(.75*(1-e)));
+  const dip=async(m,txt,sub,col)=>{const p=m.userData.probe,h=m.userData.home;const target=new THREE.Vector3().copy(B.position).sub(m.position);
+    m.userData.screen.userData.set('...','جارٍ القياس');await tw(700,e=>{p.position.set(lerp(h.x,target.x,e),lerp(h.y,.12,e)+Math.sin(e*Math.PI)*.18,lerp(h.z,target.z,e))});await wait(700);m.userData.screen.userData.set(txt,sub,col);await wait(300);
+    await tw(600,e=>{p.position.set(lerp(target.x,h.x,e),lerp(.12,h.y,e)+Math.sin(e*Math.PI)*.18,lerp(target.z,h.z,e))})};
+  return{objs:o,anim:{
+   mixFarm:()=>pour(o.jarFarm,'#c9a26b'),
+   phFarm:()=>dip(o.ph,'8.4','قاعدي قليلاً'),
+   ecFarm:()=>dip(o.ec,'6.8','dS/m · ملوحة عالية','#ff8a7a'),
+   good:async()=>{await empty();await pour(o.jarGood,'#7a5a3a');await dip(o.ec,'1.2','dS/m · طبيعية')},
+   well:async()=>{await empty();await pour(o.well,'#bfe0f2');await dip(o.ec,'4.5','dS/m · ماء مالح','#ffcf7a')},
+   micro:async()=>{}
+  }};
+ },
+ observe:{
+  micro:{title:'خلايا جذر النخلة تحت المجهر',caption:'يسار: خلايا من جذر سليم ممتلئة بالماء. يمين: خلايا من جذر المزرعة، انكمش محتواها وابتعد عن الجدار الخلوي (بلزمة) لأن الماء خرج منها إلى التربة المالحة.',
+   draw(x,W,H){x.fillStyle='#f3f6f8';x.fillRect(0,0,W,H);const half=W/2;
+    const cells=(ox,shr)=>{for(let r=0;r<4;r++)for(let c=0;c<4;c++){const X=ox+28+c*58,Y=24+r*70;x.strokeStyle='#3f7a3a';x.lineWidth=4;x.strokeRect(X,Y,52,62);
+      x.fillStyle=shr?'rgba(110,170,90,.55)':'rgba(120,190,100,.75)';if(shr){x.beginPath();x.ellipse(X+26,Y+31,13,17,0,0,7);x.fill()}else{x.fillRect(X+4,Y+4,44,54)}
+      x.fillStyle='#4a6a2a';x.beginPath();x.arc(X+(shr?26:18),Y+(shr?26:20),5,0,7);x.fill()}};
+    x.save();x.beginPath();x.arc(half/2,H/2-14,H/2-34,0,7);x.clip();cells(10,false);x.restore();x.save();x.beginPath();x.arc(half+half/2,H/2-14,H/2-34,0,7);x.clip();cells(half+10,true);x.restore();
+    x.strokeStyle='#14213a';x.lineWidth=6;[half/2,half+half/2].forEach(cx=>{x.beginPath();x.arc(cx,H/2-14,H/2-34,0,7);x.stroke()});
+    x.direction='rtl';x.textAlign='center';x.font=`700 22px ${AR}`;x.fillStyle='#14213a';x.fillText('جذر سليم',half/2,H-4);x.fillText('جذر المزرعة',half+half/2,H-4)}}
+ },
+ steps:[
+  {t:'talk',x:'أهلاً بك يا محقق! وصلتنا رسالة من مزارع في القصيم: نخيله يذبل ويصفرّ سعفه رغم أنه يرويه كل يوم من بئر جديدة حفرها قبل شهرين.',cam:[-1.4,1.7,1.4, -2.4,1.3,-.7]},
+  {t:'talk',x:'أرسل لنا ثلاث عينات: تربة من مزرعته، وتربة سليمة من مزرعة جاره للمقارنة، وماء البئر. مهمتنا أن نكتشف السبب بالقياس، لا بالتخمين.',cam:[-.8,1.6,1.1, -.95,1.0,-.6]},
+  {t:'quiz',q:'قبل أن نبدأ: ما الفرضية الأقرب لتفسير ذبول نخيل يُروى يومياً بعد حفر بئر جديدة؟',o:['النخيل يحتاج ماء أكثر من ذلك','ماء البئر الجديد قد يحتوي أملاحاً تراكمت في التربة','الشمس قوية في القصيم هذا العام','التربة تحتوي سماداً زائداً'],a:1,e:'تغيّر مصدر الماء هو الحدث الجديد، والمياه الجوفية في بعض المناطق عالية الملوحة. الفرضية الجيدة تربط المشكلة بما تغيّر.'},
+  {t:'click',x:'لنبدأ بتربة المزرعة. سنخلطها بماء مقطّر لنحصل على محلول التربة.',h:'انقر برطمان «تربة المزرعة»',target:'jarFarm',anim:'mixFarm',cam:[-.4,1.55,.9, -.5,1.0,-.5],after:'ممتاز، أصبح لدينا محلول تربة المزرعة في الكأس.'},
+  {t:'click',x:'الآن نقيس الرقم الهيدروجيني pH للمحلول.',h:'انقر جهاز pH',target:'ph',anim:'phFarm',cam:[.3,1.45,.75, .25,1.0,-.5],note:['pH تربة المزرعة','8.4'],after:'القراءة 8.4.'},
+  {t:'quiz',q:'قراءة pH تربة المزرعة 8.4. ماذا تعني؟',o:['حمضية جداً','متعادلة تماماً','قاعدية قليلاً، وهذا وحده لا يكفي لتفسير الذبول','قاعدية جداً وسامة'],a:2,e:'فوق 7 قاعدي، و8.4 قاعدية خفيفة يتحمّلها النخيل عادة. إذن نحتاج قياساً آخر.'},
+  {t:'click',x:'لنقس ملوحة المحلول بجهاز التوصيل الكهربائي EC.',h:'انقر جهاز الملوحة EC',target:'ec',anim:'ecFarm',cam:[.6,1.45,.75, .55,1.0,-.5],note:['ملوحة تربة المزرعة','6.8 dS/m'],after:'6.8 dS/m! هذه قراءة مرتفعة.'},
+  {t:'click',x:'لا نحكم دون مقارنة. لنقس تربة الجار السليمة.',h:'انقر برطمان «تربة سليمة»',target:'jarGood',anim:'good',cam:[0,1.6,1.0, 0,1.0,-.5],note:['ملوحة التربة السليمة','1.2 dS/m'],after:'التربة السليمة 1.2 dS/m فقط، أي أقل بخمس مرات تقريباً.'},
+  {t:'click',x:'بقي المشتبه به الأخير: ماء البئر.',h:'انقر قارورة «ماء البئر»',target:'well',anim:'well',cam:[0,1.6,1.0, 0,1.0,-.5],note:['ملوحة ماء البئر','4.5 dS/m'],after:'ماء البئر مالح: 4.5 dS/m. اتضحت الصورة.'},
+  {t:'quiz',q:'التربة مالحة رغم أن الماء متوفر. لماذا يذبل النخيل إذن؟',o:['لأن الملح يسدّ مسام الأوراق','لأن الماء ينتقل بالخاصية الأسموزية من الجذور إلى التربة الأعلى تركيزاً','لأن الملح يرفع حرارة التربة','لأن الجذور تتوقف عن النمو في الماء'],a:1,e:'في الأسموزية ينتقل الماء نحو التركيز الأعلى، فالتربة المالحة تسحب الماء من الجذر بدل أن يمتصه.'},
+  {t:'observe',x:'لنتأكد بأعيننا. لنفحص خلايا جذر من المزرعة تحت المجهر.',h:'انقر المجهر',target:'micro',anim:'micro',obs:'micro',cam:[1.4,1.5,.7, 1.7,1.1,-.6]},
+  {t:'quiz',q:'ما الحل الأنسب الذي توصي به المزارع؟',o:['زيادة كمية الري من البئر نفسها فقط','إضافة ملح الطعام لموازنة التربة','غسل التربة بماء أقل ملوحة مع تحسين الصرف، ومعالجة ماء البئر أو خلطه بمصدر عذب','قطع النخيل وزراعة غيره'],a:2,e:'غسل الأملاح بماء عذب مع صرف جيد يخرجها من منطقة الجذور، ومعالجة المصدر تمنع عودتها.'},
+  {t:'talk',x:'أحسنت يا محقق! أثبتنا بالقياس أن ماء البئر المالح رفع ملوحة التربة، فسحبت الماء من جذور النخيل. سأرسل تقريرك للمزارع الآن.',cam:[-1.4,1.7,1.4, -2.4,1.3,-.7]},
+  {t:'end'}
+ ]},
+/* ---------------- CASE 2: flame test ---------------- */
+{id:'fire',title:'شرارة المستودع الملوّنة',subject:'كيمياء',level:'المرحلة الثانوية',mins:'12 دقيقة',color:'#c0392b',
+ summary:'شاهد الحارس لهباً أخضر غريباً قبل حريق مستودع. استخدم اختبار اللهب لتحديد المادة الكيميائية التي اشتعلت.',
+ board:['لهب أخضر غريب قبل الحريق','المستودع فيه 4 أملاح معدنية','المطلوب: تحديد المادة باختبار اللهب'],
+ learn:['تطبيق قواعد السلامة في المختبر','إجراء اختبار اللهب للكشف عن الفلزات','تفسير الألوان بانتقال الإلكترونات','مطابقة عينة مجهولة بعينات معروفة'],
+ theory:[['اختبار اللهب','عند تسخين ملح فلز في اللهب يظهر لون مميز لكل فلز، فنستدل به على نوعه.'],['لماذا الألوان؟','الحرارة تُثير الإلكترونات إلى مستويات طاقة أعلى، وعند عودتها تطلق ضوءاً بطول موجي محدد هو لون اللهب.'],['ألوان شهيرة','الليثيوم: قرمزي · الصوديوم: أصفر برتقالي · النحاس: أخضر مزرق · البوتاسيوم: بنفسجي فاتح.']],
+ cam:[0,1.8,2.2, 0,1.0,-.6],
+ build(s){
+  const o={};const g=new THREE.Group();s.add(g);
+  // bunsen burner
+  const bun=new THREE.Group();bun.position.set(0,.94,-.5);bun.add(cyl(.09,.1,.02,M('#2a3439'),0,.01,0));bun.add(cyl(.022,.025,.22,M('#9aa6ae',{metalness:.8,roughness:.25}),0,.13,0));bun.add(cyl(.03,.03,.03,M('#9aa6ae',{metalness:.8}),0,.06,0));
+  const fm=new THREE.MeshBasicMaterial({color:'#5aa8ff',transparent:true,opacity:0,depthWrite:false});const flame=new THREE.Mesh(new THREE.ConeGeometry(.04,.2,20,1,true),fm);flame.position.y=.34;bun.add(flame);
+  const inner=new THREE.Mesh(new THREE.ConeGeometry(.02,.09,16,1,true),new THREE.MeshBasicMaterial({color:'#bfe0ff',transparent:true,opacity:0,depthWrite:false}));inner.position.y=.29;bun.add(inner);
+  const fl=new THREE.PointLight('#5aa8ff',0,1.6);fl.position.y=.38;bun.add(fl);const bl=label('موقد بنزن',{scale:.32,bar:'#c0392b'});bl.position.set(0,.7,0);bun.add(bl);o.burner=bun;
+  frame.push(t=>{if(fm.opacity>0){flame.scale.set(1+Math.sin(t*20)*.05,1+Math.sin(t*13)*.08,1)}});
+  // samples
+  const S=[['li','أ · كلوريد الليثيوم','#ffffff'],['na','ب · كلوريد الصوديوم','#ffffff'],['cu','ج · كلوريد النحاس','#5fb6a8'],['k','د · كلوريد البوتاسيوم','#ffffff'],['x','عينة الحريق','#6a8a5a']];
+  S.forEach(([id,n,c],i)=>{const d=new THREE.Group();d.position.set(-1.25+i*.33,.94,-.25+(i%2)*-.25);d.add(cyl(.07,.06,.03,M('#f3f5f7'),0,.015,0));d.add(cyl(.05,.05,.012,M(c,{roughness:.9}),0,.03,0));
+    const l=label(n,{scale:id==='x'?.36:.32,bar:id==='x'?'#c0392b':'#0f2140'});l.position.set(0,.18,0);d.add(l);o[id]=d});
+  // wire loop tool
+  const wire=new THREE.Group();wire.add(cyl(.006,.006,.3,M('#c9b27a',{metalness:.8}),0,0,0));wire.add(cyl(.015,.015,.12,M('#2a3439'),0,.2,0));const lp=mesh(new THREE.TorusGeometry(.015,.003,8,16),M('#c9b27a',{metalness:.8}),0,-.16,0);wire.add(lp);
+  const home=new THREE.Vector3(.5,1.15,-.35);wire.position.copy(home);wire.rotation.z=.4;o.wire=wire;
+  Object.values(o).forEach(v=>g.add(v));
+  // goggles & spectrum poster
+  const gog=new THREE.Group();gog.position.set(-1.9,.97,-.5);gog.add(mesh(new THREE.TorusGeometry(.06,.012,8,20),M('#2a3439'),-.06,0,0));gog.add(mesh(new THREE.TorusGeometry(.06,.012,8,20),M('#2a3439'),.06,0,0));
+  gog.children.forEach(c=>c.rotation.x=Math.PI/2);gog.add(mesh(new THREE.CylinderGeometry(.055,.055,.01,20),new THREE.MeshPhysicalMaterial({color:'#bfe8ff',transparent:true,opacity:.5}),-.06,0,0));gog.add(mesh(new THREE.CylinderGeometry(.055,.055,.01,20),new THREE.MeshPhysicalMaterial({color:'#bfe8ff',transparent:true,opacity:.5}),.06,0,0));
+  const gl2=label('نظارة السلامة',{scale:.32,bar:'#1e8a4b'});gl2.position.set(0,.2,0);gog.add(gl2);o.goggles=gog;g.add(gog);
+  const COLS={li:'#ff2a55',na:'#ffb020',cu:'#2fe8a0',k:'#c78bff',x:'#2fe8a0'};
+  const setFlame=(c,op=.85)=>{fm.color.copy(new THREE.Color(c));fl.color.copy(new THREE.Color(c));fm.opacity=op;fl.intensity=op?2.2:0};
+  const test=async id=>{const d=o[id];const above=new THREE.Vector3(d.position.x,1.2,d.position.z);
+    await tw(600,e=>{wire.position.lerpVectors(home,above,e);wire.rotation.z=.4*(1-e)});await tw(300,e=>{wire.position.y=1.2-.08*e});await tw(300,e=>{wire.position.y=1.12+.08*e});
+    const f=new THREE.Vector3(0,1.32+.16,-.5);await tw(700,e=>{wire.position.lerpVectors(above,f,e)});setFlame(COLS[id]);await wait(1700);setFlame('#5aa8ff',.55);await tw(600,e=>{wire.position.lerpVectors(f,home,e);wire.rotation.z=.4*e})};
+  return{objs:o,anim:{
+   goggles:async()=>{const h=gog.position.clone();await tw(800,e=>{gog.position.set(lerp(h.x,cam.position.x,e),lerp(h.y,cam.position.y-.05,e),lerp(h.z,cam.position.z-.3,e))});gog.visible=false},
+   light:async()=>{await tw(600,e=>{fm.opacity=.55*e;inner.material.opacity=.6*e;fl.intensity=1.2*e})},
+   li:()=>test('li'),na:()=>test('na'),cu:()=>test('cu'),k:()=>test('k'),x:()=>test('x')}};
+ },
+ steps:[
+  {t:'talk',x:'مساء أمس شاهد حارس أحد المستودعات لهباً أخضر غريباً قبل أن يشتعل الحريق. أحضر فريق الإطفاء عينة رماد من موقع بداية الحريق.',cam:[-.6,1.6,1.4, -.5,1.0,-.4]},
+  {t:'talk',x:'سجلات المستودع تقول إنه يخزّن أربعة أملاح: كلوريد الليثيوم، والصوديوم، والنحاس، والبوتاسيوم. سنحدد المادة باختبار اللهب.',cam:[-.5,1.6,1.1, -.6,1.0,-.4]},
+  {t:'quiz',q:'قبل إشعال الموقد، ما أول إجراء سلامة يجب أن تقوم به؟',o:['إطفاء أضواء المختبر','ارتداء نظارة السلامة وربط الشعر الطويل','فتح النافذة فقط','وضع العينات قريباً من الموقد'],a:1,e:'حماية العينين أولاً: اللهب والأملاح المتطايرة قد تصيب العين.'},
+  {t:'click',x:'ارتدِ نظارة السلامة.',h:'انقر نظارة السلامة',target:'goggles',anim:'goggles',cam:[-1.5,1.55,.6, -1.9,1.0,-.5],after:'رائع، أنت جاهز للعمل بأمان.'},
+  {t:'click',x:'أشعل موقد بنزن. لاحظ لون اللهب قبل وضع أي عينة.',h:'انقر موقد بنزن',target:'burner',anim:'light',cam:[0,1.45,.7, 0,1.2,-.5],after:'اللهب أزرق لأن الاحتراق كامل، وهذا هو المرجع الذي نقارن به.'},
+  {t:'click',x:'لنختبر العينات المعروفة أولاً. ابدأ بالعينة أ: كلوريد الليثيوم.',h:'انقر العينة أ',target:'li',anim:'li',cam:[-.4,1.5,.9, -.4,1.15,-.4],note:['أ · الليثيوم','قرمزي'],after:'لون قرمزي أحمر واضح.'},
+  {t:'click',x:'العينة ب: كلوريد الصوديوم.',h:'انقر العينة ب',target:'na',anim:'na',cam:[-.4,1.5,.9, -.4,1.15,-.4],note:['ب · الصوديوم','أصفر برتقالي'],after:'أصفر برتقالي قوي، وهو اللون نفسه في مصابيح الشوارع القديمة.'},
+  {t:'click',x:'العينة ج: كلوريد النحاس.',h:'انقر العينة ج',target:'cu',anim:'cu',cam:[-.4,1.5,.9, -.4,1.15,-.4],note:['ج · النحاس','أخضر مزرق'],after:'أخضر مزرق جميل!'},
+  {t:'click',x:'العينة د: كلوريد البوتاسيوم.',h:'انقر العينة د',target:'k',anim:'k',cam:[-.4,1.5,.9, -.4,1.15,-.4],note:['د · البوتاسيوم','بنفسجي فاتح'],after:'بنفسجي فاتح خفيف.'},
+  {t:'quiz',q:'لماذا يعطي كل فلز لوناً مختلفاً في اللهب؟',o:['لأن الفلزات تحترق بدرجات حرارة مختلفة','لأن الإلكترونات المُثارة تعود لمستوياتها فتطلق ضوءاً بطول موجي خاص بكل فلز','لأن الأملاح ملونة أصلاً','لأن الأكسجين يتفاعل بألوان مختلفة'],a:1,e:'لكل فلز مستويات طاقة خاصة به، فيكون الضوء المنبعث مثل «بصمة» له.'},
+  {t:'click',x:'حان وقت الحسم: اختبر عينة الحريق.',h:'انقر «عينة الحريق»',target:'x',anim:'x',cam:[.1,1.5,.9, -.1,1.15,-.4],note:['عينة الحريق','أخضر مزرق'],after:'أخضر مزرق! تماماً مثل الحارس.'},
+  {t:'quiz',q:'بمقارنة النتائج في دفترك، ما المادة التي اشتعلت؟',o:['كلوريد الليثيوم','كلوريد الصوديوم','كلوريد النحاس','كلوريد البوتاسيوم'],a:2,e:'عينة الحريق طابقت لون العينة ج تماماً: أخضر مزرق، وهو لون النحاس.'},
+  {t:'quiz',q:'ما التوصية الأهم لإدارة المستودع؟',o:['تخزين أملاح النحاس بعيداً عن مصادر الحرارة والمواد القابلة للاشتعال، مع تهوية وكاشفات','بيع جميع الأملاح','طلاء المستودع باللون الأخضر','زيادة عدد الحراس فقط'],a:0,e:'الوقاية تبدأ بالتخزين الآمن: فصل المواد، وإبعادها عن الحرارة، ووجود كواشف وإطفاء.'},
+  {t:'talk',x:'قضية محلولة! اختبار اللهب كشف أن كلوريد النحاس كان في بؤرة الحريق، وهذا يفسّر اللهب الأخضر. عمل رائع يا محقق.',cam:[0,1.8,2.2, 0,1.0,-.6]},
+  {t:'end'}
+ ]},
+/* ---------------- CASE 3: canteen bacteria ---------------- */
+{id:'canteen',title:'المقصف الغامض',subject:'أحياء دقيقة',level:'المرحلة الثانوية',mins:'15 دقيقة',color:'#7a4fd0',
+ summary:'شعر 12 طالباً بآلام في المعدة بعد وجبة المقصف. استزرع البكتيريا من الأطعمة، وافحصها بالمجهر، واختر المضاد الحيوي الأنسب.',
+ board:['12 طالباً بآلام في المعدة','العينات: سلطة، عصير، شطيرة','المطلوب: مصدر التلوث وأفضل علاج'],
+ learn:['استزراع البكتيريا في أطباق بتري','تفسير ظروف الحضانة المناسبة','قراءة صبغة جرام تحت المجهر','قياس منطقة التثبيط لاختيار المضاد الحيوي'],
+ theory:[['الاستزراع','ننقل العينة إلى وسط غذائي (آجار) في طبق بتري، فتتكاثر البكتيريا مكوّنة مستعمرات نراها بالعين.'],['الحضانة عند 37°م','هي درجة حرارة جسم الإنسان، وتنمو عندها البكتيريا الممرضة بأسرع معدل.'],['منطقة التثبيط','حول قرص المضاد الحيوي تظهر منطقة صافية لا تنمو فيها البكتيريا. كلما اتسعت كان المضاد أكثر فعالية.']],
+ cam:[0,1.8,2.2, 0,1.0,-.6],
+ build(s){
+  const o={};const g=new THREE.Group();s.add(g);
+  // food samples
+  const bowl=new THREE.Group();bowl.position.set(-1.4,.94,-.55);bowl.add(cyl(.11,.07,.07,M('#f3f5f7'),0,.035,0));for(let i=0;i<9;i++){const l=sph(.035,M(['#4caf50','#7cc96a','#e5383b'][i%3]),Math.cos(i*2)*.05,.08,Math.sin(i*2)*.05);l.scale.y=.5;bowl.add(l)}
+  const bl=label('سلطة المقصف',{scale:.32,bar:'#1e8a4b'});bl.position.set(0,.3,0);bowl.add(bl);
+  const cup=new THREE.Group();cup.position.set(-1.05,.94,-.7);cup.add(cyl(.045,.035,.14,M('#ffb020',{transparent:true,opacity:.8}),0,.07,0));const cl=label('عصير',{scale:.24,bar:'#d4a73c'});cl.position.set(0,.32,0);cup.add(cl);
+  const sand=new THREE.Group();sand.position.set(-.75,.94,-.55);sand.add(box(.14,.025,.1,M('#e8c27a'),0,.015,0));sand.add(box(.14,.012,.1,M('#c0392b'),0,.034,0));sand.add(box(.14,.025,.1,M('#e8c27a'),0,.052,0));const sl=label('شطيرة',{scale:.24,bar:'#b5651f'});sl.position.set(0,.25,0);sand.add(sl);
+  o.foods=new THREE.Group();o.foods.add(bowl,cup,sand);
+  // dishes
+  const D=[['p1','سلطة'],['p2','عصير'],['p3','شطيرة']];const dishes=D.map(([id,n],i)=>{const p=petri(n);p.position.set(-.2+i*.26,.94,-.35);o[id]=p;return p});
+  o.dishes=new THREE.Group();dishes.forEach(d=>o.dishes.add(d));
+  // swab
+  const swab=new THREE.Group();swab.add(cyl(.005,.005,.18,M('#f3f5f7'),0,0,0));swab.add(sph(.012,M('#ffffff',{roughness:1}),0,-.095,0));const swHome=new THREE.Vector3(-.5,1.0,-.2);swab.position.copy(swHome);swab.rotation.z=1.4;
+  // incubator
+  const inc=new THREE.Group();inc.position.set(1.15,.94,-.7);inc.add(box(.55,.45,.45,M('#e9eef2'),0,.225,0));const door=new THREE.Group();door.position.set(-.275,.225,.226);door.add(box(.55,.43,.02,M('#dfe5ea'),.275,0,0));
+  const win=new THREE.Mesh(new THREE.PlaneGeometry(.3,.2),GLASS());win.position.set(.275,.03,.012);door.add(win);inc.add(door);const isc=screen(.14,.07);isc.position.set(.12,.38,.228);inc.add(isc);isc.userData.set('37°C','');
+  const il=label('الحاضنة',{scale:.3,bar:'#7a4fd0'});il.position.set(0,.6,0);inc.add(il);o.incubator=inc;
+  o.micro=microscope();o.micro.position.set(1.8,.94,-.6);
+  // antibiotic dish
+  const ab=petri('اختبار المضادات');ab.position.set(.55,.94,-.25);ab.visible=false;o.ab=ab;
+  const zones=[],discs=[];['أ','ب','ج'].forEach((n,i)=>{const a=i*Math.PI*2/3+.5;const x=Math.cos(a)*.045,z=Math.sin(a)*.045;const dz=cyl(.012,.012,.003,M('#ffffff'),x,.016,z,20);ab.add(dz);discs.push(dz);
+    const zn=cyl(1,1,.002,new THREE.MeshBasicMaterial({color:'#fff9e6',transparent:true,opacity:.85}),x,.0145,z,32);zn.scale.set(.001,1,.001);ab.add(zn);zones.push(zn)});
+  const abl=label('أقراص: أ · ب · ج',{scale:.3,bar:'#c0392b'});abl.position.set(0,.2,0);ab.add(abl);
+  Object.values(o).forEach(v=>g.add(v));g.add(swab);
+  // colonies
+  const colonies=d=>{const n=d==='p1'?28:d==='p2'?4:0;for(let i=0;i<n;i++){const r=Math.sqrt(Math.random())*.07,a=Math.random()*7;const c=sph(.006+Math.random()*.005,M('#f6f0dc',{roughness:.6}),Math.cos(a)*r,.016,Math.sin(a)*r);c.scale.y=.45;c.visible=false;o[d].add(c);(o[d].userData.cols=o[d].userData.cols||[]).push(c)}};
+  ['p1','p2','p3'].forEach(colonies);
+  const streaks=[];dishes.forEach(d=>{for(let i=0;i<4;i++){const st=box(.1,.002,.004,M('#d8c060'),0,.0155,-.04+i*.027);st.rotation.y=(i%2?.25:-.25);st.visible=false;d.add(st);streaks.push(st)}});
+  return{objs:o,anim:{
+   streak:async()=>{for(let i=0;i<3;i++){const d=dishes[i];const fp=new THREE.Vector3([-1.4,-1.05,-.75][i],1.08,[-.55,-.7,-.55][i]);await tw(500,e=>swab.position.lerpVectors(swHome,fp,e));
+      const above=new THREE.Vector3(d.position.x,1.06,d.position.z);await tw(500,e=>swab.position.lerpVectors(fp,above,e));await tw(500,e=>{swab.position.x=above.x+Math.sin(e*Math.PI*4)*.05;streaks.slice(i*4,i*4+4).forEach((s,j)=>s.visible=e>j/4)});await tw(400,e=>swab.position.lerpVectors(above,swHome,e))}},
+   incubate:async()=>{await tw(500,e=>door.rotation.y=-1.6*e);const home=o.dishes.position.clone();const tgt=new THREE.Vector3(1.05,.05,-.35);await tw(900,e=>{o.dishes.position.lerpVectors(home,tgt,e)});
+      await tw(500,e=>door.rotation.y=-1.6*(1-e));for(let h=0;h<=24;h+=2){isc.userData.set(h+' س','حضانة 37°م');await wait(110)}
+      ['p1','p2'].forEach(d=>o[d].userData.cols.forEach(c=>c.visible=true));await tw(500,e=>door.rotation.y=-1.6*e);await tw(900,e=>{o.dishes.position.lerpVectors(tgt,home,e)});await tw(500,e=>door.rotation.y=-1.6*(1-e));isc.userData.set('37°C','')},
+   micro:async()=>{},
+   discs:async()=>{ab.visible=true;ab.scale.setScalar(.01);await tw(600,e=>ab.scale.setScalar(.01+.99*e));const S=[.008,.03,.018];await tw(1600,e=>zones.forEach((z,i)=>{z.scale.set(S[i]*e+.001,1,S[i]*e+.001)}))}
+  }};
+ },
+ observe:{
+  micro:{title:'بكتيريا السلطة بصبغة جرام',caption:'عصيّات (بكتيريا عصوية الشكل) لونها وردي بعد صبغة جرام، أي أنها سالبة الجرام، وهي صفة شائعة في بكتيريا تلوث الطعام مثل الإشريكية القولونية.',
+   draw(x,W,H){x.fillStyle='#fbf4f6';x.fillRect(0,0,W,H);x.save();x.beginPath();x.arc(W/2,H/2,H/2-12,0,7);x.clip();x.fillStyle='#fdeef3';x.fillRect(0,0,W,H);
+    let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};for(let i=0;i<70;i++){const cx=W/2+(rnd()-.5)*H,cy=H/2+(rnd()-.5)*H,a=rnd()*Math.PI;x.save();x.translate(cx,cy);x.rotate(a);x.fillStyle=`rgba(${200+rnd()*40|0},${60+rnd()*30|0},${110+rnd()*30|0},.85)`;rr(x,-16,-5,32,10,5);x.fill();x.restore()}
+    x.restore();x.strokeStyle='#14213a';x.lineWidth=8;x.beginPath();x.arc(W/2,H/2,H/2-12,0,7);x.stroke();x.direction='rtl';x.textAlign='right';x.font=`700 20px ${AR}`;x.fillStyle='#14213a';x.fillText('تكبير ×1000',W-14,H-14)}}
+ },
+ steps:[
+  {t:'talk',x:'حالة طارئة من إحدى المدارس: 12 طالباً شعروا بآلام في المعدة بعد وجبة المقصف. أحضرنا ثلاث عينات: سلطة، وعصير، وشطيرة.',cam:[-1.0,1.55,.9, -1.05,1.0,-.6]},
+  {t:'talk',x:'البكتيريا أصغر من أن نراها بأعيننا، لذلك سنزرعها في أطباق بتري حتى تتكاثر ونرى مستعمراتها.',cam:[-.1,1.5,.8, 0,1.0,-.4]},
+  {t:'click',x:'خذ مسحة من كل طعام وانشرها في طبقها الخاص.',h:'انقر أحد أطباق بتري',target:'dishes',anim:'streak',cam:[-.6,1.5,.9, -.5,1.0,-.45],after:'تم نشر العينات الثلاث على الآجار.'},
+  {t:'quiz',q:'على أي درجة حرارة نضبط الحاضنة لتنمو البكتيريا المسببة للمرض بأسرع ما يمكن؟',o:['4°م مثل الثلاجة','20°م حرارة الغرفة','37°م حرارة جسم الإنسان','100°م درجة الغليان'],a:2,e:'البكتيريا التي تصيب الإنسان تتكيف مع حرارة جسمه، 37°م.'},
+  {t:'click',x:'ضع الأطباق في الحاضنة لمدة 24 ساعة.',h:'انقر الحاضنة',target:'incubator',anim:'incubate',cam:[.6,1.55,.9, .7,1.1,-.55],after:'مرّت 24 ساعة. لنفحص الأطباق.'},
+  {t:'talk',x:'انظر جيداً: طبق السلطة مليء بالمستعمرات، وطبق العصير فيه القليل، وطبق الشطيرة نظيف تقريباً.',cam:[.05,1.3,.35, .05,.98,-.35],note:['مستعمرات السلطة','كثيرة جداً']},
+  {t:'quiz',q:'بناءً على المستعمرات، ما المصدر الأرجح للتلوث؟',o:['الشطيرة','العصير','السلطة','جميعها بالتساوي'],a:2,e:'أكبر عدد من المستعمرات ظهر في طبق السلطة. الخضار غير المغسولة جيداً مصدر شائع للتلوث.'},
+  {t:'observe',x:'لنعرف نوع البكتيريا. صبغنا عينة من السلطة بصبغة جرام، افحصها بالمجهر.',h:'انقر المجهر',target:'micro',anim:'micro',obs:'micro',cam:[1.5,1.5,.7, 1.8,1.1,-.6],note:['شكل البكتيريا','عصوية · سالبة الجرام']},
+  {t:'click',x:'الطبيب يحتاج مضاداً حيوياً فعالاً. ضع أقراص ثلاثة مضادات على طبق مزروع ببكتيريا السلطة.',h:'انقر الحاضنة لإخراج طبق الاختبار',target:'incubator',anim:'discs',cam:[.55,1.32,.3, .55,.98,-.25],after:'بعد الحضانة ظهرت مناطق صافية حول الأقراص.',note:['منطقة التثبيط','أ 8 مم · ب 30 مم · ج 18 مم']},
+  {t:'quiz',q:'أي مضاد حيوي توصي به للطبيب؟',o:['المضاد أ (8 مم)','المضاد ب (30 مم)','المضاد ج (18 مم)','لا يوجد فرق'],a:1,e:'أوسع منطقة تثبيط تعني أن المضاد منع نمو البكتيريا لمسافة أكبر، فهو الأكثر فعالية.'},
+  {t:'quiz',q:'ما الإجراء الوقائي الأهم للمقصف؟',o:['إيقاف بيع الشطائر','غسل الخضار جيداً وتعقيمها، وغسل اليدين، وحفظ السلطة مبردة','تقديم العصير ساخناً','زيادة الملح في السلطة'],a:1,e:'النظافة والتبريد يمنعان تكاثر البكتيريا: غسل الخضار واليدين، والحفظ تحت 5°م.'},
+  {t:'talk',x:'أحسنت! السلطة كانت ملوثة ببكتيريا عصوية سالبة الجرام، والمضاد ب هو الأفضل لعلاجها. ستُرسل توصياتك إلى المدرسة اليوم.',cam:[0,1.8,2.2, 0,1.0,-.6]},
+  {t:'end'}
+ ]}
+];
+const SOON=[['انقطاع الكهرباء في الحي','فيزياء','#2f6fd6'],['بصمة الحمض النووي','وراثة','#d4a73c'],['مذنّب يقترب من الأرض','فلك','#1f8a8a']];
+
+
+/* ================= COMIC STORIES ================= */
+const STORY={
+ qassim:{intro:[
+  {img:'q1',o:'40% 30%',cap:'القصيم · صيف 2026',b:[{who:'المزارع أبو فهد',t:'نخيلي يذبل وسعفه يصفرّ… وأنا أسقيه كل يوم!',x:50,y:6,w:36,tail:'bl'}]},
+  {img:'q2',o:'40% 50%',cap:'قبل شهرين حفر بئراً جديدة',b:[{who:'المزارع أبو فهد',t:'ما هذه القشرة البيضاء على التربة؟ لم تكن هنا قبل البئر!',x:50,y:7,w:38,tail:'bl'}]},
+  {img:'q3',o:'60% 40%',cap:'في مختبر القضايا العلمية',b:[{who:'د. نوف',t:'تربة المزرعة، وتربة سليمة، وماء البئر… الجواب عند القياس لا التخمين.',x:4,y:6,w:42,tail:'br'}]},
+  {img:'nouf',o:'65% 30%',cap:'مهمتك تبدأ الآن',b:[{who:'د. نوف',t:'أنا د. نوف، مشرفة المختبر. هل أنت مستعد يا محقق لكشف سرّ النخيل؟',x:5,y:10,w:42,tail:'br'}]}],
+  outro:[{img:'q5',o:'30% 40%',cap:'بعد ثلاثة أشهر',b:[{who:'المزارع أبو فهد',t:'غسلنا التربة بماء عذب وعالجنا ماء البئر… فعادت الخضرة لنخيلي!',x:46,y:6,w:40,tail:'bl'}]}]},
+ fire:{intro:[
+  {img:'f1',o:'60% 30%',cap:'منطقة المستودعات · 2:10 فجراً',b:[{who:'حارس المستودع',t:'ما هذا اللهب الأخضر؟! هذا ليس حريقاً عادياً!',x:3,y:5,w:30,tail:'br'}]},
+  {img:'f2',o:'45% 40%',cap:'بعد دقائق… اشتعل المستودع بالكامل',b:[{who:'قائد الإطفاء',t:'وجّهوا الماء نحو الباب الرئيسي!',x:3,y:6,w:28,tail:'br'}]},
+  {img:'f3',o:'50% 60%',cap:'صباح اليوم التالي',b:[{who:'رجل الإطفاء',t:'سأرسل عينة الرماد من بؤرة الحريق إلى المختبر.',x:4,y:6,w:34,tail:'br'}]},
+  {img:'f4',o:'60% 40%',cap:'في مختبر القضايا العلمية',b:[{who:'د. نوف',t:'المستودع فيه أربعة أملاح فلزية. لون اللهب سيكشف أيّها اشتعل.',x:4,y:6,w:40,tail:'br'}]},
+  {img:'nouf',o:'65% 30%',cap:'مهمتك تبدأ الآن',b:[{who:'د. نوف',t:'ارتدِ نظارة السلامة يا محقق، فاختبار اللهب يحتاج عيناً دقيقة!',x:5,y:10,w:42,tail:'br'}]}],
+  outro:[{img:'f5',o:'35% 30%',cap:'بعد التحقيق',b:[{who:'مدير المستودع',t:'سنخزّن أملاح النحاس في خزائن آمنة بعيداً عن الحرارة. شكراً للمختبر!',x:46,y:6,w:40,tail:'bl'}]}]},
+ canteen:{intro:[
+  {img:'c1',o:'60% 40%',cap:'مدرسة في الرياض · وقت الفسحة',b:[{who:'أحد الطلاب',t:'اليوم سلطة طازجة وعصير بارد!',x:46,y:4,w:30,tail:'br'}]},
+  {img:'c2',o:'50% 50%',cap:'بعد ساعة',b:[{who:'ممرض المدرسة',t:'اثنا عشر طالباً يشكون من ألم في المعدة… كلهم أكلوا من المقصف!',x:4,y:4,w:42,tail:'br'}]},
+  {img:'c3',o:'35% 40%',cap:'مفتش الصحة يجمع العينات',b:[{who:'مفتش الصحة',t:'عينة من السلطة، وأخرى من العصير، وثالثة من الشطيرة. إلى المختبر فوراً.',x:2,y:3,w:32,tail:'br'}]},
+  {img:'c4',o:'60% 40%',cap:'في مختبر القضايا العلمية',b:[{who:'د. نوف',t:'البكتيريا لا تُرى بالعين، لكننا سنجعلها تتكاثر حتى نراها.',x:3,y:5,w:36,tail:'br'}]},
+  {img:'nouf',o:'65% 30%',cap:'مهمتك تبدأ الآن',b:[{who:'د. نوف',t:'معك سنكشف مصدر التلوث ونختار العلاج الأنسب. لنبدأ!',x:5,y:10,w:42,tail:'br'}]}],
+  outro:[{img:'c5',o:'35% 40%',cap:'بعد أسبوع',b:[{who:'عامل المقصف',t:'من اليوم: نغسل الخضار جيداً، ونغسل أيدينا، ونحفظ السلطة باردة.',x:44,y:4,w:42,tail:'bl'}]}]}
+};
+let cm={panels:[],i:0,done:null};
+function playComic(caseObj,which,done){
+  const P=STORY[caseObj.id][which];cm={panels:P,i:0,done,which};
+  document.documentElement.style.setProperty('--case',caseObj.color);
+  $('#cmTitle').textContent=caseObj.title;$('#cmSub').textContent=which==='intro'?'القصة المصورة · بداية القضية':'القصة المصورة · نهاية القضية';
+  $('#cmStage').innerHTML=P.map((p,k)=>`<div class="cm-panel" data-k="${k}" style="--o:${p.o}"><img src="img/${p.img}.jpg" alt="${p.cap}"><span class="cm-cap">${p.cap}</span>${p.b.map(b=>`<div class="cm-bub ${b.tail}" style="left:${b.x}%;top:${b.y}%;width:${b.w}%"><span class="who">${b.who}</span>${b.t}</div>`).join('')}<span class="cm-num">${k+1} / ${P.length}</span></div>`).join('');
+  $('#cmDots').innerHTML=P.map((_,k)=>`<i data-k="${k}"></i>`).join('');
+  $('#comic').hidden=false;showPanel(0);
+}
+function showPanel(i){cm.i=i;document.querySelectorAll('.cm-panel').forEach((p,k)=>p.classList.toggle('on',k===i));document.querySelectorAll('#cmDots i').forEach((d,k)=>d.classList.toggle('on',k<=i));
+  $('#cmPrev').disabled=i===0;$('#cmPrev').style.visibility=i===0?'hidden':'visible';
+  const last=i===cm.panels.length-1;$('#cmNext').textContent=last?(cm.done?(cm.which==='outro'?'شاهد تقريرك':'ابدأ التحقيق'):'إغلاق'):'التالي'}
+function closeComic(){$('#comic').hidden=true;const d=cm.done;cm.done=null;d&&d()}
+$('#cmNext').onclick=()=>{cm.i<cm.panels.length-1?showPanel(cm.i+1):closeComic()};
+$('#cmPrev').onclick=()=>{if(cm.i>0)showPanel(cm.i-1)};
+$('#cmSkip').onclick=closeComic;
+$('#cmDots').onclick=e=>{const d=e.target.closest('[data-k]');if(d)showPanel(+d.dataset.k)};
+$('#cmStage').onclick=e=>{if(e.target.closest('.cm-bub'))return;$('#cmNext').click()};
+addEventListener('keydown',e=>{if($('#comic').hidden)return;if(e.key==='ArrowLeft'||e.key==='Enter'||e.key===' ')$('#cmNext').click();if(e.key==='ArrowRight')$('#cmPrev').click();if(e.key==='Escape')closeComic()});
+
+/* ================= CATALOG ================= */
+function caseArt(c,canvas){const W=660,H=300;canvas.width=W;canvas.height=H;const x=canvas.getContext('2d');const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,c.color);g.addColorStop(1,'#0f2140');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.globalAlpha=.12;x.strokeStyle='#fff';x.lineWidth=2;for(let i=0;i<W;i+=30){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let j=0;j<H;j+=30){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke()}x.globalAlpha=1;
+  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=7;x.lineCap='round';x.lineJoin='round';x.save();x.translate(90,60);x.scale(7.5,7.5);x.lineWidth=1.6;
+  const ic={qassim:['M12 22v-9','M12 13C12 7 7 4 3 4c0 6 4 9 9 9z','M12 15c0-4 3-7 9-7 0 5-4 7-9 7z'],fire:['M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z'],canteen:[ 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z','M8 9h1M14 8h1M10 14h1M15 13h1M9 17h1'],soon:['M12 8v5M12 16h.01','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z']};
+  (ic[c.id]||ic.soon).forEach(d=>x.stroke(new Path2D(d)));x.restore()}
+function renderHome(){
+  $('#grid').innerHTML=CASES.map(c=>{const d=store[c.id];return `<article class="case" style="--c:${c.color}"><div class="art"><img src="img/${STORY[c.id].intro[0].img}.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block"><span class="tag">${c.subject}</span>${d?`<span class="done">محلولة · ${d.pct}%</span>`:''}</div>
+   <div class="body"><h2>${c.title}</h2><p>${c.summary}</p><div class="meta"><span class="chip">${c.level}</span><span class="chip">${c.mins}</span><span class="chip">${c.steps.filter(s=>s.t==='quiz').length} أسئلة</span></div>
+   <div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-open="${c.id}">${d?'أعد القضية':'ابدأ التحقيق'}</button><button class="btn ghost" data-story="${c.id}">شاهد القصة</button></div></div></article>`}).join('')+
+   SOON.map(([t,s,col])=>`<article class="case soon" style="--c:${col}"><div class="art"><canvas data-soon="1" data-col="${col}"></canvas><span class="tag">${s}</span></div><div class="body"><h2>${t}</h2><p>قضية جديدة قيد التجهيز في المختبر.</p><div class="meta"><span class="chip">قريباً</span></div><button class="btn" disabled>قريباً</button></div></article>`).join('');
+  document.querySelectorAll('[data-art]').forEach(cv=>caseArt(CASES.find(c=>c.id===cv.dataset.art),cv));
+  document.querySelectorAll('[data-soon]').forEach(cv=>caseArt({id:'soon',color:cv.dataset.col},cv));
+}
+$('#grid').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openCase(b.dataset.open);const st2=e.target.closest('[data-story]');if(st2)playComic(CASES.find(c=>c.id===st2.dataset.story),'intro',null)};
+
+/* ================= CASE PLAYER ================= */
+let C=null,K=null,st=0,score=0,maxScore=0,notes=[],busy=false,pending=null,pickable=[],hiTarget=null,marker=null;
+function openCase(id){
+  C=CASES.find(c=>c.id===id);$('#home').hidden=true;$('#lab').hidden=false;document.documentElement.style.setProperty('--case',C.color);
+  $('#loading').hidden=false;initThree();resize();frame=[];
+  scene=buildRoom(C);K=C.build(scene);st=0;score=0;notes=[];maxScore=C.steps.filter(s=>s.t==='quiz').length*10;
+  marker=label('انقر هنا',{scale:.3,bg:'rgba(212,167,60,.96)',fg:'#0f2140'});marker.visible=false;scene.add(marker);
+  frame.push(t=>{if(hiTarget){const k=.35+Math.abs(Math.sin(t*3))*.65;hiTarget.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){if(o.userData.e0===undefined){o.userData.e0=o.material.emissive.clone();o.userData.ei=o.material.emissiveIntensity}o.material.emissive.set('#d4a73c');o.material.emissiveIntensity=k*.55}});
+    const b=new THREE.Box3().setFromObject(hiTarget);marker.position.set((b.min.x+b.max.x)/2,b.max.y+.12+Math.sin(t*4)*.02,(b.min.z+b.max.z)/2)}});
+  const c=C.cam;cam.position.set(c[0]+1.5,c[1]+1.2,c[2]+2.5);controls.target.set(c[3],c[4],c[5]);
+  $('#tSub').textContent=C.subject+' · '+C.level;$('#tTitle').textContent=C.title;$('#pts').textContent='0';renderNotes();$('#note').hidden=innerWidth<820;
+  $('#prog').innerHTML=C.steps.filter(s=>s.t!=='end').map(()=>'<i></i>').join('');
+  if(!raf)raf=requestAnimationFrame(loop);
+  setTimeout(()=>{$('#loading').hidden=true;flyTo(C.cam,1200);playComic(C,'intro',briefing)},150);
+}
+function flyTo(c,dur=1000){if(!c)return Promise.resolve();const p0=cam.position.clone(),t0=controls.target.clone(),p1=new THREE.Vector3(c[0],c[1],c[2]),t1=new THREE.Vector3(c[3],c[4],c[5]);
+  controls.enabled=false;return tw(dur,e=>{cam.position.lerpVectors(p0,p1,e);controls.target.lerpVectors(t0,t1,e)}).then(()=>{controls.enabled=true})}
+function showModal(html){$('#mbox').innerHTML=html;$('#modal').hidden=false}
+function hideModal(){$('#modal').hidden=true}
+function briefing(){
+  showModal(`<div class="mhead"><div><small>ملف القضية</small><h3>${C.title}</h3></div></div><div class="mbody brief"><p style="margin:0">${C.summary}</p>
+   <div class="row"><span class="chip">${C.subject}</span><span class="chip">${C.level}</span><span class="chip">${C.mins}</span></div>
+   <b style="font-family:var(--f-display)">ماذا ستتعلم؟</b><ul>${C.learn.map(l=>`<li>${l}</li>`).join('')}</ul>
+   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" id="bBack">العودة</button><button class="btn gold" id="bStart">ادخل المعمل</button></div></div>`);
+  $('#bStart').onclick=()=>{hideModal();runStep()};$('#bBack').onclick=exitCase;
+}
+function toast(html){const t=$('#toast');t.innerHTML=html;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800)}
+function setProg(){const n=C.steps.filter(s=>s.t!=='end').length;document.querySelectorAll('#prog i').forEach((i,k)=>i.classList.toggle('on',k<Math.min(st,n)))}
+function addNote(n){if(!n)return;notes.push(n);renderNotes();toast(`سُجّلت في دفترك: <b>${n[0]}</b>`)}
+function renderNotes(){$('#noteBody').innerHTML=notes.length?`<table>${notes.map(n=>`<tr><td>${n[0]}</td><td>${n[1]}</td></tr>`).join('')}</table>`:'<p class="empty">ستظهر هنا القياسات والملاحظات أثناء التحقيق.</p>'}
+function dlg(text,{hint=null,buttons=[]}={}){$('#dTxt').textContent=text;$('#dHint').hidden=!hint;if(hint)$('#dHintT').textContent=hint;
+  $('#dAct').innerHTML='';buttons.forEach(([t,cls,fn])=>{const b=document.createElement('button');b.className='btn '+(cls||'');b.textContent=t;b.onclick=fn;$('#dAct').appendChild(b)})}
+function clearHi(){if(hiTarget){hiTarget.traverse(o=>{if(o.isMesh&&o.userData.e0!==undefined){o.material.emissive.copy(o.userData.e0);o.material.emissiveIntensity=o.userData.ei;delete o.userData.e0}})}hiTarget=null;marker.visible=false;pickable=[]}
+async function runStep(){
+  setProg();const s=C.steps[st];if(!s)return;
+  if(s.cam)flyTo(s.cam,1000);
+  const next=()=>{st++;runStep()};
+  if(s.t==='talk'){addNote(s.note);dlg(s.x,{buttons:[['التالي','gold',next]]})}
+  else if(s.t==='click'||s.t==='observe'){
+    dlg(s.x,{hint:s.h});hiTarget=K.objs[s.target];marker.visible=true;pickable=[hiTarget];
+    pending=async()=>{clearHi();busy=true;dlg(s.x);await K.anim[s.anim]();busy=false;
+      if(s.t==='observe'){observe(s.obs,()=>{addNote(s.note);next()});return}
+      addNote(s.note);dlg(s.after||'تم.',{buttons:[['التالي','gold',next]]})};
+  }
+  else if(s.t==='quiz'){dlg('سؤال تحقيق: أجب عنه لتكسب النقاط.');quiz(s,next)}
+  else if(s.t==='end'){playComic(C,'outro',report)}
+}
+function observe(id,done){const o=C.observe[id];showModal(`<div class="mhead"><div><small>المجهر</small><h3>${o.title}</h3></div></div><div class="mbody obs"><canvas id="obsC" width="640" height="340"></canvas><p>${o.caption}</p><div style="display:flex;justify-content:flex-end"><button class="btn gold" id="obsOk">فهمت، متابعة</button></div></div>`);
+  const c=$('#obsC');o.draw(c.getContext('2d'),c.width,c.height);$('#obsOk').onclick=()=>{hideModal();done()}}
+function quiz(s,done){let tries=0;const L=['أ','ب','ج','د'];
+  showModal(`<div class="mhead"><div><small>سؤال تحقيق · 10 نقاط</small><h3>${s.q}</h3></div></div><div class="mbody" id="qb">${s.o.map((t,i)=>`<button class="opt" data-i="${i}"><span>${L[i]}</span>${t}</button>`).join('')}<div id="qf"></div></div>`);
+  $('#qb').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const i=+b.dataset.i;tries++;
+    if(i===s.a){const pts=tries===1?10:tries===2?5:0;score+=pts;$('#pts').textContent=score;b.classList.add('right');document.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+      $('#qf').innerHTML=`<div class="fb ok"><b>إجابة صحيحة! +${pts}</b><br>${s.e}</div><div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn gold" id="qn">متابعة</button></div>`;$('#qn').onclick=()=>{hideModal();done()}}
+    else{b.classList.add('wrong');b.disabled=true;$('#qf').innerHTML=`<div class="fb no"><b>ليست الإجابة الأدق.</b> فكّر مرة أخرى، واستعن بدفتر النتائج أو ملف المعرفة.</div>`}}}
+function report(){const pct=maxScore?Math.round(score/maxScore*100):100;const stars=pct>=85?3:pct>=60?2:1;
+  const prev=store[C.id];if(!prev||pct>=prev.pct){store[C.id]={pct,stars};save()}
+  dlg('انتهى التحقيق! هذا تقريرك.');
+  showModal(`<div class="mhead"><div><small>تقرير القضية</small><h3>${C.title}: قضية محلولة</h3></div></div><div class="mbody rep">
+   <div class="score"><b>${pct}%</b><div><div class="stars">${[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">★</span>`).join('')}</div><span style="color:var(--muted)">${score} من ${maxScore} نقطة</span></div></div>
+   <b style="font-family:var(--f-display)">نتائجك المسجلة</b><table style="width:100%;border-collapse:collapse;font-size:14.5px">${notes.map(n=>`<tr><td style="border-bottom:1px solid var(--line);padding:6px 0">${n[0]}</td><td style="border-bottom:1px solid var(--line);padding:6px 0;text-align:left;font-weight:600">${n[1]}</td></tr>`).join('')}</table>
+   <b style="font-family:var(--f-display)">ما تعلّمته</b><ul style="margin:0;padding-inline-start:20px;color:var(--muted)">${C.learn.map(l=>`<li>${l}</li>`).join('')}</ul>
+   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" id="rAgain">أعد القضية</button><button class="btn gold" id="rHome">قضايا أخرى</button></div></div>`);
+  $('#rHome').onclick=exitCase;$('#rAgain').onclick=()=>{hideModal();openCase(C.id)}}
+function exitCase(){hideModal();if(raf){cancelAnimationFrame(raf);raf=null}clearHi&&marker&&clearHi();tweens.length=0;$('#lab').hidden=true;$('#home').hidden=false;renderHome()}
+$('#exit').onclick=exitCase;
+$('#bNote').onclick=()=>{$('#note').hidden=!$('#note').hidden};$('#noteX').onclick=()=>{$('#note').hidden=true};
+$('#bTheory').onclick=()=>{showModal(`<div class="mhead"><div><small>ملف المعرفة</small><h3>${C.title}</h3></div><button class="tb" id="tX">إغلاق</button></div><div class="mbody theory">${C.theory.map(([t,p])=>`<div><b>${t}</b><p>${p}</p></div>`).join('')}</div>`);$('#tX').onclick=hideModal};
+/* picking */
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
+function hit(e){if(!pickable.length)return false;const r=$('#gl').getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);return ray.intersectObjects(pickable,true).length>0}
+$('#gl').addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+$('#gl').addEventListener('pointermove',e=>{$('#gl').style.cursor=hit(e)?'pointer':'grab'});
+$('#gl').addEventListener('pointerup',e=>{if(!down)return;const m=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(m>6||busy)return;if(hit(e)&&pending){const p=pending;pending=null;p()}});
+renderHome();
+</script>
+<p style="text-align:center;font-size:13px;color:#7a869a;padding:18px 12px 28px;margin:0">الصور التوضيحية في القصص مولّدة بالذكاء الاصطناعي · نموذج أولي من إعداد أ. أريج الجبرتي</p>
+</body>
+</html>
