@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عدم اتزان الدوار والسرعة الحرجة · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="كل دوار فيه عدم اتزان صغير. ضعي ثقل تصحيح، وغيّري صلابة المساند وتخميدها، ثم شغّلي منحدر السرعة لتري الاهتزاز يبلغ ذروته عند السرعة الحرجة، وقارني الاستجابة الانتقالية بالمستقرة.">
+<meta property="og:title" content="عدم اتزان الدوار والسرعة الحرجة · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="كل دوار فيه عدم اتزان صغير. ضعي ثقل تصحيح، وغيّري صلابة المساند وتخميدها، ثم شغّلي منحدر السرعة لتري الاهتزاز يبلغ ذروته عند السرعة الحرجة، وقارني الاستجابة الانتقالية بالمستقرة.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#propulsion">الدفع</a></div><span class="chip">الدفع</span><h1>عدم اتزان الدوار والسرعة الحرجة</h1><p>كل دوار فيه عدم اتزان صغير. ضعي ثقل تصحيح، وغيّري صلابة المساند وتخميدها، ثم شغّلي منحدر السرعة لتري الاهتزاز يبلغ ذروته عند السرعة الحرجة، وقارني الاستجابة الانتقالية بالمستقرة.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>الدوار والمساند</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>سعة الاهتزاز مع السرعة</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>طور الاستجابة مع السرعة</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>إذا لم يكن مركز كتلة القرص على محور الدوران تمامًا، تولّد القوة الطاردة اهتزازًا. عند سرعة تساوي التردد الطبيعي للنظام (السرعة الحرجة) يبلغ الاهتزاز أقصاه، وفوقها ينقلب: يدور مركز الكتلة نحو المحور ويقل الاهتزاز (الاتزان الذاتي). المحركات تعبر سرعاتها الحرجة بسرعة أثناء التشغيل، وتُوازن بأثقال تصحيح.</p><div class="eq">ω<sub>n</sub> = √(k/m)  ·  r/e = Ω²/√((ω<sub>n</sub>² − Ω²)² + (2ζω<sub>n</sub>Ω)²)  ·  φ = atan(2ζω<sub>n</sub>Ω / (ω<sub>n</sub>² − Ω²))</div><p class="lim">حدود النموذج: دوار جيفكوت خطي عام. لا يُستنتج منه حد اهتزاز لمحرك حقيقي ولا تشخيص لأعطال المحامل ولا تعليمات صيانة.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;
+const sK=Lab.slider(sl,{id:'k',label:'صلابة المساند',min:.3,max:3,step:.05,val:1,unit:'× القياسي'},up),sZ=Lab.slider(sl,{id:'z',label:'التخميد',min:1,max:30,step:.5,val:5,unit:'%'},up),
+ sA=Lab.slider(sl,{id:'a',label:'زاوية ثقل التصحيح',min:0,max:360,step:5,val:200,unit:'°'},up),sM=Lab.slider(sl,{id:'m',label:'مقدار ثقل التصحيح',min:0,max:150,step:5,val:80,unit:'% من عدم الاتزان'},up),sR=Lab.slider(sl,{id:'r',label:'معدل تسارع المنحدر',min:5,max:80,step:1,val:25,unit:'هرتز/ث'},up);
+const m=10,k0=m*(2*Math.PI*50)**2,e0=50e-6;
+function ecc(){const a=sA.get()*Math.PI/180,f=sM.get()/100;return[e0+e0*f*Math.cos(a),e0*f*Math.sin(a)]}
+function steady(W){const wn=Math.sqrt(k0*sK.get()/m),z=sZ.get()/100,[ex,ey]=ecc(),e=Math.hypot(ex,ey),r=e*W*W/Math.sqrt((wn*wn-W*W)**2+(2*z*wn*W)**2),ph=Math.atan2(2*z*wn*W,wn*wn-W*W);return{r,ph,wn}}
+function ramp(){const wn=Math.sqrt(k0*sK.get()/m),z=sZ.get()/100,[ex,ey]=ecc();let x=0,y=0,vx=0,vy=0,th=0,W=2*Math.PI*5;const tr=[],orb=[],dt=1e-4,a=2*Math.PI*sR.get();
+ for(let t=0;W<2*Math.PI*120;t+=dt){W+=a*dt;th+=W*dt;const cx=ex*Math.cos(th)-ey*Math.sin(th),cy=ex*Math.sin(th)+ey*Math.cos(th);const ax=-2*z*wn*vx-wn*wn*x+W*W*cx,ay=-2*z*wn*vy-wn*wn*y+W*W*cy;vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;
+  if(Math.round(t/dt)%40===0)tr.push([W/(2*Math.PI),Math.hypot(x,y)*1e6]);if(Math.round(t/dt)%10===0)orb.push([x,y,W])}return{tr,orb}}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let Rm,T=0,last=performance.now();
+function calc(){Rm=ramp();const s=[],ph=[];let pk=[0,0];for(let f=5;f<=120;f+=.5){const q=steady(2*Math.PI*f);s.push([f,q.r*1e6]);ph.push([f,q.ph*57.3]);if(q.r>pk[1])pk=[f,q.r]}const tp=Rm.tr.reduce((a,b)=>b[1]>a[1]?b:a,[0,0]),wn=steady(1).wn,e=Math.hypot(...ecc());
+ Lab.kpis(document.getElementById('kp'),[{l:'السرعة الحرجة',v:Lab.f(wn/(2*Math.PI)*60,0),u:'دورة/دقيقة ('+Lab.f(wn/(2*Math.PI),1)+' هرتز)',c:'au'},{l:'عدم الاتزان المتبقي',v:Lab.f(e/e0*100,0)+'%',c:e/e0<.2?'gr':''},{l:'الذروة المستقرة',v:Lab.f(pk[1]*1e6,0),u:'ميكرون'},{l:'ذروة المنحدر الفعلية',v:Lab.f(tp[1],0),u:'ميكرون عند '+Lab.f(tp[0],1)+' هرتز',c:'gr'}]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:s,color:'#9aa8ff',dash:'5 4',wd:1.6},{pts:Rm.tr,color:'#5cc8f2'}],vlines:[[wn/(2*Math.PI),'#ff7a6b']],xl:'السرعة (هرتز)',yl:'سعة المدار (ميكرون)'});Lab.legend(document.getElementById('l1'),[['#9aa8ff','الاستجابة المستقرة'],['#5cc8f2','أثناء منحدر السرعة'],['#ff7a6b','السرعة الحرجة']]);
+ Lab.plot(document.getElementById('p2'),{series:[{pts:ph,color:'#d9ad45'}],vlines:[[wn/(2*Math.PI),'#ff7a6b']],xl:'السرعة (هرتز)',yl:'تأخر الطور (°)',yr:[0,180]});Lab.legend(document.getElementById('l2'),[['#d9ad45','ينقلب الطور 180° عبر السرعة الحرجة']]);
+ document.getElementById('tg').textContent='مدار مركز القرص أثناء منحدر السرعة';
+ Lab.coach(document.getElementById('co'),'م. أسماء','مهندسة الدفع والطاقة',e/e0<.15?'تصحيح ممتاز: ثقل التصحيح عاكس عدم الاتزان تقريبًا، فانخفض الاهتزاز كثيرًا حتى عند السرعة الحرجة.':tp[1]<pk[1]*1e6*.7?'المنحدر السريع عبر السرعة الحرجة لم يعطِ الاهتزاز وقتًا ليبلغ ذروته المستقرة. لهذا تعبر المحركات سرعاتها الحرجة بسرعة.':'جرّبي زاوية تصحيح قريبة من 180° ومقدار 100%: ستلغين عدم الاتزان. ثم جرّبي منحدرًا بطيئًا وقارني الذروة.');T=0}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt*600;if(dirty){dirty=false;calc()}const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const n=Math.floor(T)%Rm.orb.length,mx=Math.max(...Rm.orb.map(q=>Math.hypot(q[0],q[1]))),sc=Math.min(W,H)*.42/mx,cx=W/2,cy=H/2;
+ c.strokeStyle='#21406f';c.beginPath();c.moveTo(cx-W*.45,cy);c.lineTo(cx+W*.45,cy);c.moveTo(cx,cy-H*.45);c.lineTo(cx,cy+H*.45);c.stroke();c.strokeStyle='rgba(92,200,242,.5)';c.lineWidth=1;c.beginPath();for(let i=Math.max(0,n-200);i<=n;i++){const q=Rm.orb[i];i===Math.max(0,n-200)?c.moveTo(cx+q[0]*sc,cy-q[1]*sc):c.lineTo(cx+q[0]*sc,cy-q[1]*sc)}c.stroke();
+ const q=Rm.orb[n];c.fillStyle='#f2cd72';c.beginPath();c.arc(cx+q[0]*sc,cy-q[1]*sc,7,0,7);c.fill();c.fillStyle='#eef3fb';c.font='15px B612 Mono';c.textAlign='center';c.fillText(Lab.f(q[2]/(2*Math.PI),1)+' Hz · r = '+Lab.f(Math.hypot(q[0],q[1])*1e6,0)+' μm',W/2,24);requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

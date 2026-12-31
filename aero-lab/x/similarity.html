@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التشابه في النفق الهوائي والقياس · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="النموذج في النفق أصغر من الطائرة. غيّري حجم النموذج وسرعة الهواء وضغطه وحرارته لتقتربي من رقمي رينولدز وماخ للطائرة الحقيقية، وشاهدي أثر دقة الميزان على القراءة.">
+<meta property="og:title" content="التشابه في النفق الهوائي والقياس · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="النموذج في النفق أصغر من الطائرة. غيّري حجم النموذج وسرعة الهواء وضغطه وحرارته لتقتربي من رقمي رينولدز وماخ للطائرة الحقيقية، وشاهدي أثر دقة الميزان على القراءة.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#aerodynamics">الديناميكا الهوائية</a></div><span class="chip">الديناميكا الهوائية</span><h1>التشابه في النفق الهوائي والقياس</h1><p>النموذج في النفق أصغر من الطائرة. غيّري حجم النموذج وسرعة الهواء وضغطه وحرارته لتقتربي من رقمي رينولدز وماخ للطائرة الحقيقية، وشاهدي أثر دقة الميزان على القراءة.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>النفق والنموذج</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>خريطة رينولدز–ماخ: الطائرة والنفق</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>عدم اليقين في معامل السحب مع حجم النموذج</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>لكي يمثل النموذج الطائرة يجب أن تتشابه نسب القوى: رقم رينولدز (القصور إلى اللزوجة) ورقم ماخ (السرعة إلى سرعة الصوت). لكن النموذج الصغير يحتاج سرعة أعلى بكثير لمطابقة رينولدز، وهذا يفسد مطابقة ماخ. لذلك تضغط بعض الأنفاق الهواء أو تبرده بالنيتروجين لرفع رينولدز. وكلما صغر النموذج صغرت القوة المقيسة فكبر أثر خطأ الميزان.</p><div class="eq">Re = ρ V L / μ  ·  M = V / √(γRT)  ·  C<sub>D</sub> = F / (½ρV²S)  ·  δC<sub>D</sub> = δF / (½ρV²S)</div><p class="lim">حدود النموذج: تشابه جبري بمعامل سحب مفروض صراحة. مطابقة نسبتين لا تضمن تشابه الجريان كاملًا.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;
+const sL=Lab.slider(sl,{id:'l',label:'مقياس النموذج',min:2,max:30,step:.5,val:8,unit:'% من الطائرة'},up),sV=Lab.slider(sl,{id:'v',label:'سرعة الهواء في النفق',min:20,max:300,step:5,val:80,unit:'م/ث'},up),sP=Lab.slider(sl,{id:'p',label:'ضغط النفق',min:1,max:5,step:.1,val:1,unit:'جو'},up),
+ sT=Lab.slider(sl,{id:'t',label:'حرارة النفق',min:100,max:320,step:5,val:290,unit:'كلفن'},up),sB=Lab.slider(sl,{id:'b',label:'دقة الميزان',min:.5,max:10,step:.5,val:2,unit:'نيوتن'},up);
+const Lf=4.2,Vf=230,Tf=218.8,pf=23840,mu=T=>1.458e-6*T**1.5/(T+110.4),Ref=pf/(287*Tf)*Vf*Lf/mu(Tf),Mf=Vf/Math.sqrt(1.4*287*Tf),CD=.027;
+function tun(L,V,P,T){const rho=P*101325/(287*T),Re=rho*V*L/mu(T),M=V/Math.sqrt(1.4*287*T),S=.122*(L/Lf)**2*1000*0+(L/Lf)**2*122,F=.5*rho*V*V*S*CD;return{Re,M,F,S,rho}}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());
+function calc(){const L=Lf*sL.get()/100,r=tun(L,sV.get(),sP.get(),sT.get()),dCD=sB.get()/(.5*r.rho*sV.get()**2*r.S);
+ Lab.kpis(document.getElementById('kp'),[{l:'رقم رينولدز في النفق',v:(r.Re/1e6).toFixed(2)+'×10⁶',u:'الطائرة: '+(Ref/1e6).toFixed(1)+'×10⁶ ('+Lab.f(r.Re/Ref*100,1)+'%)',c:'au'},{l:'رقم ماخ في النفق',v:Lab.f(r.M,3),u:'الطائرة: '+Lab.f(Mf,2),c:Math.abs(r.M-Mf)<.03?'gr':''},{l:'قوة السحب على النموذج',v:Lab.f(r.F,0),u:'نيوتن'},{l:'عدم اليقين في C<sub>D</sub>',v:'± '+(dCD*1e4).toFixed(1),u:'عدّ سحب (×10⁻⁴) من 270',c:dCD*1e4>10?'rd':'gr'}]);
+ const pts=[];for(let v=20;v<=300;v+=10){const q=tun(L,v,sP.get(),sT.get());pts.push([q.M,Math.log10(q.Re)])}
+ Lab.plot(document.getElementById('p1'),{series:[{pts,color:'#5cc8f2'}],marks:[[r.M,Math.log10(r.Re)],[Mf,Math.log10(Ref),'#4fd08a']],xl:'رقم ماخ',yl:'log₁₀ Re',xr:[0,1],yr:[5,8]});Lab.legend(document.getElementById('l1'),[['#5cc8f2','نفقك مع تغيير السرعة'],['#f2cd72','نقطة الاختبار'],['#4fd08a','الطائرة الحقيقية']]);
+ const u=[];for(let s=2;s<=30;s+=1){const q=tun(Lf*s/100,sV.get(),sP.get(),sT.get());u.push([s,sB.get()/(.5*q.rho*sV.get()**2*q.S)*1e4])}Lab.plot(document.getElementById('p2'),{series:[{pts:u,color:'#ff7a6b'}],marks:[[sL.get(),dCD*1e4]],xl:'مقياس النموذج %',yl:'عدم اليقين (عدّ سحب)'});Lab.legend(document.getElementById('l2'),[['#ff7a6b','كلما صغر النموذج كبر الخطأ النسبي']]);
+ document.getElementById('tg').textContent='النموذج في مقطع الاختبار';
+ Lab.coach(document.getElementById('co'),'م. لين','كبيرة مهندسي الديناميكا الهوائية',r.Re/Ref<.1?`رقم رينولدز في النفق ${Lab.f(r.Re/Ref*100,1)}% فقط من الطائرة. جرّبي رفع الضغط أو خفض الحرارة إلى 120 كلفن (نيتروجين مبرّد) كما في الأنفاق العالمية الكبرى.`:Math.abs(r.M-Mf)>.05?'اقتربتِ من رينولدز، لكن ماخ مختلف. المطابقة المزدوجة صعبة، وهذا جوهر فن اختبارات الأنفاق.':'نقطة اختبار ممتازة: رينولدز وماخ قريبان من الطائرة الحقيقية.');
+ const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);c.strokeStyle='#21406f';c.lineWidth=3;c.strokeRect(W*.05,H*.15,W*.9,H*.7);const s=sL.get()/30*W*.6,cx=W/2,cy=H/2;
+ for(let k=0;k<12;k++){const y=H*.18+k*H*.055;c.strokeStyle=`rgba(92,200,242,${.2+sV.get()/600})`;c.beginPath();c.moveTo(W*.06,y);c.lineTo(W*.94,y+(Math.abs(y-cy)<s*.2?(y<cy?-8:8):0));c.stroke()}
+ c.fillStyle='#dfe6ef';c.beginPath();c.ellipse(cx,cy,s/2,s*.06,0,0,7);c.fill();c.fillStyle='#8fa3c0';c.beginPath();c.moveTo(cx-s*.05,cy);c.lineTo(cx+s*.12,cy-s*.45);c.lineTo(cx+s*.2,cy-s*.45);c.lineTo(cx+s*.12,cy);c.lineTo(cx+s*.2,cy+s*.45);c.lineTo(cx+s*.12,cy+s*.45);c.fill();
+ c.fillStyle='#d9ad45';c.fillRect(cx-3,cy+s*.06,6,H*.85-cy-s*.06);c.fillStyle='#eef3fb';c.font='14px B612 Mono';c.textAlign='center';c.fillText('F = '+Lab.f(r.F,0)+' N ± '+sB.get()+' N',cx,H*.93)}
+const loop=()=>{if(dirty){dirty=false;calc()}requestAnimationFrame(loop)};loop();
+
+</script>
+</body></html>

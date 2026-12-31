@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الجريان الانضغاطي في المجاري · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="اكتشفي طريقين آخرين للوصول إلى سرعة الصوت غير تغيير المساحة: الاحتكاك في مجرى طويل، والتسخين. غيّري رقم ماخ عند المدخل وطول المجرى أو كمية الحرارة، وشاهدي أين يختنق الجريان.">
+<meta property="og:title" content="الجريان الانضغاطي في المجاري · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="اكتشفي طريقين آخرين للوصول إلى سرعة الصوت غير تغيير المساحة: الاحتكاك في مجرى طويل، والتسخين. غيّري رقم ماخ عند المدخل وطول المجرى أو كمية الحرارة، وشاهدي أين يختنق الجريان.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#aerodynamics">الديناميكا الهوائية</a></div><span class="chip">الديناميكا الهوائية</span><h1>الجريان الانضغاطي في المجاري</h1><p>اكتشفي طريقين آخرين للوصول إلى سرعة الصوت غير تغيير المساحة: الاحتكاك في مجرى طويل، والتسخين. غيّري رقم ماخ عند المدخل وطول المجرى أو كمية الحرارة، وشاهدي أين يختنق الجريان.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>المجرى والجريان</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>رقم ماخ على طول المجرى</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>الضغط ودرجة الحرارة على طول المجرى</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>الاحتكاك يدفع الجريان دائمًا نحو ماخ 1: الجريان دون الصوتي يتسارع، وفوق الصوتي يتباطأ. والتسخين يفعل الشيء نفسه. إذا كان المجرى أطول من الطول الحرج، أو الحرارة أكبر من الحد، يختنق الجريان عند المخرج ولا يمكن للمدخل أن يبقى كما هو. هذا يحدث في أنابيب الغاز الطويلة وحارقات المحركات النفاثة.</p><div class="eq">4f L*/D = (1−M²)/(γM²) + ((γ+1)/2γ) ln[(γ+1)M² / (2+(γ−1)M²)]  ·  T₀/T₀* = (γ+1)M²(2+(γ−1)M²)/(1+γM²)²</div><p class="lim">حدود النموذج: جريان مستقر لغاز مثالي، بتأثير واحد في كل مرة (احتكاك أو تسخين). يتوقف حل المدخل عند الاختناق، ويظهر الجزء غير المحلول.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true,g=1.4;let mode='fanno';
+const md=document.createElement('div');sl.appendChild(md);Lab.seg(md,[['fanno','الاحتكاك (فانو)'],['rayleigh','التسخين (رايلي)']],'fanno',k=>{mode=k;up()});
+const sM=Lab.slider(sl,{id:'m',label:'رقم ماخ عند المدخل',min:.1,max:3,step:.01,val:.4},up),sL=Lab.slider(sl,{id:'l',label:'طول المجرى ÷ القطر',min:1,max:200,step:1,val:60},up),sF=Lab.slider(sl,{id:'f',label:'معامل الاحتكاك f',min:.002,max:.008,step:.0005,val:.005},up),sQ=Lab.slider(sl,{id:'q',label:'الحرارة المضافة (رفع T₀)',min:0,max:300,step:5,val:120,unit:'%'},up);
+const fL=M=>(1-M*M)/(g*M*M)+(g+1)/(2*g)*Math.log((g+1)*M*M/(2+(g-1)*M*M)),Tr=M=>(g+1)/(2+(g-1)*M*M),Pr=M=>Math.sqrt(Tr(M))/M,
+ T0r=M=>(g+1)*M*M*(2+(g-1)*M*M)/(1+g*M*M)**2,RT=M=>(g+1)**2*M*M/(1+g*M*M)**2,RP=M=>(g+1)/(1+g*M*M);
+const inv=(f,y,sup)=>{let lo=sup?1.0001:.0001,hi=sup?20:.9999;const inc=f(sup?1.5:.5)>f(sup?1.2:.2);for(let k=0;k<80;k++){const m=(lo+hi)/2;(f(m)<y)===inc?lo=m:hi=m}return(lo+hi)/2};
+function calc(){const M1=sM.get(),sup=M1>1,pts=[],pp=[],tp=[];let choke=null;
+ if(mode==='fanno'){const Lstar=fL(M1)/(4*sF.get()),L=sL.get();for(let k=0;k<=100;k++){const x=k/100*L;if(x>Lstar){if(choke===null)choke=x;break}const M=inv(fL,fL(M1)-4*sF.get()*x,sup);pts.push([x,M]);pp.push([x,Pr(M)/Pr(M1)]);tp.push([x,Tr(M)/Tr(M1)])}R={Lstar,L}}
+ else{const r=T0r(M1),max=1/r;const q=1+sQ.get()/100;for(let k=0;k<=100;k++){const qq=1+(q-1)*k/100;if(r*qq>1){if(choke===null)choke=k;break}const M=inv(T0r,r*qq,sup);pts.push([k,M]);pp.push([k,RP(M)/RP(M1)]);tp.push([k,RT(M)/RT(M1)])}R={max}}
+ Lab.kpis(document.getElementById('kp'),[{l:mode==='fanno'?'الطول الحرج L*/D':'أقصى رفع لـ T₀ قبل الاختناق',v:mode==='fanno'?Lab.f(R.Lstar,1):Lab.f((R.max-1)*100,0)+'%',c:'au'},{l:'رقم ماخ عند المخرج',v:Lab.f(pts[pts.length-1][1],3)},{l:'الحالة',v:choke!==null?'اختناق':'دون اختناق',c:choke!==null?'rd':'gr',u:choke!==null?'لا يمكن الحفاظ على شروط المدخل: الجزء المظلل غير محلول':''}]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts,color:'#5cc8f2'},{pts:[[0,1],[mode==='fanno'?sL.get():100,1]],color:'#ff7a6b',dash:'5 4',wd:1.4}],bands:choke!==null?[[choke,mode==='fanno'?sL.get():100,'rgba(255,122,107,.12)']]:[],xl:mode==='fanno'?'المسافة ÷ القطر':'نسبة الحرارة المضافة %',yl:'رقم ماخ',xr:[0,mode==='fanno'?sL.get():100]});Lab.legend(document.getElementById('l1'),[['#5cc8f2','رقم ماخ'],['#ff7a6b','ماخ 1']]);
+ Lab.plot(document.getElementById('p2'),{series:[{pts:pp,color:'#d9ad45'},{pts:tp,color:'#4fd08a'}],xl:mode==='fanno'?'المسافة ÷ القطر':'نسبة الحرارة المضافة %',yl:'النسبة إلى المدخل',xr:[0,mode==='fanno'?sL.get():100]});Lab.legend(document.getElementById('l2'),[['#d9ad45','الضغط'],['#4fd08a','درجة الحرارة']]);
+ document.getElementById('tg').textContent=(mode==='fanno'?'مجرى باحتكاك':'مجرى بتسخين')+' · M₁ = '+M1;
+ Lab.coach(document.getElementById('co'),'م. أسماء','مهندسة الدفع والطاقة',choke!==null?'وصل الجريان إلى ماخ 1 قبل النهاية: اختنق. في الواقع سيتغير الجريان عند المدخل (أو تتكون موجة صدمية في الجريان فوق الصوتي) حتى يتسع المجرى لما يحدث.':sup?'الجريان فوق الصوتي يتباطأ مع الاحتكاك أو التسخين، عكس ما نتوقعه في الجريان العادي.':'الاحتكاك يسرّع الجريان دون الصوتي! يبدو غريبًا، لكن انخفاض الضغط على طول المجرى يقلل الكثافة فيجب أن يسرع الغاز.');
+ const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const n=pts.length;c.fillStyle='#132b55';c.fillRect(W*.05,H*.32,W*.9,H*.36);for(let i=0;i<n;i++){const M=pts[i][1],x=W*.95-i/(100)*W*.9,col=`hsl(${210-Math.min(1,M/2)*190},80%,${35+Math.min(1,M)*25}%)`;c.fillStyle=col;c.fillRect(x-W*.009,H*.34,W*.0095,H*.32)}
+ if(choke!==null){c.fillStyle='rgba(255,122,107,.25)';c.fillRect(W*.05,H*.34,W*.95-n/100*W*.9-W*.05,H*.32)}c.strokeStyle='#8fa3c0';c.lineWidth=4;c.beginPath();c.moveTo(W*.05,H*.32);c.lineTo(W*.95,H*.32);c.moveTo(W*.05,H*.68);c.lineTo(W*.95,H*.68);c.stroke();
+ if(mode==='rayleigh')for(let k=0;k<10;k++){c.fillStyle='rgba(255,155,90,.7)';c.beginPath();c.moveTo(W*(.9-k*.085),H*.76);c.lineTo(W*(.9-k*.085)-6,H*.7);c.lineTo(W*(.9-k*.085)+6,H*.7);c.fill()}
+ c.fillStyle='#eef3fb';c.font='14px IBM Plex Sans Arabic';c.textAlign='center';c.fillText('اللون: رقم ماخ (أزرق منخفض → أحمر ماخ 1 وما فوق) · الجريان ←',W/2,H*.9)}
+let R={};const V=Lab.canvas(document.getElementById('cv'),()=>up());const loop=()=>{if(dirty){dirty=false;calc()}requestAnimationFrame(loop)};loop();
+
+</script>
+</body></html>
