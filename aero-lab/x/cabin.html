@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ضغط المقصورة والتحكم الحراري · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="الطائرة تتسلق إلى ارتفاع الطيران، ونظام الضغط يحافظ على هواء مريح. غيّري معدل التسلق وتدفق الهواء، وافتحي تسريبًا، وراقبي صمام التصريف يعوّض.">
+<meta property="og:title" content="ضغط المقصورة والتحكم الحراري · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="الطائرة تتسلق إلى ارتفاع الطيران، ونظام الضغط يحافظ على هواء مريح. غيّري معدل التسلق وتدفق الهواء، وافتحي تسريبًا، وراقبي صمام التصريف يعوّض.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#systems">أنظمة الطائرة</a></div><span class="chip">أنظمة الطائرة</span><h1>ضغط المقصورة والتحكم الحراري</h1><p>الطائرة تتسلق إلى ارتفاع الطيران، ونظام الضغط يحافظ على هواء مريح. غيّري معدل التسلق وتدفق الهواء، وافتحي تسريبًا، وراقبي صمام التصريف يعوّض.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>الرحلة والنظام</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>ارتفاع الطائرة وارتفاع المقصورة</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>فرق الضغط ومعدل تغير المقصورة</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>المحركات تزود المقصورة بهواء مضغوط باستمرار، وصمام التصريف في المؤخرة يتحكم بكمية الهواء الخارجة. بإغلاقه قليلًا يرتفع الضغط، وبفتحه ينخفض. يرتفع «ارتفاع المقصورة» ببطء (نحو 500 قدم في الدقيقة) حتى 8000 قدم كحد أقصى، مع ألا يتجاوز فرق الضغط حد الهيكل. الركاب والأجهزة يولّدون حرارة، فيبرّد الهواء الداخل المقصورة.</p><div class="eq">dm/dt = ṁ<sub>in</sub> − ṁ<sub>out</sub> − ṁ<sub>leak</sub>  ·  p = mRT/V  ·  ṁ = C<sub>d</sub>A√(2ρΔp)</div><p class="lim">حدود النموذج: مقصورة بحجم واحد وهواء مثالي، ومتحكم تناسبي–تكاملي مبسط لصمام التصريف، ونموذج حراري بسعة حرارية واحدة.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;
+const sC=Lab.slider(sl,{id:'c',label:'معدل تسلق الطائرة',min:1000,max:4000,step:100,val:2500,unit:'قدم/دقيقة'},up),sA=Lab.slider(sl,{id:'a',label:'ارتفاع الطيران',min:20000,max:43000,step:1000,val:39000,unit:'قدم'},up),
+ sF=Lab.slider(sl,{id:'f',label:'تدفق الهواء من المحركات',min:.4,max:1.6,step:.05,val:1,unit:'كغ/ث'},up),sL=Lab.slider(sl,{id:'l',label:'تسريب مفتوح (بعد 30 دقيقة)',min:0,max:120,step:2,val:0,unit:'سم²'},up),sP=Lab.slider(sl,{id:'p',label:'عدد الركاب',min:0,max:200,step:5,val:160},up);
+const ft=.3048,pAt=h=>{h*=ft;return h<=11000?101325*Math.pow(1-2.25577e-5*h,5.25588):22632*Math.exp(-(h-11000)/6341.6)},altOf=p=>{if(p>=22632)return(1-Math.pow(p/101325,1/5.25588))/2.25577e-5/ft;return(11000+6341.6*Math.log(22632/p))/ft};
+function sim(){const Vc=200,R=287,dt=1,maxdp=8.6*6895;let T=295,p=101325,m=p*Vc/(R*T),Av=.06,I=0;const tr=[];const cl=sC.get(),ca=sA.get(),tc=ca/cl*60;
+ for(let t=0;t<=5400;t+=dt){const h=t<tc?cl*t/60:t<3600?ca:Math.max(0,ca-2000*(t-3600)/60),pa=pAt(h);
+  const tgtAlt=Math.min(8000,h*8000/ca),tgtP=Math.max(pAt(tgtAlt),pa);p=m*R*T/Vc;const e=(p-tgtP)/1000;I+=e*dt;Av=Math.max(0,Math.min(.06,.003+.004*e+.0002*I));if(p-pa>maxdp)Av=.06;
+  const dp=Math.max(0,p-pa),rho=p/(R*T),out=.6*Av*Math.sqrt(2*rho*dp),lk=t>1800?.6*sL.get()*1e-4*Math.sqrt(2*rho*dp):0,inn=sF.get();m+=(inn-out-lk)*dt;
+  const Q=sP.get()*100+3000-inn*1005*(T-283);T+=Q*dt/(m*718+2e6);
+  if(t%30===0)tr.push({t:t/60,h,ca:altOf(p),dp:(p-pa)/6895,T:T-273.15,v:Av/.06,rate:0})}
+ for(let i=1;i<tr.length;i++)tr[i].rate=(tr[i].ca-tr[i-1].ca)/.5;return tr}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let tr,T=0,last=performance.now();
+function calc(){tr=sim();const mx=tr.reduce((a,b)=>b.ca>a.ca?b:a),mr=Math.max(...tr.map(p=>Math.abs(p.rate))),mdp=Math.max(...tr.map(p=>p.dp)),Tc=tr[Math.floor(tr.length*.6)].T;
+ Lab.kpis(document.getElementById('kp'),[{l:'أقصى ارتفاع للمقصورة',v:Lab.f(mx.ca,0),u:'قدم',c:mx.ca>10000?'rd':mx.ca>8000?'au':'gr'},{l:'أقصى معدل تغيّر للمقصورة',v:Lab.f(mr,0),u:'قدم/دقيقة (المريح حتى 500)',c:mr>750?'rd':''},{l:'أقصى فرق ضغط',v:Lab.f(mdp,2),u:'psi (الحد 8.6)'},{l:'حرارة المقصورة في الطيران',v:Lab.f(Tc,1),u:'°م'}]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:tr.map(p=>[p.t,p.h/1000]),color:'#5cc8f2'},{pts:tr.map(p=>[p.t,p.ca/1000]),color:'#d9ad45'},{pts:[[0,10],[90,10]],color:'#ff7a6b',dash:'5 4',wd:1.3}],vlines:sL.get()>0?[[30,'#ff7a6b']]:[],xl:'الزمن (دقيقة)',yl:'الارتفاع (ألف قدم)'});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','الطائرة'],['#d9ad45','المقصورة'],['#ff7a6b','10,000 قدم: حد إنذار نقص الأكسجين']]);
+ Lab.plot(document.getElementById('p2'),{series:[{pts:tr.map(p=>[p.t,p.dp]),color:'#4fd08a'},{pts:tr.map(p=>[p.t,p.rate/100]),color:'#9aa8ff',wd:1.5}],xl:'الزمن (دقيقة)',yl:'القيمة'});Lab.legend(document.getElementById('l2'),[['#4fd08a','فرق الضغط (psi)'],['#9aa8ff','معدل تغير المقصورة ÷ 100 (قدم/دقيقة)']]);
+ Lab.coach(document.getElementById('co'),'م. هيفاء','مهندسة أنظمة الطائرات',mx.ca>10000?'التسريب أكبر مما يعوضه الهواء الداخل حتى مع إغلاق الصمام تمامًا: ارتفاع المقصورة تجاوز 10,000 قدم. تسقط أقنعة الأكسجين وينزل الطيار فورًا إلى ارتفاع آمن.':sF.get()<.6?'تدفق الهواء قليل، فالصمام يكاد يُغلق ليحافظ على الضغط. هذا يقلل تجديد الهواء ويرفع الحرارة.':'لاحظي كيف يغلق صمام التصريف تدريجيًا مع الصعود ليبقي المقصورة عند نحو 8000 قدم. افتحي تسريبًا وشاهديه يغلق أكثر ليعوض.');T=0}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt*6;if(dirty){dirty=false;calc()}
+ const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const i=Math.floor(T)%tr.length,p=tr[i],cx=W*.5,cy=H*.5,L=W*.42,r=H*.2;
+ c.fillStyle='#132b55';c.strokeStyle='#8fa3c0';c.lineWidth=3;c.beginPath();c.ellipse(cx,cy,L,r,0,0,7);c.fill();c.stroke();const pc=Math.min(1,p.dp/8.6);c.fillStyle=`rgba(92,200,242,${.1+pc*.35})`;c.beginPath();c.ellipse(cx,cy,L-6,r-6,0,0,7);c.fill();
+ for(let k=0;k<10;k++){const u=((T*.2+k/10)%1),x=cx+L*.85-u*L*1.6;c.fillStyle='rgba(242,205,114,.8)';c.beginPath();c.arc(x,cy+Math.sin(u*9+k)*r*.4,3,0,7);c.fill()}
+ const vx=cx-L*.92,va=p.v*1.2;c.save();c.translate(vx,cy+r*.6);c.rotate(-va);c.fillStyle='#d9ad45';c.fillRect(-2,-18,4,36);c.restore();
+ c.fillStyle='#eef3fb';c.font='600 15px Readex Pro';c.textAlign='center';c.fillText('صمام التصريف '+Lab.f(p.v*100,0)+'%',vx+20,cy+r+28);c.fillText('هواء من المحركات →',cx+L*.6,cy-r-14);
+ c.font='15px B612 Mono';c.fillText('t = '+Lab.f(p.t,0)+' min · aircraft '+Lab.f(p.h,0)+' ft · cabin '+Lab.f(p.ca,0)+' ft · Δp '+Lab.f(p.dp,2)+' psi',cx,H-14);requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

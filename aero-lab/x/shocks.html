@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الموجات الصدمية المائلة ومراوح التمدد · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="جريان فوق سرعة الصوت يصطدم بركن: إن انحنى نحو الجريان تتكون موجة صدمية مائلة، وإن ابتعد تتكون مروحة تمدد. شاهدي الهندسة والضغط والحرارة.">
+<meta property="og:title" content="الموجات الصدمية المائلة ومراوح التمدد · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="جريان فوق سرعة الصوت يصطدم بركن: إن انحنى نحو الجريان تتكون موجة صدمية مائلة، وإن ابتعد تتكون مروحة تمدد. شاهدي الهندسة والضغط والحرارة.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#aerodynamics">الديناميكا الهوائية</a></div><span class="chip">الديناميكا الهوائية</span><h1>الموجات الصدمية المائلة ومراوح التمدد</h1><p>جريان فوق سرعة الصوت يصطدم بركن: إن انحنى نحو الجريان تتكون موجة صدمية مائلة، وإن ابتعد تتكون مروحة تمدد. شاهدي الهندسة والضغط والحرارة.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>الجريان والركن</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>علاقة زاوية الانحراف بزاوية الموجة (θ–β–M)</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>نسبة الضغط عبر الموجة مع زاوية الركن</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>الهواء فوق سرعة الصوت لا يستطيع «الإحساس» بالعائق قبل الوصول إليه، فيغيّر اتجاهه فجأة عبر موجة صدمية رقيقة يرتفع عندها الضغط والحرارة وتنخفض السرعة. إذا كان الركن حادًا جدًا تنفصل الموجة وتصبح منحنية أمامه. وعند ركن مبتعد يتمدد الهواء تدريجيًا عبر مروحة من موجات ماخ فيتسارع ويبرد، دون خسارة في الضغط الكلي.</p><div class="eq">tan θ = 2 cot β (M₁²sin²β − 1) / (M₁²(γ + cos 2β) + 2)  ·  ν(M) = √((γ+1)/(γ−1)) atan√((γ−1)(M²−1)/(γ+1)) − atan√(M²−1)</div><p class="lim">حدود النموذج: غاز مثالي ثنائي الأبعاد بنسبة حرارات نوعية ثابتة γ = 1.4، والحل الضعيف للموجة المائلة فقط.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true,g=1.4,D=Math.PI/180;
+const sM=Lab.slider(sl,{id:'m',label:'رقم ماخ القادم M₁',min:1.2,max:5,step:.05,val:2.5},up),sT=Lab.slider(sl,{id:'t',label:'زاوية الركن (موجب: نحو الجريان)',min:-30,max:40,step:.5,val:12,unit:'°'},up);
+const thf=(M,b)=>Math.atan(2/Math.tan(b)*(M*M*Math.sin(b)**2-1)/(M*M*(g+Math.cos(2*b))+2));
+function beta(M,th){const mu=Math.asin(1/M);let bm=mu,tm=0;for(let b=mu;b<Math.PI/2;b+=.0005){const t=thf(M,b);if(t>tm){tm=t;bm=b}}if(th>tm)return{det:1,tm};let lo=mu,hi=bm;for(let k=0;k<60;k++){const m=(lo+hi)/2;thf(M,m)<th?lo=m:hi=m}return{b:(lo+hi)/2,tm}}
+const nu=M=>Math.sqrt((g+1)/(g-1))*Math.atan(Math.sqrt((g-1)/(g+1)*(M*M-1)))-Math.atan(Math.sqrt(M*M-1));
+function invnu(v){let lo=1,hi=50;for(let k=0;k<60;k++){const m=(lo+hi)/2;nu(m)<v?lo=m:hi=m}return(lo+hi)/2}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let R={};
+function solve(M,th){if(th>=0){const r=beta(M,th*D);if(r.det)return{det:1,tm:r.tm};const Mn=M*Math.sin(r.b),p=1+2*g/(g+1)*(Mn*Mn-1),rho=(g+1)*Mn*Mn/((g-1)*Mn*Mn+2),Mn2=Math.sqrt((1+(g-1)/2*Mn*Mn)/(g*Mn*Mn-(g-1)/2)),M2=Mn2/Math.sin(r.b-th*D);
+  const p0=Math.pow(rho,g/(g-1))*Math.pow(p,-1/(g-1));return{b:r.b,M2,p,T:p/rho,rho,p0,tm:r.tm}}
+ const M2=invnu(nu(M)-th*D),f=M=>1+(g-1)/2*M*M,p=Math.pow(f(M)/f(M2),g/(g-1));return{fan:1,M2,p,T:f(M)/f(M2),rho:Math.pow(f(M)/f(M2),1/(g-1)),p0:1,mu1:Math.asin(1/M),mu2:Math.asin(1/M2)}}
+function calc(){const M=sM.get(),th=sT.get();R=solve(M,th);
+ Lab.kpis(document.getElementById('kp'),R.det?[{l:'الحالة',v:'موجة منفصلة',c:'rd',u:'الركن أكبر من أقصى زاوية '+Lab.f(R.tm/D,1)+'° لهذا الماخ'}]:[{l:R.fan?'مروحة تمدد':'زاوية الموجة β',v:R.fan?Lab.f(R.mu1/D,1)+'° → '+Lab.f((R.mu2/D+(-th)),1)+'°':Lab.f(R.b/D,2)+'°',c:'au'},{l:'رقم ماخ بعد الركن M₂',v:Lab.f(R.M2,3)},{l:'نسبة الضغط p₂/p₁',v:Lab.f(R.p,3),c:R.p>1?'rd':'gr'},{l:'نسبة الحرارة T₂/T₁',v:Lab.f(R.T,3)},{l:'الضغط الكلي المحفوظ',v:Lab.f(R.p0*100,1)+'%',c:R.p0<.98?'rd':'gr'}]);
+ const cur=[],ms=[1.5,2,3,5].map(m=>{const pts=[];const mu=Math.asin(1/m);for(let b=mu;b<Math.PI/2;b+=.01){const t=thf(m,b);if(t>=0)pts.push([t/D,b/D])}return pts});
+ Lab.plot(document.getElementById('p1'),{series:ms.map((p,i)=>({pts:p,color:['#9aa8ff','#4fd08a','#d9ad45','#ff7a6b'][i],wd:1.6})),marks:!R.det&&!R.fan?[[th,R.b/D]]:[],xl:'زاوية الركن θ (درجة)',yl:'زاوية الموجة β (درجة)',xr:[0,46],yr:[0,90]});
+ Lab.legend(document.getElementById('l1'),[['#9aa8ff','M = 1.5'],['#4fd08a','M = 2'],['#d9ad45','M = 3'],['#ff7a6b','M = 5'],['#f2cd72','حالتك']]);
+ const pr=[];for(let t=-30;t<=40;t+=.5){const r=solve(M,t);pr.push([t,r.det?NaN:r.p])}
+ Lab.plot(document.getElementById('p2'),{series:[{pts:pr,color:'#5cc8f2'}],marks:R.det?[]:[[th,R.p]],vlines:[[0,'#21406f']],xl:'زاوية الركن (درجة)',yl:'p₂/p₁'});Lab.legend(document.getElementById('l2'),[['#5cc8f2','يسار الصفر: تمدد (ينخفض الضغط) · يمينه: انضغاط']]);
+ document.getElementById('tg').textContent=`M₁ = ${M} · θ = ${th}°`;
+ Lab.coach(document.getElementById('co'),'م. لين','كبيرة مهندسي الديناميكا الهوائية',R.det?'الركن حاد أكثر مما تتحمله موجة مائلة ملتصقة، فتقف موجة منحنية منفصلة أمامه. لهذا تُصمم مقدمات الطائرات فوق الصوتية حادة ورفيعة.':R.fan?'في مروحة التمدد يتسارع الهواء ويبرد وينخفض ضغطه تدريجيًا، والضغط الكلي يبقى كما هو: لا خسارة.':`عبر الموجة خسر الجريان ${Lab.f((1-R.p0)*100,1)}% من ضغطه الكلي. لهذا تستخدم مداخل المحركات فوق الصوتية عدة موجات مائلة ضعيفة بدل موجة واحدة قوية.`);
+ draw()}
+function draw(){const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const th=sT.get()*D,cx=W*.55,cy=H*.72;c.fillStyle='#2a4a7a';c.beginPath();c.moveTo(0,cy);c.lineTo(cx,cy);c.lineTo(W,cy-Math.tan(th)*(W-cx));c.lineTo(W,H);c.lineTo(0,H);c.closePath();c.fill();c.strokeStyle='#f2cd72';c.lineWidth=2;c.beginPath();c.moveTo(0,cy);c.lineTo(cx,cy);c.lineTo(W,cy-Math.tan(th)*(W-cx));c.stroke();
+ const L=Math.hypot(W,H);if(R.det){c.strokeStyle='#ff7a6b';c.lineWidth=3;c.beginPath();for(let y=0;y<cy;y+=4){const x=cx-40-Math.pow((cy-y)/cy,2)*60;y?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+ else if(!R.fan){c.strokeStyle='#ff7a6b';c.lineWidth=3;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(R.b)*L,cy-Math.sin(R.b)*L);c.stroke()}
+ else{for(let k=0;k<=8;k++){const m=R.mu1+(R.mu2+(-th)-R.mu1)*k/8;c.strokeStyle='rgba(92,200,242,.6)';c.lineWidth=1.5;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(m)*L,cy-Math.sin(m)*L);c.stroke()}}
+ for(let k=1;k<=7;k++){const y0=cy-k*cy/8;c.strokeStyle='rgba(238,243,251,.55)';c.lineWidth=1.4;c.beginPath();c.moveTo(0,y0);let x=0,y=y0;const turnX=R.det?cx-60:R.fan?cx+(cy-y0)/Math.tan(R.mu1):cx+(cy-y0)/Math.tan(R.b);c.lineTo(Math.min(turnX,W),y0);if(turnX<W){c.lineTo(W,y0-Math.tan(th)*(W-turnX))}c.stroke()}
+ c.fillStyle='#eef3fb';c.font='600 15px Readex Pro';c.textAlign='left';c.fillText('M₁ = '+sM.get(),14,24);if(!R.det){c.textAlign='right';c.fillText('M₂ = '+Lab.f(R.M2,2),W-14,24)}}
+const loop=()=>{if(dirty){dirty=false;calc()}requestAnimationFrame(loop)};loop();
+
+</script>
+</body></html>

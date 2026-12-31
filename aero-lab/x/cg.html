@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الحمولة والوقود ومركز الثقل · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="حمّلي الركاب والشحن والوقود، واختاري أي خزان يُستهلك أولًا. تابعي مسار مركز الثقل خلال الرحلة داخل حدوده، وحمل الذيل المطلوب للتوازن.">
+<meta property="og:title" content="الحمولة والوقود ومركز الثقل · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="حمّلي الركاب والشحن والوقود، واختاري أي خزان يُستهلك أولًا. تابعي مسار مركز الثقل خلال الرحلة داخل حدوده، وحمل الذيل المطلوب للتوازن.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#flight-dynamics">ديناميكا الطيران</a></div><span class="chip">ديناميكا الطيران</span><h1>الحمولة والوقود ومركز الثقل</h1><p>حمّلي الركاب والشحن والوقود، واختاري أي خزان يُستهلك أولًا. تابعي مسار مركز الثقل خلال الرحلة داخل حدوده، وحمل الذيل المطلوب للتوازن.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>التحميل</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>مخطط الوزن ومركز الثقل</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>حمل الذيل مع الوقود المتبقي</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>الطائرة تتوازن حول مركز ثقلها، والذيل الأفقي يدفع لأسفل غالبًا ليوازن عزم الجناح. إذا تقدم مركز الثقل كثيرًا يحتاج الذيل قوة كبيرة ويزيد السحب، وقد لا يكفي الرافع لرفع المقدمة في الهبوط. وإذا تأخر كثيرًا تفقد الطائرة استقرارها. لذلك يُحسب مركز الثقل قبل كل رحلة، ومع احتراق الوقود يتحرك، فيُخطط ترتيب استهلاك الخزانات.</p><div class="eq">x<sub>cg</sub> = Σ m<sub>i</sub>x<sub>i</sub> / Σ m<sub>i</sub>  ·  %MAC = (x<sub>cg</sub> − x<sub>LEMAC</sub>) / MAC × 100  ·  L<sub>t</sub> = W(x<sub>cg</sub> − x<sub>ac</sub>)/l<sub>t</sub> + M<sub>0</sub>/l<sub>t</sub></div><p class="lim">حدود النموذج: طائرة ركاب تمثيلية بمواقع محطات ثابتة وحدود مبسطة، ومعادلة توازن طولي ساكنة.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;let order='ctr';
+const sF=Lab.slider(sl,{id:'pf',label:'ركاب المقصورة الأمامية',min:0,max:60,step:1,val:40},up),sA=Lab.slider(sl,{id:'pa',label:'ركاب المقصورة الخلفية',min:0,max:120,step:1,val:90},up),
+ sCf=Lab.slider(sl,{id:'cf',label:'شحن العنبر الأمامي',min:0,max:4000,step:100,val:1500,unit:'كغ'},up),sCa=Lab.slider(sl,{id:'ca',label:'شحن العنبر الخلفي',min:0,max:5000,step:100,val:2500,unit:'كغ'},up),
+ sW=Lab.slider(sl,{id:'w',label:'وقود الجناحين',min:0,max:12000,step:200,val:10000,unit:'كغ'},up),sC=Lab.slider(sl,{id:'c',label:'وقود الخزان المركزي',min:0,max:8000,step:200,val:5000,unit:'كغ'},up);
+const od=document.createElement('div');sl.appendChild(od);Lab.seg(od,[['ctr','يُستهلك المركزي أولًا'],['wing','يُستهلك الجناحان أولًا']],'ctr',k=>{order=k;up()});
+// stations (m from nose); MAC 4.2 m, LEMAC 16.0
+const MAC=4.2,LE=16,X={oew:16.7,pf:9,pa:23,cf:11,ca:25.5,wing:17.6,ctr:16.4},OEW=42000,pct=x=>(x-LE)/MAC*100;
+function cgOf(pf,pa,cf,ca,w,c){const m=[[OEW,X.oew],[pf*95,X.pf],[pa*95,X.pa],[cf,X.cf],[ca,X.ca],[w,X.wing],[c,X.ctr]],M=m.reduce((s,a)=>s+a[0],0);return[M,m.reduce((s,a)=>s+a[0]*a[1],0)/M]}
+const lim=W=>[W>70000?16:12,W>70000?35:37];
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let st;
+function calc(){const p=[sF.get(),sA.get(),sCf.get(),sCa.get()],zfw=cgOf(...p,0,0),tow=cgOf(...p,sW.get(),sC.get());const path=[];let w=sW.get(),c=sC.get(),tail=[];
+ const tot=w+c;for(let k=0;k<=40;k++){const burn=tot*k/40;let cw=w,cc=c;if(order==='ctr'){cc=Math.max(0,c-burn);cw=w-Math.max(0,burn-c)}else{cw=Math.max(0,w-burn);cc=c-Math.max(0,burn-w)}const r=cgOf(...p,cw,cc);path.push([pct(r[1]),r[0]/1000]);
+  const lt=14,xac=LE+.25*MAC,Lt=(r[0]*9.81*(r[1]-xac)-r[0]*9.81*.6)/lt;tail.push([(tot-burn)/1000,Lt/1000])}
+ const [Wt,xt]=tow,[Wz,xz]=zfw,[f,a]=lim(Wt),ok=path.every(q=>{const l=lim(q[1]*1000);return q[0]>=l[0]&&q[0]<=l[1]});st={xt,xz,path};
+ Lab.kpis(document.getElementById('kp'),[{l:'وزن الإقلاع',v:Lab.f(Wt/1000,1),u:'طن'},{l:'مركز الثقل عند الإقلاع',v:Lab.f(pct(xt),1)+'%',u:'من الوتر المتوسط MAC',c:'au'},{l:'مركز الثقل دون وقود',v:Lab.f(pct(xz),1)+'%'},{l:'حمل الذيل عند الإقلاع',v:Lab.f(tail[0][1],1),u:'كيلونيوتن (سالب = لأسفل)'},{l:'طوال الرحلة',v:ok?'ضمن الحدود':'خارج الحدود',c:ok?'gr':'rd'}]);
+ const env=[[12,40],[12,70],[16,79],[35,79],[37,70],[37,40],[12,40]];
+ Lab.plot(document.getElementById('p1'),{series:[{pts:env,color:'#4fd08a',wd:1.6},{pts:path,color:'#d9ad45'}],marks:[[pct(xt),Wt/1000],[pct(xz),Wz/1000,'#5cc8f2']],xl:'مركز الثقل (% من MAC)',yl:'الوزن (طن)',xr:[5,45],yr:[38,82]});
+ Lab.legend(document.getElementById('l1'),[['#4fd08a','الحدود المسموحة'],['#d9ad45','مسار مركز الثقل مع احتراق الوقود'],['#f2cd72','الإقلاع'],['#5cc8f2','دون وقود']]);
+ Lab.plot(document.getElementById('p2'),{series:[{pts:tail,color:'#ff7a6b'}],xl:'الوقود المتبقي (طن)',yl:'حمل الذيل (كيلونيوتن)'});Lab.legend(document.getElementById('l2'),[['#ff7a6b','قوة الذيل اللازمة للتوازن']]);
+ document.getElementById('tg').textContent='مركز الثقل '+Lab.f(pct(xt),1)+'% MAC';
+ Lab.coach(document.getElementById('co'),'الكابتن هيا','قائدة طائرات واختبارات طيران',!ok?'مركز الثقل يخرج عن حدوده في جزء من الرحلة. انقلي الشحن بين العنبرين أو غيّري ترتيب استهلاك الوقود قبل الإقلاع.':order==='ctr'?'استهلاك الخزان المركزي أولًا يبقي وزن الوقود في الجناحين طويلًا، فيخفف عزم انحناء الجناح. هذا ما تفعله أغلب طائرات الركاب.':'استهلاك الجناحين أولًا يحرك مركز الثقل بطريقة مختلفة ويزيد إجهاد الجناح. قارنيه بالترتيب الآخر عبر حفظ A.');draw()}
+function draw(){const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const L=38,sc=W*.85/L,x0=W*.93,X=x=>x0-x*sc,cy=H/2;
+ c.fillStyle='#1a355f';c.beginPath();c.ellipse(X(L/2),cy,L/2*sc,H*.08,0,0,7);c.fill();c.fillStyle='#132b55';c.beginPath();c.moveTo(X(14),cy);c.lineTo(X(19),cy-H*.42);c.lineTo(X(21),cy-H*.42);c.lineTo(X(20.5),cy);c.lineTo(X(21),cy+H*.42);c.lineTo(X(19),cy+H*.42);c.closePath();c.fill();
+ const tank=(x1,x2,y1,y2,f,col)=>{c.fillStyle='rgba(92,200,242,.15)';c.fillRect(X(x2),y1,(x2-x1)*sc,y2-y1);c.fillStyle=col;c.fillRect(X(x2),y2-(y2-y1)*f,(x2-x1)*sc,(y2-y1)*f)};
+ tank(16,19.5,cy-H*.35,cy-H*.1,sW.get()/12000,'rgba(217,173,69,.6)');tank(16,19.5,cy+H*.1,cy+H*.35,sW.get()/12000,'rgba(217,173,69,.6)');tank(15.5,17.5,cy-H*.06,cy+H*.06,sC.get()/8000,'rgba(242,205,114,.7)');
+ const seats=(x1,x2,n,col)=>{const rows=Math.ceil((x2-x1)/.8);let k=0;for(let r=0;r<rows;r++)for(let s=0;s<6;s++){c.fillStyle=k<n?col:'#24324a';c.fillRect(X(x1+r*.8)-3,cy-H*.06+s*H*.022,5,H*.016);k++}};
+ seats(4,14,sF.get(),'#5cc8f2');seats(20.5,33,sA.get(),'#4fd08a');
+ [[st.xz,'#5cc8f2','دون وقود'],[st.xt,'#f2cd72','الإقلاع']].forEach(([x,col,t],k)=>{c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.moveTo(X(x),cy-H*.45);c.lineTo(X(x),cy+H*.45);c.stroke();c.fillStyle=col;c.font='600 14px Readex Pro';c.textAlign='center';c.fillText('CG '+t,X(x),k?cy-H*.46:cy+H*.49)});
+ c.fillStyle='rgba(79,208,138,.15)';c.fillRect(X(LE+.37*MAC),cy-H*.45,(.25*MAC)*sc,H*.9)}
+const loop=()=>{if(dirty){dirty=false;calc()}requestAnimationFrame(loop)};loop();
+
+</script>
+</body></html>

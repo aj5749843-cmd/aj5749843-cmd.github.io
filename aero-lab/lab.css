@@ -43,3 +43,5 @@ footer.ft .cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px}footer.f
 table.t{width:100%;border-collapse:collapse;font-size:15px}table.t td,table.t th{padding:8px 10px;border-bottom:1px solid var(--ln);text-align:start}table.t th{color:var(--au2);font-weight:600}
 :focus-visible{outline:2px solid var(--au2);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.abbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 -4px}.abbar .btn{min-height:38px;padding:6px 14px;font-size:14px}.abbar .btn:disabled{opacity:.4;cursor:default}.abhint{color:var(--mut);font-size:13.5px}
+.kp em.ab{display:block;color:var(--vi);font-family:"B612 Mono";direction:ltr;text-align:right;font-size:13px;margin-top:2px}

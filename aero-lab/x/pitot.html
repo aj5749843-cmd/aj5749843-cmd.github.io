@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أنبوب بيتو وقياس السرعة · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="تقرأ الطائرة سرعتها من فرق الضغط بين أنبوب بيتو والفتحة الساكنة. غيّري الارتفاع والسرعة، ثم اسدّي أحدهما لتري كيف يكذب العدّاد.">
+<meta property="og:title" content="أنبوب بيتو وقياس السرعة · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="تقرأ الطائرة سرعتها من فرق الضغط بين أنبوب بيتو والفتحة الساكنة. غيّري الارتفاع والسرعة، ثم اسدّي أحدهما لتري كيف يكذب العدّاد.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#systems">أنظمة الطائرة</a></div><span class="chip">أنظمة الطائرة</span><h1>أنبوب بيتو وقياس السرعة</h1><p>تقرأ الطائرة سرعتها من فرق الضغط بين أنبوب بيتو والفتحة الساكنة. غيّري الارتفاع والسرعة، ثم اسدّي أحدهما لتري كيف يكذب العدّاد.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>الطيران والعطل</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>السرعات الأربع مع الارتفاع</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>خطأ العدّاد عند الانسداد</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>أنبوب بيتو يواجه الهواء فيقيس الضغط الكلي، والفتحة الساكنة على جانب الجسم تقيس الضغط الساكن. الفرق بينهما (الضغط الديناميكي) يتحول إلى «السرعة المعايرة». لكن الهواء يقل مع الارتفاع، فتكون السرعة الحقيقية أكبر من المقروءة. وإذا انسد أنبوب بيتو بالجليد ينحبس الضغط الكلي داخله، فيتصرف العدّاد كمقياس ارتفاع: يزيد مع الصعود وينقص مع النزول، وهذا ما حدث في حوادث شهيرة.</p><div class="eq">q<sub>c</sub> = p[(1 + 0.2M²)<sup>3.5</sup> − 1]  ·  CAS = a₀√(5[(q<sub>c</sub>/p₀ + 1)<sup>2/7</sup> − 1])  ·  EAS = TAS·√σ</div><p class="lim">حدود النموذج: جريان دون سرعة الصوت، وجو قياسي مع انحراف حرارة ثابت، وبلا أخطاء موضع أو تأخر في الأنابيب.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;
+const sH=Lab.slider(sl,{id:'h',label:'الارتفاع',min:0,max:12000,step:100,val:3000,unit:'م'},up),sV=Lab.slider(sl,{id:'v',label:'السرعة الحقيقية TAS',min:50,max:280,step:1,val:150,unit:'م/ث'},up),sD=Lab.slider(sl,{id:'d',label:'انحراف الحرارة عن القياسي',min:-20,max:25,step:1,val:0,unit:'°م'},up);
+let fault='none',trap=null;const fd=document.createElement('div');sl.appendChild(fd);
+Lab.seg(fd,[['none','لا عطل'],['pitot','اسدّي أنبوب بيتو الآن'],['static','اسدّي الفتحة الساكنة الآن']],'none',k=>{fault=k;const s=st(sH.get(),sV.get());trap=k==='pitot'?{pt:s.pt}:k==='static'?{ps:s.p}:null;up()});
+const a0=340.294,p0=101325,kt=1.94384;
+function isa(h){const T=(h<=11000?288.15-.0065*h:216.65)+sD.get(),p=h<=11000?p0*Math.pow((288.15-.0065*h)/288.15,5.25588):22632*Math.exp(-9.80665*(h-11000)/(287.05*216.65));return{T,p,rho:p/(287.05*T),a:Math.sqrt(1.4*287.05*T)}}
+function st(h,V){const i=isa(h),M=V/i.a,pt=i.p*Math.pow(1+.2*M*M,3.5);return{...i,M,pt,qc:pt-i.p}}
+const cas=qc=>qc<=0?0:a0*Math.sqrt(5*(Math.pow(qc/p0+1,2/7)-1));
+function read(h,V){const s=st(h,V);let pt=s.pt,ps=s.p;if(fault==='pitot'&&trap)pt=trap.pt;if(fault==='static'&&trap)ps=trap.ps;return cas(pt-ps)}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());
+function calc(){const h=sH.get(),v=sV.get(),s=st(h,v),C=cas(s.qc),E=v*Math.sqrt(s.rho/1.225),R=read(h,v);
+ Lab.kpis(document.getElementById('kp'),[{l:'السرعة الحقيقية TAS',v:Lab.f(v*kt,0),u:'عقدة'},{l:'السرعة المعايرة CAS',v:Lab.f(C*kt,0),u:'عقدة',c:'au'},{l:'السرعة المكافئة EAS',v:Lab.f(E*kt,0),u:'عقدة'},{l:'رقم ماخ',v:Lab.f(s.M,3)},
+  {l:'ما يعرضه العدّاد',v:Lab.f(R*kt,0),u:fault==='none'?'سليم':'خطأ '+Lab.f((R-C)*kt,0)+' عقدة',c:fault!=='none'&&Math.abs(R-C)*kt>5?'rd':'gr'}]);
+ const t=[],c=[],e=[];for(let z=0;z<=12000;z+=250){const ss=st(z,v);t.push([z/1000,v*kt]);c.push([z/1000,cas(ss.qc)*kt]);e.push([z/1000,v*Math.sqrt(ss.rho/1.225)*kt])}
+ Lab.plot(document.getElementById('p1'),{series:[{pts:t,color:'#9fb2cf',dash:'6 4',wd:1.6},{pts:e,color:'#4fd08a'},{pts:c,color:'#d9ad45'}],vlines:[[h/1000,'#5cc8f2']],xl:'الارتفاع (كم)',yl:'السرعة (عقدة) عند TAS ثابتة'});
+ Lab.legend(document.getElementById('l1'),[['#9fb2cf','الحقيقية TAS'],['#d9ad45','المعايرة CAS'],['#4fd08a','المكافئة EAS']]);
+ const er=[];for(let z=0;z<=12000;z+=250)er.push([z/1000,(read(z,v)-cas(st(z,v).qc))*kt]);
+ Lab.plot(document.getElementById('p2'),{series:[{pts:er,color:fault==='none'?'#4fd08a':'#ff7a6b'}],vlines:[[h/1000,'#5cc8f2']],xl:'الارتفاع (كم) مع بقاء الانسداد',yl:'خطأ العدّاد (عقدة)'});
+ Lab.legend(document.getElementById('l2'),[[fault==='none'?'#4fd08a':'#ff7a6b',fault==='none'?'لا عطل: الخطأ صفر':'الخطأ إذا تغيّر الارتفاع بعد الانسداد']]);
+ document.getElementById('tg').textContent=fault==='pitot'?'أنبوب بيتو مسدود':fault==='static'?'الفتحة الساكنة مسدودة':'النظام سليم';
+ Lab.coach(document.getElementById('co'),'م. سارة','مهندسة إلكترونيات الطيران',fault==='pitot'?'الضغط الكلي محبوس. اصعدي بالارتفاع وشاهدي العدّاد يرتفع رغم ثبات السرعة الحقيقية: قد يظن الطيار أنه مسرع جدًا فيرفع المقدمة ويقترب من الانهيار.':fault==='static'?'الضغط الساكن محبوس. عند النزول يقرأ العدّاد سرعة أقل من الحقيقة، وقد يدفع الطيار المقدمة للأسفل ويتجاوز السرعة القصوى.':`على ارتفاع ${Lab.f(h,0)} م يقرأ العدّاد ${Lab.f(C*kt,0)} عقدة بينما الطائرة تطير فعلًا ${Lab.f(v*kt,0)} عقدة. الفرق من كثافة الهواء الأقل.`);
+ const g=V.ctx,W=V.W,H=V.H;g.clearRect(0,0,W,H);const dial=(cx,cy,R,val,mx,lab,col)=>{g.strokeStyle='#21406f';g.lineWidth=2;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+  for(let k=0;k<=10;k++){const a=-Math.PI*1.25+k/10*Math.PI*1.5;g.beginPath();g.moveTo(cx+Math.cos(a)*R*.85,cy+Math.sin(a)*R*.85);g.lineTo(cx+Math.cos(a)*R*.97,cy+Math.sin(a)*R*.97);g.stroke();g.fillStyle='#9fb2cf';g.font='12px B612 Mono';g.textAlign='center';g.fillText(Math.round(k*mx/10),cx+Math.cos(a)*R*.72,cy+Math.sin(a)*R*.72+4)}
+  const a=-Math.PI*1.25+Math.min(1,val/mx)*Math.PI*1.5;g.strokeStyle=col;g.lineWidth=4;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*R*.8,cy+Math.sin(a)*R*.8);g.stroke();g.fillStyle='#eef3fb';g.font='600 15px Readex Pro';g.fillText(lab,cx,cy+R*.45);g.font='700 20px B612 Mono';g.fillText(Math.round(val),cx,cy+R*.7)};
+ const R0=Math.min(W*.15,H*.4);dial(W*.82,H*.5,R0,R*kt,600,'العدّاد (عقدة)',fault==='none'?'#d9ad45':'#ff7a6b');dial(W*.47,H*.5,R0,v*kt,600,'الحقيقية (عقدة)','#5cc8f2');
+ const px=W*.06,py=H*.5;g.fillStyle='#8fa3c0';g.fillRect(px,py-6,W*.18,12);g.fillRect(px+W*.15,py-6,10,H*.2);g.fillStyle=fault==='pitot'?'#ff7a6b':'#4fd08a';g.beginPath();g.arc(px,py,8,0,7);g.fill();g.fillStyle=fault==='static'?'#ff7a6b':'#4fd08a';g.beginPath();g.arc(px+W*.1,py+8,5,0,7);g.fill();
+ g.fillStyle='#9fb2cf';g.font='13px IBM Plex Sans Arabic';g.textAlign='center';g.fillText('أنبوب بيتو',px+20,py-16);g.fillText('الفتحة الساكنة',px+W*.1,py+30)}
+const loop=()=>{if(dirty){dirty=false;calc()}requestAnimationFrame(loop)};loop();
+
+</script>
+</body></html>

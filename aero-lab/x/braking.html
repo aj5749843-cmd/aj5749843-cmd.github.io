@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الفرامل ومانع الانزلاق وطاقة الفرملة · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="هبطت الطائرة وبدأت الفرملة. اختاري حالة المدرج وضغط الفرامل، وشغّلي مانع الانزلاق أو أطفئيه، وقارني مسافة التوقف وحرارة الفرامل.">
+<meta property="og:title" content="الفرامل ومانع الانزلاق وطاقة الفرملة · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="هبطت الطائرة وبدأت الفرملة. اختاري حالة المدرج وضغط الفرامل، وشغّلي مانع الانزلاق أو أطفئيه، وقارني مسافة التوقف وحرارة الفرامل.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#systems">أنظمة الطائرة</a></div><span class="chip">أنظمة الطائرة</span><h1>الفرامل ومانع الانزلاق وطاقة الفرملة</h1><p>هبطت الطائرة وبدأت الفرملة. اختاري حالة المدرج وضغط الفرامل، وشغّلي مانع الانزلاق أو أطفئيه، وقارني مسافة التوقف وحرارة الفرامل.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>الهبوط والمدرج</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>سرعة الطائرة وسرعة محيط العجلة</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>منحنى الاحتكاك مع نسبة الانزلاق</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>أكبر احتكاك بين الإطار والمدرج يحدث عند انزلاق صغير (نحو 10–15%)، وليس عندما تقفل العجلة تمامًا. إذا قفلت العجلة ينزلق الإطار على المدرج فيقل الاحتكاك وقد ينفجر الإطار. مانع الانزلاق يراقب سرعة كل عجلة ويخفف الضغط لحظيًا حين تبدأ بالقفل، فيبقيها قرب أفضل نقطة. وكل طاقة الحركة تتحول إلى حرارة في أقراص الفرامل.</p><div class="eq">s = 1 − ωr/V  ·  μ(s) = μ<sub>max</sub> sin(1.9 atan(10s))  ·  E = ½mV²</div><p class="lim">حدود النموذج: عجلة واحدة مكافئة، ونموذج احتكاك مبسط على شكل «الصيغة السحرية»، دون عكس الدفع والسحب الهوائي.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;let rw='dry',abs=true;
+const sm=document.createElement('div');sl.appendChild(sm);Lab.seg(sm,[['dry','مدرج جاف'],['wet','مبلل'],['ice','متجمد']],'dry',k=>{rw=k;up()});const sa=document.createElement('div');sl.appendChild(sa);Lab.seg(sa,[['1','مانع الانزلاق يعمل'],['0','مطفأ']],'1',k=>{abs=k==='1';up()});
+const sM=Lab.slider(sl,{id:'m',label:'كتلة الطائرة',min:40,max:250,step:5,val:65,unit:'طن'},up),sV=Lab.slider(sl,{id:'v',label:'سرعة ملامسة المدرج',min:50,max:85,step:1,val:70,unit:'م/ث'},up),sP=Lab.slider(sl,{id:'p',label:'ضغط الفرامل المطلوب',min:20,max:100,step:1,val:90,unit:'%'},up);
+const MU={dry:.8,wet:.45,ice:.1},mu=(s,m)=>m*Math.sin(1.9*Math.atan(10*s));
+function sim(useAbs){const m=sM.get()*1000,mm=MU[rw],Wn=m*9.81*.9,r=.6,I=60*(m/65000),Tmax=Wn*r*.9*sP.get()/100;let V=sV.get(),w=V/r,x=0,t=0,E=0,cmd=1,lock=0;const tr=[];const dt=.004;
+ while(V>.5&&t<120){const s=Math.max(0,Math.min(1,1-w*r/V));let Tb=Tmax*cmd;if(useAbs){if(s>.15)cmd=Math.max(.1,cmd-dt*8);else if(s<.08)cmd=Math.min(1,cmd+dt*3)}const F=mu(s,mm)*Wn;
+  w+=(F*r-Tb)/I*dt;if(w<0)w=0;if(w===0)lock+=dt;const a=-(F+.02*m*9.81)/m;E+=F*(V-w*r)*0+Tb*w*dt;V+=a*dt;x+=V*dt;t+=dt;if(Math.round(t/dt)%25===0)tr.push([t,V,w*r,s])}
+ return{x,t,E:.5*m*sV.get()**2,lock,tr}}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let R,Ro,T=0,last=performance.now();
+function calc(){R=sim(abs);Ro=sim(!abs);const m=sM.get()*1000,Tb=R.E/(8*300*500);
+ Lab.kpis(document.getElementById('kp'),[{l:'مسافة التوقف',v:Lab.f(R.x,0),u:'م · '+(abs?'دون':'مع')+' مانع الانزلاق: '+Lab.f(Ro.x,0)+' م',c:'au'},{l:'زمن التوقف',v:Lab.f(R.t,1),u:'ثانية'},{l:'زمن قفل العجلات',v:Lab.f(R.lock,1),u:'ثانية',c:R.lock>.5?'rd':'gr'},{l:'طاقة الفرملة',v:Lab.f(R.E/1e6,0),u:'ميغاجول'},{l:'ارتفاع حرارة الأقراص',v:Lab.f(Tb,0),u:'°م (8 فرامل كربونية)',c:Tb>600?'rd':''}]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:R.tr.map(p=>[p[0],p[1]]),color:'#5cc8f2'},{pts:R.tr.map(p=>[p[0],p[2]]),color:'#d9ad45'}],xl:'الزمن (ث)',yl:'السرعة (م/ث)'});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','سرعة الطائرة'],['#d9ad45','سرعة محيط العجلة (الفجوة = انزلاق)']]);
+ const cur=[];for(let s=0;s<=1;s+=.01)cur.push([s*100,mu(s,MU[rw])]);const sv=R.tr.slice(Math.floor(R.tr.length*.3)).map(p=>p[3]),avg=sv.reduce((a,b)=>a+b,0)/sv.length;
+ Lab.plot(document.getElementById('p2'),{series:[{pts:cur,color:'#4fd08a'}],marks:[[avg*100,mu(avg,MU[rw])]],bands:[[8,15,'rgba(79,208,138,.12)']],xl:'نسبة الانزلاق %',yl:'معامل الاحتكاك',xr:[0,100]});Lab.legend(document.getElementById('l2'),[['#4fd08a','منحنى الاحتكاك'],['#f2cd72','متوسط تشغيلك'],['rgba(79,208,138,.5)','منطقة أفضل احتكاك']]);
+ document.getElementById('tg').textContent={dry:'مدرج جاف',wet:'مدرج مبلل',ice:'مدرج متجمد'}[rw]+' · '+(abs?'مانع الانزلاق يعمل':'دون مانع انزلاق');
+ Lab.coach(document.getElementById('co'),'م. هيفاء','مهندسة أنظمة الطائرات',!abs&&R.lock>.5?`العجلات قفلت ${Lab.f(R.lock,1)} ثانية وانزلقت: الاحتكاك أقل والمسافة أطول ${Lab.f(R.x-Ro.x,0)} م، والإطار قد يتآكل حتى ينفجر.`:rw==='ice'?'على الجليد الاحتكاك ضعيف جدًا مهما فعلت الفرامل. هنا يعتمد الطيار على عكس الدفع، وقد يُغلق المدرج.':`مانع الانزلاق أبقى العجلات قرب أفضل انزلاق، فوفّر ${Lab.f(Ro.x-R.x,0)} م مقارنة بالفرملة دونه.`)}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(dirty){dirty=false;calc();T=0}
+ const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const L=3000,X=x=>W*.95-x/L*W*.9,y0=H*.5;c.fillStyle='#2a2f38';c.fillRect(W*.05,y0-H*.18,W*.9,H*.36);c.strokeStyle='#eef3fb';c.setLineDash([18,14]);c.beginPath();c.moveTo(W*.05,y0);c.lineTo(W*.95,y0);c.stroke();c.setLineDash([]);
+ [[R,'#5cc8f2',-H*.09],[Ro,'#9aa8ff',H*.09]].forEach(([r,col,dy],k)=>{const tt=Math.min(T*3,r.t);let i=r.tr.findIndex(p=>p[0]>=tt);if(i<0)i=r.tr.length-1;let x=0;for(let j=1;j<=i;j++)x+=(r.tr[j][0]-r.tr[j-1][0])*r.tr[j][1];
+  for(let j=1;j<=i;j++)if(r.tr[j][3]>.5){let xx=0;for(let q=1;q<=j;q++)xx+=(r.tr[q][0]-r.tr[q-1][0])*r.tr[q][1];c.fillStyle='rgba(0,0,0,.5)';c.fillRect(X(xx),y0+dy+10,2,3)}
+  c.fillStyle=col;c.beginPath();c.moveTo(X(x)-18,y0+dy);c.lineTo(X(x)+10,y0+dy-6);c.lineTo(X(x)+10,y0+dy+6);c.fill();c.fillStyle='#eef3fb';c.font='13px IBM Plex Sans Arabic';c.textAlign='center';c.fillText(k?(abs?'دون مانع':'مع مانع'):(abs?'مع مانع الانزلاق':'دون مانع'),X(x),y0+dy-12)});
+ for(let m=0;m<=L;m+=500){c.fillStyle='#9fb2cf';c.font='12px B612 Mono';c.textAlign='center';c.fillText(m+' m',X(m),y0+H*.26)}requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

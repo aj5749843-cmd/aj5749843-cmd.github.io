@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خطوة المروحة وكفاءتها · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="كل مقطع من شفرة المروحة جناح صغير يدور. غيّري الخطوة والالتواء والسرعة، وشاهدي زاوية الهجوم على طول الشفرة والدفع والكفاءة.">
+<meta property="og:title" content="خطوة المروحة وكفاءتها · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="كل مقطع من شفرة المروحة جناح صغير يدور. غيّري الخطوة والالتواء والسرعة، وشاهدي زاوية الهجوم على طول الشفرة والدفع والكفاءة.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#propulsion">الدفع</a></div><span class="chip">الدفع</span><h1>خطوة المروحة وكفاءتها</h1><p>كل مقطع من شفرة المروحة جناح صغير يدور. غيّري الخطوة والالتواء والسرعة، وشاهدي زاوية الهجوم على طول الشفرة والدفع والكفاءة.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>المروحة والطيران</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>زاوية الهجوم المحلية على طول الشفرة</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>الكفاءة مع نسبة التقدم J</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>سرعة كل مقطع من الشفرة مزيج من سرعة دورانه (تزيد نحو الطرف) وسرعة الطائرة الأمامية. لذلك تُلوى الشفرة: زاوية كبيرة عند الجذر وصغيرة عند الطرف، حتى تبقى زاوية الهجوم مناسبة على طولها. نظرية العنصر–الزخم تحسب قوة كل مقطع، وتربطها بتسارع الهواء خلف المروحة. المروحة ذات الخطوة المتغيرة تغيّر زاوية الشفرات لتبقى قريبة من أفضل كفاءة في كل سرعة.</p><div class="eq">J = V / (nD)  ·  η = T·V / (Q·Ω)  ·  φ = atan(V(1+a) / (Ωr(1−a′)))</div><p class="lim">حدود النموذج: نظرية العنصر–الزخم مع تصحيح براندتل لفقد الطرف، ومقطع بمعاملات رفع وسحب مبسطة، دون انضغاطية أطراف الشفرات.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true,D=Math.PI/180;
+const sDm=Lab.slider(sl,{id:'d',label:'قطر المروحة',min:1.5,max:5,step:.1,val:3.9,unit:'م'},up),sN=Lab.slider(sl,{id:'n',label:'سرعة الدوران',min:800,max:2500,step:10,val:1200,unit:'دورة/دقيقة'},up),
+ sV=Lab.slider(sl,{id:'v',label:'سرعة الطيران',min:0,max:160,step:1,val:110,unit:'م/ث'},up),sP=Lab.slider(sl,{id:'p',label:'خطوة الشفرة عند 75% من نصف القطر',min:10,max:60,step:.5,val:38,unit:'°'},up),
+ sTw=Lab.slider(sl,{id:'tw',label:'التواء الشفرة (الجذر – الطرف)',min:0,max:50,step:1,val:30,unit:'°'},up),sB=Lab.slider(sl,{id:'b',label:'عدد الشفرات',min:2,max:8,step:1,val:6},up);
+function bem(Vv,beta75){const R=sDm.get()/2,n=sN.get()/60,Om=2*Math.PI*n,B=sB.get(),N=24;let T=0,Q=0;const loc=[];
+ for(let i=0;i<N;i++){const r=R*(.2+.8*(i+.5)/N),dr=R*.8/N,c=R*.12*(1.2-.6*r/R),be=(beta75+sTw.get()*(.75-r/R))*D,sig=B*c/(2*Math.PI*r);let a=.05,ap=.01,phi,al,cl,cd;
+  for(let k=0;k<60;k++){phi=Math.atan2(Vv*(1+a),Om*r*(1-ap));al=be-phi;cl=Math.max(-.6,Math.min(1.25,2*Math.PI*(al+2*D)*.9));if(al>14*D)cl=1.25-(al-14*D)*3;cd=.012+.02*al*al*4;
+   const f=B/2*(R-r)/(r*Math.abs(Math.sin(phi))+1e-6),F=2/Math.PI*Math.acos(Math.min(1,Math.exp(-f))),cn=cl*Math.cos(phi)-cd*Math.sin(phi),ct=cl*Math.sin(phi)+cd*Math.cos(phi);
+   const an=sig*cn/(4*F*Math.sin(phi)**2-sig*cn),apn=sig*ct/(4*F*Math.sin(phi)*Math.cos(phi)+sig*ct);a=.7*a+.3*Math.max(-.2,Math.min(1.5,an||0));ap=.7*ap+.3*Math.max(-.2,Math.min(.5,apn||0))}
+  const W2=(Vv*(1+a))**2+(Om*r*(1-ap))**2,q=.5*1.2*W2*c;T+=B*q*(cl*Math.cos(phi)-cd*Math.sin(phi))*dr;Q+=B*q*(cl*Math.sin(phi)+cd*Math.cos(phi))*r*dr;loc.push([r/R,al/D])}
+ const P=Q*Om,J=Vv/(n*2*R),eta=Vv>0&&P>0&&T>0?T*Vv/P:0;return{T,Q,P,J,eta,loc}}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let ang=0,last=performance.now(),Rs;
+function calc(){Rs=bem(sV.get(),sP.get());const r=Rs;
+ Lab.kpis(document.getElementById('kp'),[{l:'الدفع',v:Lab.f(r.T/1000,1),u:'كيلونيوتن',c:'au'},{l:'القدرة المطلوبة',v:Lab.f(r.P/1000,0),u:'كيلوواط'},{l:'نسبة التقدم J',v:Lab.f(r.J,2)},{l:'الكفاءة الدفعية',v:Lab.f(r.eta*100,1)+'%',c:r.eta>.8?'gr':''},{l:'ماخ طرف الشفرة',v:Lab.f(Math.hypot(Math.PI*sDm.get()*sN.get()/60,sV.get())/340,2),c:Math.hypot(Math.PI*sDm.get()*sN.get()/60,sV.get())/340>.9?'rd':''}]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:r.loc,color:'#5cc8f2'},{pts:[[.2,14],[1,14]],color:'#ff7a6b',dash:'5 4',wd:1.4}],xl:'الموضع على الشفرة r/R',yl:'زاوية الهجوم المحلية (°)',xr:[.2,1]});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','زاوية الهجوم'],['#ff7a6b','حد الانهيار التقريبي للمقطع']]);
+ const ser=[20,30,40,50].map((p,k)=>{const pts=[];for(let v=5;v<=200;v+=5){const b=bem(v,p);if(b.T>0&&b.eta>0&&b.eta<.92)pts.push([b.J,b.eta*100])}return{pts,color:['#9aa8ff','#4fd08a','#d9ad45','#ff7a6b'][k],wd:1.6}});
+ Lab.plot(document.getElementById('p2'),{series:ser,marks:r.eta>0?[[r.J,r.eta*100]]:[],xl:'نسبة التقدم J = V/(nD)',yl:'الكفاءة %',yr:[0,100]});Lab.legend(document.getElementById('l2'),[['#9aa8ff','خطوة 20°'],['#4fd08a','30°'],['#d9ad45','40°'],['#ff7a6b','50°'],['#f2cd72','حالتك']]);
+ document.getElementById('tg').textContent=`${sB.get()} شفرات · خطوة ${sP.get()}°`;const mx=Math.max(...r.loc.map(p=>p[1])),mn=Math.min(...r.loc.map(p=>p[1]));
+ Lab.coach(document.getElementById('co'),'م. أسماء','مهندسة الدفع والطاقة',mx>14?'جزء من الشفرة تجاوز زاوية الانهيار: يحدث هذا عند الإقلاع بخطوة كبيرة. المراوح الحديثة تخفض الخطوة تلقائيًا عند السرعات المنخفضة.':mn<-1?'جزء من الشفرة بزاوية سالبة فيعمل كمكبح. زيدي الخطوة أو خففي السرعة.':'زاوية الهجوم متقاربة على طول الشفرة: الالتواء مناسب. جرّبي تغيير سرعة الطيران وشاهدي كيف يجب أن تتغير الخطوة لتبقى الكفاءة عالية.')}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(dirty){dirty=false;calc()}ang+=dt*sN.get()/60*2*Math.PI*.04;
+ const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const cx=W*.7,cy=H/2,R=Math.min(W*.25,H*.42),B=sB.get();
+ c.strokeStyle='rgba(92,200,242,.18)';c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();for(let b=0;b<B;b++){const a=ang+b*2*Math.PI/B;c.save();c.translate(cx,cy);c.rotate(a);c.fillStyle='#8fa3c0';c.beginPath();c.moveTo(R*.2,-R*.07);c.quadraticCurveTo(R*.6,-R*.11,R,-R*.03);c.lineTo(R,R*.02);c.quadraticCurveTo(R*.6,R*.06,R*.2,R*.06);c.fill();c.restore()}
+ c.fillStyle='#d9ad45';c.beginPath();c.arc(cx,cy,R*.16,0,7);c.fill();
+ // velocity triangle at 75%
+ const ox=W*.08,oy=H*.75,sc=Math.min(W*.0016,H*.003),Om=2*Math.PI*sN.get()/60*sDm.get()/2*.75,v=sV.get();c.lineWidth=3;
+ c.strokeStyle='#5cc8f2';c.beginPath();c.moveTo(ox,oy);c.lineTo(ox+Om*sc,oy);c.stroke();c.strokeStyle='#4fd08a';c.beginPath();c.moveTo(ox+Om*sc,oy);c.lineTo(ox+Om*sc,oy-v*sc);c.stroke();c.strokeStyle='#f2cd72';c.beginPath();c.moveTo(ox,oy);c.lineTo(ox+Om*sc,oy-v*sc);c.stroke();
+ const be=sP.get()*D;c.strokeStyle='#ff7a6b';c.setLineDash([5,4]);c.beginPath();c.moveTo(ox,oy);c.lineTo(ox+Math.cos(be)*Om*sc*1.1,oy-Math.sin(be)*Om*sc*1.1);c.stroke();c.setLineDash([]);
+ c.font='13px IBM Plex Sans Arabic';c.textAlign='left';c.fillStyle='#5cc8f2';c.fillText('سرعة الدوران Ωr',ox,oy+18);c.fillStyle='#4fd08a';c.fillText('سرعة الطيران V',ox+Om*sc+6,oy-v*sc/2);c.fillStyle='#ff7a6b';c.fillText('اتجاه الشفرة (الخطوة)',ox,oy-Math.sin(be)*Om*sc*1.1-8);c.fillStyle='#9fb2cf';c.fillText('مثلث السرعات عند 75% من نصف القطر',ox,H*.12);
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

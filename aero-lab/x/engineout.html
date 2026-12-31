@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تعطل محرك والتحكم بعدم التماثل · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="تعطل المحرك الأيسر فجأة. المحرك الأيمن يدفع الطائرة لتنعرج. وازني بالدفة والميلان، واكتشفي أدنى سرعة يمكن فيها السيطرة (Vmc).">
+<meta property="og:title" content="تعطل محرك والتحكم بعدم التماثل · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="تعطل المحرك الأيسر فجأة. المحرك الأيمن يدفع الطائرة لتنعرج. وازني بالدفة والميلان، واكتشفي أدنى سرعة يمكن فيها السيطرة (Vmc).">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#flight-dynamics">ديناميكا الطيران</a></div><span class="chip">ديناميكا الطيران</span><h1>تعطل محرك والتحكم بعدم التماثل</h1><p>تعطل المحرك الأيسر فجأة. المحرك الأيمن يدفع الطائرة لتنعرج. وازني بالدفة والميلان، واكتشفي أدنى سرعة يمكن فيها السيطرة (Vmc).</p></div>
+<div class="lab"><aside class="pn ctl"><h3>المحركات والتحكم</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>الدفة المطلوبة مع السرعة</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>الانزلاق الجانبي مع زاوية الميلان</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>حين يتعطل محرك يصبح الدفع غير متماثل فيصنع عزم انعراج نحو المحرك المعطل. الدفة تولّد قوة جانبية تعاكسه، لكن قوتها تعتمد على مربع السرعة. لذلك توجد سرعة دنيا للتحكم (Vmc): تحتها لا تكفي الدفة الكاملة. ميلان بسيط نحو المحرك السليم (حتى 5°) يقلل الانزلاق الجانبي والدفة المطلوبة.</p><div class="eq">ΔT·y<sub>e</sub> + q S b (C<sub>nβ</sub>β + C<sub>nδr</sub>δ<sub>r</sub>) = 0  ·  q S (C<sub>Yβ</sub>β + C<sub>Yδr</sub>δ<sub>r</sub>) + W sin φ = 0</div><p class="lim">حدود النموذج: توازن جانبي خطي ساكن بمشتقات استقرار تمثيلية لطائرة ثنائية المحركات، دون ديناميكا انتقالية أو أثر المروحة المعطلة.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true,D=Math.PI/180;
+const sT=Lab.slider(sl,{id:'t',label:'دفع المحرك الأيسر',min:0,max:100,step:1,val:0,unit:'%'},up),sV=Lab.slider(sl,{id:'v',label:'السرعة',min:45,max:120,step:1,val:70,unit:'م/ث'},up),
+ sB=Lab.slider(sl,{id:'b',label:'زاوية الميلان نحو المحرك السليم',min:-5,max:10,step:.5,val:5,unit:'°'},up),sR=Lab.slider(sl,{id:'r',label:'أقصى انحراف للدفة',min:15,max:30,step:1,val:25,unit:'°'},up);
+const A={m:30000,S:61,b:27,ye:4.1,T:2*45000,Cnb:.14,Cndr:-.16,Cyb:-.75,Cydr:.4};
+function trim(V,phi,tl){const q=.5*1.225*V*V,dT=A.T/2*(1-tl),N=dT*A.ye,Wsin=-A.m*9.81*Math.sin(phi*D);
+ // q S b (Cnb β + Cndr δ) = -N ; q S (Cyb β + Cydr δ) = -W sinφ
+ const a11=q*A.S*A.b*A.Cnb,a12=q*A.S*A.b*A.Cndr,a21=q*A.S*A.Cyb,a22=q*A.S*A.Cydr,b1=-N,b2=-Wsin,det=a11*a22-a12*a21;return{beta:(b1*a22-a12*b2)/det/D,dr:(a11*b2-a21*b1)/det/D}}
+function vmc(phi,tl){let lo=20,hi=150;for(let k=0;k<60;k++){const m=(lo+hi)/2;Math.abs(trim(m,phi,tl).dr)>sR.get()?lo=m:hi=m}return(lo+hi)/2}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let R;
+function calc(){const v=sV.get(),phi=sB.get(),tl=sT.get()/100,r=trim(v,phi,tl),vm=vmc(phi,tl),ok=Math.abs(r.dr)<=sR.get();R={...r,ok,vm};
+ Lab.kpis(document.getElementById('kp'),[{l:'الدفة المطلوبة',v:Lab.f(Math.abs(r.dr),1)+'°',c:ok?'au':'rd',u:ok?'من '+sR.get()+'° متاحة':'أكثر من المتاح: فقدان السيطرة'},{l:'الانزلاق الجانبي β',v:Lab.f(r.beta,1)+'°'},{l:'أدنى سرعة للتحكم Vmc',v:Lab.f(vm,0),u:'م/ث ('+Lab.f(vm*1.944,0)+' عقدة)',c:'gr'},{l:'عزم الانعراج من عدم التماثل',v:Lab.f(A.T/2*(1-tl)*A.ye/1000,0),u:'كيلونيوتن·م'}]);
+ const dr=[],cap=[];for(let s=40;s<=120;s+=1){dr.push([s,Math.abs(trim(s,phi,tl).dr)])}
+ Lab.plot(document.getElementById('p1'),{series:[{pts:dr,color:'#5cc8f2'},{pts:[[40,sR.get()],[120,sR.get()]],color:'#ff7a6b',dash:'5 4',wd:1.5}],vlines:[[vm,'#4fd08a']],marks:[[v,Math.abs(r.dr)]],xl:'السرعة (م/ث)',yl:'الدفة المطلوبة (°)',yr:[0,45]});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','الدفة اللازمة للتوازن'],['#ff7a6b','أقصى دفة'],['#4fd08a','Vmc']]);
+ const bb=[],dd=[];for(let p=-5;p<=10;p+=.5){const t=trim(v,p,tl);bb.push([p,t.beta]);dd.push([p,Math.abs(t.dr)])}
+ Lab.plot(document.getElementById('p2'),{series:[{pts:bb,color:'#d9ad45'},{pts:dd,color:'#5cc8f2',dash:'5 4',wd:1.5}],marks:[[phi,r.beta]],xl:'الميلان نحو المحرك السليم (°)',yl:'الدرجات'});Lab.legend(document.getElementById('l2'),[['#d9ad45','الانزلاق الجانبي β'],['#5cc8f2','الدفة المطلوبة']]);
+ document.getElementById('tg').textContent='منظر علوي · المحرك الأيسر '+sT.get()+'%';
+ Lab.coach(document.getElementById('co'),'الكابتن هيا','قائدة طائرات واختبارات طيران',!ok?`السرعة ${v} م/ث أقل من Vmc (${Lab.f(vm,0)} م/ث): الدفة الكاملة لا تكفي. الحل الوحيد خفض دفع المحرك السليم أو زيادة السرعة.`:Math.abs(phi-4)>3?'جرّبي ميلانًا بين 3 و5 درجات نحو المحرك السليم: سترين الانزلاق الجانبي يقترب من الصفر والدفة المطلوبة تقل، وهذه طريقة الطيارين في التدريب.':'الطائرة تحت السيطرة. احفظي هذه الحالة كـ A ثم اجعلي الميلان صفرًا وقارني الدفة وVmc.');draw()}
+function draw(){const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const cx=W/2,cy=H/2,s=Math.min(W,H)/32;c.save();c.translate(cx,cy);c.rotate(R.beta*D*2);
+ c.fillStyle='#dfe6ef';c.beginPath();c.ellipse(0,0,s*1.3,s*12,0,0,7);c.fill();c.fillStyle='#8fa3c0';c.beginPath();c.moveTo(0,-s*1.5);c.lineTo(s*13.5,s*.8);c.lineTo(s*13.5,s*2.2);c.lineTo(0,s*2.2);c.lineTo(-s*13.5,s*2.2);c.lineTo(-s*13.5,s*.8);c.closePath();c.fill();
+ c.beginPath();c.moveTo(0,s*9);c.lineTo(s*5,s*10.6);c.lineTo(s*5,s*11.4);c.lineTo(-s*5,s*11.4);c.lineTo(-s*5,s*10.6);c.closePath();c.fill();
+ [[-s*4.1,sT.get()/100],[s*4.1,1]].forEach(([x,f])=>{c.fillStyle=f<.05?'#5b6b80':'#d9ad45';c.fillRect(x-s*.7,-s*2.5,s*1.4,s*3);if(f>.02){c.strokeStyle='#ff9b5a';c.lineWidth=3;c.beginPath();c.moveTo(x,-s*3);c.lineTo(x,-s*3-f*s*7);c.stroke();c.beginPath();c.moveTo(x-5,-s*3-f*s*7+8);c.lineTo(x,-s*3-f*s*7);c.lineTo(x+5,-s*3-f*s*7+8);c.stroke()}});
+ c.save();c.translate(0,s*11.5);c.rotate(-R.dr*D);c.fillStyle=R.ok?'#4fd08a':'#ff7a6b';c.fillRect(-s*.25,0,s*.5,s*2.6);c.restore();c.restore();
+ c.strokeStyle='rgba(92,200,242,.5)';c.setLineDash([6,5]);c.beginPath();c.moveTo(cx,H*.05);c.lineTo(cx,H*.95);c.stroke();c.setLineDash([]);
+ c.fillStyle='#9fb2cf';c.font='13px IBM Plex Sans Arabic';c.textAlign='center';c.fillText('الخط المتقطع: اتجاه الطيران · الدوران مكبّر ×2 للوضوح',cx,H-10)}
+const loop=()=>{if(dirty){dirty=false;calc()}requestAnimationFrame(loop)};loop();
+
+</script>
+</body></html>

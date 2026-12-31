@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التقاط المحدد الجانبي ومسار الانزلاق · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="الطائرة تقترب من المدرج بنظام الهبوط الآلي ILS. غيّري موقع البداية والرياح الجانبية، وشاهدي الطيار الآلي يلتقط المحدد الجانبي ثم مسار الانزلاق.">
+<meta property="og:title" content="التقاط المحدد الجانبي ومسار الانزلاق · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="الطائرة تقترب من المدرج بنظام الهبوط الآلي ILS. غيّري موقع البداية والرياح الجانبية، وشاهدي الطيار الآلي يلتقط المحدد الجانبي ثم مسار الانزلاق.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#navigation">الملاحة والمراقبة</a></div><span class="chip">الملاحة والمراقبة</span><h1>التقاط المحدد الجانبي ومسار الانزلاق</h1><p>الطائرة تقترب من المدرج بنظام الهبوط الآلي ILS. غيّري موقع البداية والرياح الجانبية، وشاهدي الطيار الآلي يلتقط المحدد الجانبي ثم مسار الانزلاق.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>الاقتراب</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>الانحراف الجانبي عن المحدد (نقاط)</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>الانحراف الرأسي عن مسار الانزلاق (نقاط)</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>المحدد الجانبي (Localiser) شعاع راديوي يحدد خط منتصف المدرج، ومسار الانزلاق (Glideslope) شعاع يحدد هبوطًا بزاوية 3 درجات. الطيار الآلي يقيس الانحراف عن كل شعاع ويصحح الاتجاه ومعدل الهبوط. مع الرياح الجانبية تنحرف الطائرة بزاوية تصحيح (Crab) حتى يبقى مسارها الأرضي على خط المدرج.</p><div class="eq">انحراف المحدد: نقطة واحدة ≈ 1.25°  ·  انحراف الانزلاق: نقطة واحدة ≈ 0.35°  ·  معدل الهبوط ≈ V<sub>gs</sub> · tan 3°</div><p class="lim">حدود النموذج: حركة نقطية ثنائية المستوى بسرعة ثابتة وقانون توجيه تناسبي–تفاضلي مبسط، دون ديناميكا الطائرة الكاملة أو تشويش الإشارة.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;
+const sY=Lab.slider(sl,{id:'y',label:'البعد الجانبي عن خط المدرج',min:-6,max:6,step:.1,val:3,unit:'كم'},up),sX=Lab.slider(sl,{id:'x',label:'المسافة من المدرج',min:12,max:30,step:.5,val:20,unit:'كم'},up),
+ sH=Lab.slider(sl,{id:'h',label:'الارتفاع الابتدائي',min:400,max:1500,step:10,val:900,unit:'م'},up),sW=Lab.slider(sl,{id:'w',label:'الرياح الجانبية',min:-25,max:25,step:1,val:12,unit:'عقدة'},up),sG=Lab.slider(sl,{id:'g',label:'كسب التوجيه الجانبي',min:.3,max:2,step:.05,val:1},up);
+const D=Math.PI/180,V0=72;
+function sim(){let x=-sX.get()*1000,y=sY.get()*1000,h=sH.get(),psi=0,t=0,locCap=null,gsCap=null,vz=0;const wy=sW.get()*.5144,tr=[],dt=.5;let prevE=0,mode='HDG';
+ while(x<-100&&t<900){const ang=Math.atan2(y,-x),locDots=ang/D/1.25*-1,gsAng=Math.atan2(h,-x)/D,gsDots=(gsAng-3)/.35;
+  if(mode==='HDG'&&Math.abs(locDots)<2.2){mode='LOC';locCap=t}if(mode==='HDG'){psi=(y>0?-30:30)*D}else{const e=y,de=(e-prevE)/dt;psi=Math.max(-25*D,Math.min(25*D,(-.004*e-.06*de)*sG.get()))}prevE=y;
+  const gs=Math.cos(psi)*V0,vyAir=Math.sin(psi)*V0;x+=gs*dt;y+=(vyAir+wy)*dt;
+  if(!gsCap&&mode==='LOC'&&gsDots>-.5&&Math.abs(locDots)<.8)gsCap=t;if(gsCap){const target=-x*Math.tan(3*D);vz=-(gs*Math.tan(3*D))+(target-h)*.05}else vz=0;h=Math.max(0,h+vz*dt);t+=dt;
+  tr.push({t,x,y,h,locDots:Math.max(-2.5,Math.min(2.5,locDots)),gsDots:Math.max(-2.5,Math.min(2.5,gsDots)),crab:Math.atan2(wy,V0)/D})}return{tr,locCap,gsCap}}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let R,T=0,last=performance.now();
+function calc(){R=sim();const e=R.tr[R.tr.length-1],h1=R.tr.find(p=>p.x>-1000)||e;
+ Lab.kpis(document.getElementById('kp'),[{l:'التقاط المحدد الجانبي',v:R.locCap!==null?Lab.f(R.locCap,0)+' ث':'لم يحدث',c:R.locCap!==null?'gr':'rd'},{l:'التقاط مسار الانزلاق',v:R.gsCap?Lab.f(R.gsCap,0)+' ث':'لم يحدث',c:R.gsCap?'gr':'rd',u:R.gsCap?'':'الطائرة فوق المسار أو لم تستقر جانبيًا'},
+  {l:'الانحراف الجانبي على بعد 1 كم',v:Lab.f(h1.y,1),u:'م',c:Math.abs(h1.y)<10?'gr':'au'},{l:'الارتفاع على بعد 1 كم',v:Lab.f(h1.h,0),u:'م (المثالي '+Lab.f(1000*Math.tan(3*D),0)+' م)'},{l:'زاوية تصحيح الرياح',v:Lab.f(e.crab,1)+'°'}]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:R.tr.map(p=>[p.t,p.locDots]),color:'#5cc8f2'}],vlines:R.locCap!==null?[[R.locCap,'#4fd08a']]:[],xl:'الزمن (ث)',yl:'نقاط',yr:[-2.6,2.6]});Lab.legend(document.getElementById('l1'),[['#5cc8f2','انحراف المحدد الجانبي'],['#4fd08a','لحظة الالتقاط']]);
+ Lab.plot(document.getElementById('p2'),{series:[{pts:R.tr.map(p=>[p.t,p.gsDots]),color:'#d9ad45'}],vlines:R.gsCap?[[R.gsCap,'#4fd08a']]:[],xl:'الزمن (ث)',yl:'نقاط (موجب = فوق المسار)',yr:[-2.6,2.6]});Lab.legend(document.getElementById('l2'),[['#d9ad45','انحراف مسار الانزلاق'],['#4fd08a','لحظة الالتقاط']]);
+ document.getElementById('tg').textContent='المسقط الأفقي (أعلى) والجانبي (أسفل)';
+ Lab.coach(document.getElementById('co'),'الكابتن هيا','قائدة طائرات واختبارات طيران',!R.gsCap?'لم يُلتقط مسار الانزلاق: الطائرة بدأت أعلى من المسار. القاعدة أن يُلتقط من الأسفل، فاخفضي الارتفاع الابتدائي.':sG.get()>1.6?'الكسب العالي يجعل التصحيح عنيفًا فتتأرجح الطائرة حول الخط. الطيار الآلي الجيد يصحح بهدوء.':`مع رياح جانبية ${sW.get()} عقدة تطير الطائرة بزاوية تصحيح ${Lab.f(e.crab,1)}° نحو الريح، بينما يبقى مسارها الأرضي على خط المدرج.`);T=0}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt*40;if(dirty){dirty=false;calc()}
+ const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const Lx=31000,X=x=>W*.95+x/Lx*W*.88,mid=H*.5,Yp=y=>H*.25-y/7000*H*.2,Yh=h=>H*.93-h/1600*H*.38;
+ c.fillStyle='rgba(92,200,242,.08)';c.beginPath();c.moveTo(X(0),Yp(0));c.lineTo(X(-Lx),Yp(Math.tan(2.5*D)*Lx));c.lineTo(X(-Lx),Yp(-Math.tan(2.5*D)*Lx));c.fill();c.fillStyle='#2a2f38';c.fillRect(X(0),Yp(0)-3,W*.04,6);
+ c.fillStyle='rgba(217,173,69,.08)';c.beginPath();c.moveTo(X(0),Yh(0));c.lineTo(X(-Lx),Yh(Math.tan(3.7*D)*Lx));c.lineTo(X(-Lx),Yh(Math.tan(2.3*D)*Lx));c.fill();c.strokeStyle='rgba(217,173,69,.6)';c.setLineDash([5,4]);c.beginPath();c.moveTo(X(0),Yh(0));c.lineTo(X(-Lx),Yh(Math.tan(3*D)*Lx));c.stroke();c.setLineDash([]);
+ c.strokeStyle='#21406f';c.beginPath();c.moveTo(0,mid);c.lineTo(W,mid);c.stroke();const n=Math.min(R.tr.length-1,Math.floor(T));
+ c.strokeStyle='#5cc8f2';c.lineWidth=2;c.beginPath();R.tr.slice(0,n+1).forEach((p,i)=>i?c.lineTo(X(p.x),Yp(p.y)):c.moveTo(X(p.x),Yp(p.y)));c.stroke();c.strokeStyle='#d9ad45';c.beginPath();R.tr.slice(0,n+1).forEach((p,i)=>i?c.lineTo(X(p.x),Yh(p.h)):c.moveTo(X(p.x),Yh(p.h)));c.stroke();
+ const p=R.tr[n];c.fillStyle='#fff';c.beginPath();c.arc(X(p.x),Yp(p.y),5,0,7);c.fill();c.beginPath();c.arc(X(p.x),Yh(p.h),5,0,7);c.fill();
+ c.fillStyle='#9fb2cf';c.font='13px IBM Plex Sans Arabic';c.textAlign='left';c.fillText('المسقط الأفقي: شعاع المحدد الجانبي',12,18);c.fillText('المسقط الجانبي: مسار الانزلاق 3°',12,mid+18);c.textAlign='right';c.fillText('المدرج',X(0)+W*.04,Yp(0)-10);requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

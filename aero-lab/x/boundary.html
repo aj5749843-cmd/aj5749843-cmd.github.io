@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الطبقة الحدية وانفصال الجريان · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="قرب أي سطح يتباطأ الهواء حتى يلتصق به. طبّقي تدرّج ضغط مساعدًا أو معاكسًا، وحرّكي المجس لتري شكل السرعة، واكتشفي أين ينفصل الجريان.">
+<meta property="og:title" content="الطبقة الحدية وانفصال الجريان · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="قرب أي سطح يتباطأ الهواء حتى يلتصق به. طبّقي تدرّج ضغط مساعدًا أو معاكسًا، وحرّكي المجس لتري شكل السرعة، واكتشفي أين ينفصل الجريان.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#aerodynamics">الديناميكا الهوائية</a></div><span class="chip">الديناميكا الهوائية</span><h1>الطبقة الحدية وانفصال الجريان</h1><p>قرب أي سطح يتباطأ الهواء حتى يلتصق به. طبّقي تدرّج ضغط مساعدًا أو معاكسًا، وحرّكي المجس لتري شكل السرعة، واكتشفي أين ينفصل الجريان.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>الجريان والسطح</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>سماكة الطبقة الحدية على طول السطح</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>شكل السرعة عند المجس</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>اللزوجة تجعل الهواء الملاصق للسطح ساكنًا، فتتكون طبقة رقيقة تتغير فيها السرعة من صفر إلى سرعة الجريان. إذا ارتفع الضغط على طول السطح (تدرّج معاكس، كما على مؤخرة الجناح) تفقد الطبقة طاقتها حتى يعكس الهواء اتجاهه قرب الجدار وينفصل الجريان. هذا سبب انهيار الجناح عند زوايا الهجوم الكبيرة.</p><div class="eq">θ² = (0.45ν / U<sub>e</sub>⁶) ∫ U<sub>e</sub>⁵ dx  ·  λ = (θ²/ν) dU<sub>e</sub>/dx  ·  الانفصال عند λ ≈ −0.09</div><p class="lim">حدود النموذج: طبقة حدية رقائقية ثنائية الأبعاد بطريقة ثويتس التكاملية، وشكل سرعة بولهاوزن التقريبي، دون انتقال إلى الاضطراب.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;
+const sU=Lab.slider(sl,{id:'u',label:'سرعة الجريان',min:2,max:40,step:1,val:15,unit:'م/ث'},up),sK=Lab.slider(sl,{id:'k',label:'تدرّج الضغط (سالب: معاكس)',min:-.6,max:.6,step:.01,val:-.25},up),sP=Lab.slider(sl,{id:'p',label:'موضع المجس',min:2,max:98,step:1,val:50,unit:'% من الطول'},up);
+const Lp=.5,nu=1.5e-5,N=400;
+function solve(){const U0=sU.get(),k=sK.get(),Ue=x=>U0*(1+k*x/Lp),dUe=U0*k/Lp;let I=0,sep=null;const r=[];
+ for(let i=1;i<=N;i++){const x=i/N*Lp,ue=Ue(x);if(ue<=0)break;I+=Math.pow(Ue(x-Lp/N/2),5)*Lp/N;const th2=.45*nu/Math.pow(ue,6)*I,th=Math.sqrt(th2),lam=th2/nu*dUe;
+  const l=Math.max(-.09,Math.min(.25,lam)),H=l>=0?2.61-3.75*l+5.24*l*l:2.088+.0731/(l+.14),S=l>=0?.22+1.57*l-1.8*l*l:.22+1.402*l+.018*l/(l+.107);
+  r.push({x,ue,th,lam,ds:H*th,cf:2*nu*S/(ue*th),d:th*(H>2.6?7.5:7.5+(H-2.6)*4)});if(lam<=-.09&&sep===null){sep=x;break}}return{r,sep}}
+function prof(lam){const L=Math.max(-12,Math.min(12,lam*85));const pts=[];for(let e=0;e<=1.0001;e+=.02){pts.push([2*e-2*e**3+e**4+L/6*e*(1-e)**3,e])}return pts}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let S,T=0,last=performance.now();
+function calc(){S=solve();const r=S.r,pi=Math.min(r.length-1,Math.floor(sP.get()/100*N)),q=r[pi]||r[r.length-1],Re=sU.get()*Lp/nu;
+ Lab.kpis(document.getElementById('kp'),[{l:'رقم رينولدز عند نهاية السطح',v:(Re/1e5).toFixed(2)+'×10⁵',c:Re>5e5?'rd':''},{l:'موضع الانفصال',v:S.sep?Lab.f(S.sep/Lp*100,0)+'%':'لا انفصال',c:S.sep?'rd':'gr',u:S.sep?'من طول السطح':''},
+  {l:'سماكة الطبقة عند المجس',v:Lab.f(q.d*1000,2),u:'مم'},{l:'معامل الشكل H',v:Lab.f(q.ds/q.th,2),u:'2.59 للسطح المستوي، 3.5 قرب الانفصال'},{l:'احتكاك الجدار c<sub>f</sub>',v:Lab.f(q.cf*1000,2)+'×10⁻³'}]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:r.map(p=>[p.x/Lp*100,p.d*1000]),color:'#5cc8f2'},{pts:r.map(p=>[p.x/Lp*100,p.ds*1000]),color:'#d9ad45'},{pts:r.map(p=>[p.x/Lp*100,p.th*1000]),color:'#4fd08a'}],vlines:[[sP.get(),'#f2cd72']].concat(S.sep?[[S.sep/Lp*100,'#ff7a6b']]:[]),xl:'الموضع على السطح %',yl:'السماكة (مم)',xr:[0,100]});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','سماكة الطبقة δ'],['#d9ad45','سماكة الإزاحة δ*'],['#4fd08a','سماكة الزخم θ'],['#ff7a6b','الانفصال']]);
+ const pf=prof(q.lam);Lab.plot(document.getElementById('p2'),{series:[{pts:prof(0),color:'#9aa8ff',dash:'5 4',wd:1.4},{pts:pf,color:'#5cc8f2'}],xl:'u / U<sub>e</sub>',yl:'y / δ',xr:[-.2,1.15],yr:[0,1]});Lab.legend(document.getElementById('l2'),[['#5cc8f2','عند المجس'],['#9aa8ff','سطح مستوٍ بلا تدرّج']]);
+ document.getElementById('tg').textContent='الطبقة الحدية مكبّرة رأسيًا';
+ Lab.coach(document.getElementById('co'),'م. لين','كبيرة مهندسي الديناميكا الهوائية',S.sep?`الضغط المرتفع على طول السطح أوقف الهواء قرب الجدار عند ${Lab.f(S.sep/Lp*100,0)}% من الطول. بعده يعكس الهواء اتجاهه وتتكون دوامات: هذا انفصال الجريان.`:sK.get()>0?'التدرّج المساعد (الضغط يقل) يسرّع الهواء فتبقى الطبقة رقيقة وملتصقة، ويصبح شكل السرعة ممتلئًا.':Re>5e5?'رقم رينولدز كبير: في الواقع قد تتحول الطبقة إلى مضطربة قبل نهاية السطح، والنموذج هنا رقائقي فقط.':'حرّكي المجس نحو النهاية وزيدي التدرّج المعاكس لتري شكل السرعة ينحني قرب الجدار قبل الانفصال.')}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(dirty){dirty=false;calc()}
+ const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const x0=W*.05,x1=W*.95,yw=H*.78,X=x=>x1-x/Lp*(x1-x0),dmax=Math.max(...S.r.map(p=>p.d)),sc=H*.45/Math.max(dmax,1e-4);
+ c.fillStyle='#2a4a7a';c.fillRect(x0,yw,x1-x0,12);c.fillStyle='rgba(92,200,242,.12)';c.beginPath();c.moveTo(X(0),yw);S.r.forEach(p=>c.lineTo(X(p.x),yw-p.d*sc));c.lineTo(X(S.r[S.r.length-1].x),yw);c.fill();
+ c.strokeStyle='#5cc8f2';c.lineWidth=2;c.beginPath();S.r.forEach((p,i)=>i?c.lineTo(X(p.x),yw-p.d*sc):c.moveTo(X(p.x),yw-p.d*sc));c.stroke();
+ if(S.sep){c.fillStyle='#ff7a6b';c.beginPath();c.arc(X(S.sep),yw-4,6,0,7);c.fill();for(let k=0;k<3;k++){const cx=X(S.sep)-(k+1)*W*.06,r=H*.05+k*6,a=T*3+k;c.strokeStyle='rgba(255,122,107,.6)';c.beginPath();c.arc(cx,yw-r-4,r,a,a+4.5);c.stroke()}}
+ const pi=Math.min(S.r.length-1,Math.floor(sP.get()/100*N)),q=S.r[pi],px=X(q.x),pf=prof(q.lam);c.strokeStyle='#f2cd72';c.lineWidth=2;c.beginPath();c.moveTo(px,yw);c.lineTo(px,yw-q.d*sc*1.1);c.stroke();
+ pf.forEach((p,i)=>{if(i%3)return;const y=yw-p[1]*q.d*sc,l=p[0]*W*.08;c.strokeStyle=p[0]<0?'#ff7a6b':'#f2cd72';c.lineWidth=1.6;c.beginPath();c.moveTo(px,y);c.lineTo(px-l,y);c.stroke()});
+ c.fillStyle='#9fb2cf';c.font='13px IBM Plex Sans Arabic';c.textAlign='right';c.fillText('اتجاه الجريان ←',W-14,24);c.textAlign='center';c.fillText('المجس',px,yw+30);requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

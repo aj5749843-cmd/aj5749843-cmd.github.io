@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خريطة الضاغط وحدود التشغيل · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="خريطة الضاغط تُظهر نسبة الضغط مع تدفق الهواء لكل سرعة دوران. حرّكي السرعة وفتحة الفوهة، وأضيفي تشوّه المدخل، وراقبي هامش الانهيار (Surge).">
+<meta property="og:title" content="خريطة الضاغط وحدود التشغيل · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="خريطة الضاغط تُظهر نسبة الضغط مع تدفق الهواء لكل سرعة دوران. حرّكي السرعة وفتحة الفوهة، وأضيفي تشوّه المدخل، وراقبي هامش الانهيار (Surge).">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#propulsion">الدفع</a></div><span class="chip">الدفع</span><h1>خريطة الضاغط وحدود التشغيل</h1><p>خريطة الضاغط تُظهر نسبة الضغط مع تدفق الهواء لكل سرعة دوران. حرّكي السرعة وفتحة الفوهة، وأضيفي تشوّه المدخل، وراقبي هامش الانهيار (Surge).</p></div>
+<div class="lab"><aside class="pn ctl"><h3>المحرك</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>هامش الانهيار مع سرعة الدوران</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>الكفاءة على خط السرعة الحالي</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>الضاغط يرفع الضغط، لكن لكل سرعة دوران حد: إذا زاد الضغط المطلوب أو قلّ تدفق الهواء كثيرًا تتوقف الشفرات عن الضخ فجأة ويرتد الهواء للخلف، وهذا هو «الانهيار» الذي قد يدمر المحرك. نقطة التشغيل هي التقاء خط السرعة مع ما تفرضه الفوهة والتوربين. هامش الانهيار هو المسافة الآمنة بين نقطة التشغيل وخط الانهيار.</p><div class="eq">SM = (π<sub>surge</sub> − π<sub>op</sub>) / π<sub>op</sub> × 100%  ·  ṁ<sub>c</sub> = ṁ√θ/δ  ·  N<sub>c</sub> = N/√θ</div><p class="lim">حدود النموذج: خريطة تحليلية تمثيلية (خطوط سرعة على شكل قطع مكافئ) وخط تشغيل مكافئ، وليست خريطة محرك حقيقي.</p></div></section></div>
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;
+const sN=Lab.slider(sl,{id:'n',label:'سرعة الدوران المصححة',min:60,max:105,step:1,val:95,unit:'%'},up),sA=Lab.slider(sl,{id:'a',label:'فتحة الفوهة (خط التشغيل)',min:70,max:130,step:1,val:100,unit:'%'},up),sDst=Lab.slider(sl,{id:'ds',label:'تشوّه تدفق المدخل',min:0,max:30,step:1,val:0,unit:'%'},up);
+const PI0=12;// design pressure ratio at N=1
+const line=(N,m)=>{const mp=N*1.0,w=.28*N;return 1+(PI0-1)*N*N*(1-Math.pow((m-mp)/w,2)*.55)};// speed line
+const surgeM=N=>N*.916;// peak region left boundary
+const surgePi=N=>line(N,surgeM(N));
+const opPi=(m,A)=>1+(PI0-1)*.6*Math.pow(m,2)/Math.pow(A,2);
+function opPoint(N,A){let lo=surgeM(N),hi=N+.28*N;for(let k=0;k<60;k++){const m=(lo+hi)/2;line(N,m)-opPi(m,A)>0?lo=m:hi=m}const m=(lo+hi)/2;return[m,line(N,m)]}
+const eff=(N,m)=>.88-1.2*Math.pow(m-N*.97,2)-.25*Math.pow(N-.95,2);
+const V=Lab.canvas(document.getElementById('cv'),()=>up());let st={};
+function calc(){const N=sN.get()/100,A=sA.get()/100,[m,pi]=opPoint(N,A),sp=surgePi(N)*(1-sDst.get()/100*.6),SM=(sp-pi)/pi*100;st={N,A,m,pi,sp,SM};
+ Lab.kpis(document.getElementById('kp'),[{l:'نسبة الضغط',v:Lab.f(pi,2),c:'au'},{l:'التدفق المصحح',v:Lab.f(m*100,1)+'%'},{l:'الكفاءة',v:Lab.f(eff(N,m)*100,1)+'%'},{l:'هامش الانهيار',v:Lab.f(SM,1)+'%',c:SM<5?'rd':SM<12?'au':'gr',u:SM<0?'انهيار! الهواء يرتد للخلف':SM<10?'هامش ضيق':'هامش آمن'}]);
+ const sm=[];for(let n=.6;n<=1.05;n+=.01){const A2=A,[mm,pp]=opPoint(n,A2);sm.push([n*100,(surgePi(n)*(1-sDst.get()/100*.6)-pp)/pp*100])}
+ Lab.plot(document.getElementById('p1'),{series:[{pts:sm,color:'#5cc8f2'},{pts:[[60,10],[105,10]],color:'#d9ad45',dash:'5 4',wd:1.4},{pts:[[60,0],[105,0]],color:'#ff7a6b',wd:1.4}],marks:[[N*100,SM]],xl:'سرعة الدوران %',yl:'هامش الانهيار %'});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','هامش الانهيار على خط التشغيل'],['#d9ad45','الحد المرغوب 10%'],['#ff7a6b','الانهيار']]);
+ const ef=[];for(let mm=surgeM(N);mm<=N*1.25;mm+=.005)ef.push([mm*100,eff(N,mm)*100]);Lab.plot(document.getElementById('p2'),{series:[{pts:ef,color:'#4fd08a'}],marks:[[m*100,eff(N,m)*100]],xl:'التدفق المصحح %',yl:'الكفاءة %'});Lab.legend(document.getElementById('l2'),[['#4fd08a','الكفاءة على خط السرعة الحالي']]);
+ document.getElementById('tg').textContent='خريطة الضاغط';
+ Lab.coach(document.getElementById('co'),'م. أسماء','مهندسة الدفع والطاقة',SM<0?'نقطة التشغيل فوق خط الانهيار: الضاغط ينهار. في المحرك الحقيقي تُفتح صمامات تصريف الهواء ليعود إلى الهامش الآمن.':sDst.get()>10?'تشوه المدخل (رياح جانبية قوية أو زاوية هجوم كبيرة) يقرّب خط الانهيار. لهذا يُترك هامش كافٍ في التصميم.':'إغلاق الفوهة يرفع خط التشغيل نحو الانهيار، وفتحها يبعده لكن يخفض الضغط والدفع. هذا هو الحل الوسط في تصميم المحرك.');draw()}
+function draw(){const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const L=56,B=40,X=m=>L+(m-.3)/(1.35-.3)*(W-L-20),Y=p=>H-B-(p-1)/(14-1)*(H-B-20);
+ c.strokeStyle='#18325a';for(let p=2;p<=14;p+=2){c.beginPath();c.moveTo(L,Y(p));c.lineTo(W-20,Y(p));c.stroke();c.fillStyle='#9fb2cf';c.font='12px B612 Mono';c.textAlign='right';c.fillText(p,L-6,Y(p)+4)}
+ for(let n=.6;n<=1.051;n+=.05){c.strokeStyle=Math.abs(n-st.N)<.025?'#5cc8f2':'rgba(92,200,242,.35)';c.lineWidth=Math.abs(n-st.N)<.025?2.5:1.2;c.beginPath();for(let m=surgeM(n);m<=n*1.25;m+=.005){const p=line(n,m);if(p<1)break;m===surgeM(n)?c.moveTo(X(m),Y(p)):c.lineTo(X(m),Y(p))}c.stroke();c.fillStyle='#9fb2cf';c.textAlign='left';c.fillText(Math.round(n*100)+'%',X(surgeM(n))-30,Y(surgePi(n))-6)}
+ c.strokeStyle='#ff7a6b';c.lineWidth=2.5;c.beginPath();for(let n=.6;n<=1.05;n+=.01){const m=surgeM(n),p=surgePi(n)*(1-sDst.get()/100*.6);n===.6?c.moveTo(X(m),Y(p)):c.lineTo(X(m),Y(p))}c.stroke();
+ c.strokeStyle='#d9ad45';c.setLineDash([6,4]);c.beginPath();for(let m=.35;m<=1.05;m+=.01){const p=opPi(m,st.A);if(p>14)break;m===.35?c.moveTo(X(m),Y(p)):c.lineTo(X(m),Y(p))}c.stroke();c.setLineDash([]);
+ c.fillStyle='#f2cd72';c.beginPath();c.arc(X(st.m),Y(st.pi),7,0,7);c.fill();c.fillStyle='#eef3fb';c.font='13px IBM Plex Sans Arabic';c.textAlign='left';c.fillText('الأحمر: خط الانهيار · الذهبي: خط التشغيل · الأزرق: خطوط السرعة',L+10,30);c.textAlign='center';c.fillText('التدفق المصحح ←',W/2,H-10)}
+const loop=()=>{if(dirty){dirty=false;calc()}requestAnimationFrame(loop)};loop();
+
+</script>
+</body></html>

@@ -3,7 +3,7 @@ const LOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id
 const R=document.documentElement.dataset.root||'..';
 function page(o){
  document.body.insertAdjacentHTML('afterbegin',`<header class="top"><div class="wrap"><a class="brand" href="${R}/">${LOGO}<span><b>معمل هندسة الطيران الافتراضي</b><small>استكشف الطيران والفضاء بالعربية</small></span></a>
- <nav aria-label="القائمة"><a href="${R}/#experiments">التجارب</a><a href="${R}/#paths">مسارات التعلم</a><a href="${R}/topics.html">المواضيع</a><a href="${R}/#reach">الأثر</a></nav></div></header>`);
+ <nav aria-label="القائمة"><a href="${R}/#experiments">التجارب</a><a href="${R}/#applied">التطبيقية</a><a href="${R}/#paths">مسارات التعلم</a><a href="${R}/topics.html">المواضيع</a><a href="${R}/#reach">الأثر</a></nav></div></header>`);
  document.body.insertAdjacentHTML('beforeend',`<footer class="ft"><div class="wrap cols"><div><h4>معمل هندسة الطيران الافتراضي</h4><p>نماذج تعليمية مبسّطة للاستكشاف والتعلّم، وليست بديلًا عن التحليل الهندسي المعتمد.</p></div><div><h4>استكشف</h4><a href="${R}/stations/">محطات التحليل الخمس</a><a href="${R}/topics.html">كل المواضيع</a><a href="${R}/#experiments">كل التجارب</a></div><div><h4>عن المعمل</h4><a href="${R}/limits.html">أدلة النماذج وحدودها</a><a href="#">العودة للأعلى ↑</a></div></div><div class="wrap" style="margin-top:18px;font-size:13.5px">© 2026 معمل هندسة الطيران الافتراضي</div></footer>`);
 }
 const f=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
@@ -15,7 +15,11 @@ function slider(box,o,cb){const id='s_'+o.id;const d=document.createElement('div
 function seg(box,items,val,cb){const d=document.createElement('div');d.className='seg';d.setAttribute('role','group');
  items.forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.dataset.k=k;if(k===val)b.classList.add('on');b.setAttribute('aria-pressed',k===val);
   b.onclick=()=>{d.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});cb(k)};d.appendChild(b)});box.appendChild(d);return d}
-function kpis(el,arr){el.innerHTML=arr.map(k=>`<div><small>${k.l}</small><b class="${k.c||''}">${k.v}</b>${k.u?`<em>${k.u}</em>`:''}</div>`).join('')}
+let AB=null,LAST=null,KEL=null;
+function kpis(el,arr){KEL=el;LAST=arr;if(!el.dataset.ab){el.dataset.ab=1;const bar=document.createElement('div');bar.className='abbar';bar.innerHTML='<button type="button" class="btn ghost" data-a="s">حفظ الإعداد الحالي كـ A</button><button type="button" class="btn ghost" data-a="r" disabled>استرجاع A</button><button type="button" class="btn ghost" data-a="c" disabled>مسح A</button><span class="abhint">احفظي إعدادًا، ثم غيّري المدخلات وقارني B بـ A</span>';el.before(bar);
+  bar.onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==='s'){AB={v:LAST.map(k=>k.v),inp:[...document.querySelectorAll('input[type=range]')].map(i=>[i.id,i.value])}}else if(a==='c')AB=null;else if(a==='r'&&AB){AB.inp.forEach(([id,v])=>{const i=document.getElementById(id);if(i){i.value=v;i.dispatchEvent(new Event('input'))}})}
+  bar.querySelectorAll('[data-a=r],[data-a=c]').forEach(b=>b.disabled=!AB);kpis(KEL,LAST)}}
+ el.innerHTML=arr.map((k,i)=>`<div><small>${k.l}</small><b class="${k.c||''}">${k.v}</b>${k.u?`<em>${k.u}</em>`:''}${AB&&AB.v[i]!==undefined?`<em class="ab">A: ${AB.v[i]}</em>`:''}</div>`).join('')}
 function canvas(el,draw){const c=el.querySelector('canvas')||el.appendChild(document.createElement('canvas'));const ctx=c.getContext('2d');let W=0,H=0;
  const fit=()=>{const r=c.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;c.width=W*dp;c.height=H*dp;ctx.setTransform(dp,0,0,dp,0,0)};
  new ResizeObserver(()=>{fit();draw&&draw(ctx,W,H)}).observe(c);fit();return{ctx,get W(){return W},get H(){return H},c}}
