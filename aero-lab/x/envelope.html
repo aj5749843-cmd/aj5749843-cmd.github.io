@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>السحب والدفع وغلاف الطيران · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="وازني الدفع المتاح بالسحب المطلوب في كل سرعة وارتفاع، واكتشفي أقصى سرعة، وأفضل معدل تسلق، وحدود غلاف الطيران.">
+<meta property="og:title" content="السحب والدفع وغلاف الطيران · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="وازني الدفع المتاح بالسحب المطلوب في كل سرعة وارتفاع، واكتشفي أقصى سرعة، وأفضل معدل تسلق، وحدود غلاف الطيران.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="أريج عطاالله الجبرتي">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#performance">أداء الطائرات</a></div><span class="chip">أداء الطائرات</span><h1>السحب والدفع وغلاف الطيران</h1><p>وازني الدفع المتاح بالسحب المطلوب في كل سرعة وارتفاع، واكتشفي أقصى سرعة، وأفضل معدل تسلق، وحدود غلاف الطيران.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>الطائرة والظروف</h3><div id="ty"></div><div id="sl"></div></aside>
+<section><div class="kp" id="kp"></div>
+<div class="pn"><h3>الدفع المطلوب والمتاح عند الارتفاع المختار</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div>
+<div class="two" style="margin-top:14px"><div class="pn"><h3>غلاف الطيران</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div><div class="pn"><h3>معدل التسلق مع السرعة</h3><svg id="p3"></svg><div class="legend" id="l3"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>السحب نوعان: سحب احتكاكي يكبر مع مربع السرعة، وسحب مستحث يصغر كلما زادت السرعة لأن الجناح يحتاج زاوية هجوم أقل. مجموعهما منحنى على شكل حرف U. حيث يتقاطع هذا المنحنى مع الدفع المتاح تقع أقصى سرعة وأدناها. ومع الارتفاع يقل الهواء فيضعف المحرك، حتى يختفي الفائض عند السقف.</p>
+<div class="eq">D = ½ρV²S C<sub>D0</sub> + 2W² / (ρV²S π AR e)   ·   RoC = (T − D) V / W</div>
+<p class="lim">حدود النموذج: قطبية سحب مكافئة بلا ارتفاع سحب انضغاطي، ودفع ينخفض مع كثافة الهواء بالأس 0.8. الطائرات تمثيلية وليست طرازات حقيقية.</p></div></section></div>
+
+</main>
+<script src="../lab.js"></script>
+<script src="../aero.js"></script>
+<script>Lab.page();
+const AC={jet:{n:'طائرة ركاب ضيقة البدن',W:70000,S:122,CD0:.022,AR:9.5,e:.8,T0:2*110000,CLmax:1.5,Mmo:.82,n2:.9,kM:.4},biz:{n:'طائرة رجال أعمال',W:16000,S:48,CD0:.021,AR:7.8,e:.8,T0:2*30000,CLmax:1.4,Mmo:.85,n2:.9,kM:.4},tp:{n:'طائرة توربوبروب إقليمية',W:21000,S:61,CD0:.027,AR:12,e:.85,T0:2*36000,CLmax:1.6,Mmo:.55,n2:.7,kM:.9}};
+let ty='jet',dirty=true;const up=()=>dirty=true;Lab.seg(document.getElementById('ty'),Object.entries(AC).map(([k,v])=>[k,v.n]),'jet',k=>{ty=k;up()});
+const sl=document.getElementById('sl'),sW=Lab.slider(sl,{id:'w',label:'الوزن (نسبة من الأقصى)',min:60,max:100,step:1,val:85,unit:'%'},up),sH=Lab.slider(sl,{id:'h',label:'الارتفاع',min:0,max:13000,step:250,val:9000,unit:'م'},up),
+ sT=Lab.slider(sl,{id:'t',label:'إعداد الدفع',min:50,max:100,step:1,val:100,unit:'%'},up);
+const g=9.81,kmh=3.6;
+function model(h){const a=AC[ty],i=AERO.isa(h),rho0=1.225,W=a.W*g*sW.get()/100,T0=a.T0*sT.get()/100*Math.pow(i.rho/rho0,a.n2),Tf=V=>T0*Math.max(.05,1-a.kM*V/i.a),K=1/(Math.PI*a.AR*a.e);
+ const D=V=>.5*i.rho*V*V*a.S*a.CD0+W*W*K/(.5*i.rho*V*V*a.S),Vs=Math.sqrt(2*W/(i.rho*a.S*a.CLmax)),Vmo=a.Mmo*i.a;return{a,i,W,T:Tf,D,Vs,Vmo,K}}
+function roots(m){const f=V=>m.T(V)-m.D(V);let lo=null,hi=null,prev=f(20);for(let V=21;V<=400;V+=1){const c=f(V);if(prev<0&&c>=0&&lo===null)lo=V;if(prev>=0&&c<0)hi=V;prev=c}return[lo,hi]}
+function draw(){const m=model(sH.get()),[r1,r2]=roots(m),a=m.a;const Vmin=r1===null?m.Vs:Math.max(m.Vs,r1),Vmax=r2===null?m.Vmo:Math.min(r2,m.Vmo);
+ const Vmd=Math.pow(m.W*m.W*m.K/(.25*m.i.rho**2*a.S**2*a.CD0),.25),LDm=1/(2*Math.sqrt(a.CD0*m.K));
+ const dr=[],dp=[],di=[],tr=[],rc=[];let best=[0,0];for(let V=Math.max(30,m.Vs*.8);V<=Math.min(330,m.Vmo*1.12);V+=2){const D=m.D(V),Dp=.5*m.i.rho*V*V*a.S*a.CD0;dr.push([V*kmh,D/1000]);dp.push([V*kmh,Dp/1000]);di.push([V*kmh,(D-Dp)/1000]);tr.push([V*kmh,m.T(V)/1000]);
+  const roc=(m.T(V)-D)*V/m.W;if(V>=m.Vs&&V<=m.Vmo){rc.push([V*kmh,roc*196.85]);if(roc>best[1])best=[V,roc]}}
+ // ceiling + envelope
+ const lo=[],hi=[];let ceil=null;for(let h=0;h<=15000;h+=250){const mm=model(h),[q1,q2]=roots(mm);let mx=-1;for(let V=mm.Vs;V<=mm.Vmo;V+=2)mx=Math.max(mx,(mm.T(V)-mm.D(V))*V/mm.W);
+  if(mx<.508){ceil=h;break}lo.push([Math.max(mm.Vs,q1||0)*kmh,h/1000]);hi.push([Math.min(q2||mm.Vmo,mm.Vmo)*kmh,h/1000])}
+ const env=lo.concat(hi.slice().reverse(),[lo[0]]);
+ Lab.kpis(document.getElementById('kp'),[{l:'سرعة الانهيار',v:Lab.f(m.Vs*kmh,0),u:'كم/س (سرعة حقيقية)'},{l:'سرعة أقل سحب',v:Lab.f(Vmd*kmh,0),u:'كم/س · أفضل L/D = '+Lab.f(LDm,1),c:'gr'},{l:'أقصى سرعة',v:Vmax>Vmin?Lab.f(Vmax*kmh,0):'—',u:Vmax>=m.Vmo-1?'محدودة برقم ماخ الأقصى':'محدودة بالدفع',c:'au'},
+  {l:'أقصى معدل تسلق',v:best[1]>0?Lab.f(best[1]*196.85,0):'0',u:'قدم/دقيقة'},{l:'سقف الخدمة',v:ceil===null?'> 15,000':Lab.f(ceil,0),u:'م (معدل تسلق 100 قدم/دقيقة)'}]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:dp,color:'#9aa8ff',wd:1.4,dash:'5 4'},{pts:di,color:'#4fd08a',wd:1.4,dash:'5 4'},{pts:dr,color:'#5cc8f2'},{pts:tr,color:'#d9ad45'}],vlines:[[m.Vs*kmh,'#ff7a6b'],[m.Vmo*kmh,'#ff7a6b']],marks:Vmax>Vmin?[[Vmax*kmh,m.D(Vmax)/1000],[Vmd*kmh,m.D(Vmd)/1000,'#4fd08a']]:[],xl:'السرعة الحقيقية (كم/س)',yl:'القوة (كيلونيوتن)',h:320});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','السحب الكلي = الدفع المطلوب'],['#d9ad45','الدفع المتاح'],['#9aa8ff','السحب الطفيلي'],['#4fd08a','السحب المستحث'],['#ff7a6b','حد الانهيار وحد ماخ']]);
+ Lab.plot(document.getElementById('p2'),{series:[{pts:env,color:'#5cc8f2'}],marks:[[Math.min(Math.max(Vmd*kmh,(Vmin)*kmh),Vmax*kmh),sH.get()/1000]],xl:'السرعة الحقيقية (كم/س)',yl:'الارتفاع (كم)',yr:[0,15]});
+ Lab.legend(document.getElementById('l2'),[['#5cc8f2','حدود الطيران الممكن'],['#f2cd72','ارتفاعك الحالي']]);
+ Lab.plot(document.getElementById('p3'),{series:[{pts:rc,color:'#4fd08a'}],marks:best[1]>0?[[best[0]*kmh,best[1]*196.85]]:[],xl:'السرعة الحقيقية (كم/س)',yl:'معدل التسلق (قدم/دقيقة)'});
+ Lab.legend(document.getElementById('l3'),[['#4fd08a','القدرة الفائضة ÷ الوزن'],['#f2cd72','أفضل معدل تسلق']]);
+ Lab.coach(document.getElementById('co'),'الكابتن هيا','قائدة طائرات واختبارات طيران',Vmax<=Vmin?`عند ${Lab.f(sH.get(),0)} م لا يكفي الدفع لأي سرعة آمنة. أنتِ فوق السقف: خففي الوزن أو انزلي.`
+  :`عند هذا الارتفاع نطاق السرعات المتاح من ${Lab.f(Vmin*kmh,0)} إلى ${Lab.f(Vmax*kmh,0)} كم/س. كلما صعدتِ ضاق النطاق حتى يلتقي الحدّان، وهذا ما يسميه الطيارون «زاوية التابوت».`)}
+const loop=()=>{if(dirty){dirty=false;draw()}requestAnimationFrame(loop)};loop();
+
+</script>
+</body></html>

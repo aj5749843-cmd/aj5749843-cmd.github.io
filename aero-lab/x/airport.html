@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كيف يُبنى المطار · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="وجّهي المدرج حسب وردة الرياح، واحسبي طوله المطلوب للطائرة والحرارة والارتفاع، وشاهدي سعته وتأخير الطوابير.">
+<meta property="og:title" content="كيف يُبنى المطار · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="وجّهي المدرج حسب وردة الرياح، واحسبي طوله المطلوب للطائرة والحرارة والارتفاع، وشاهدي سعته وتأخير الطوابير.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="أريج عطاالله الجبرتي">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#airports">المجال الجوي والمطارات</a></div><span class="chip">المجال الجوي والمطارات</span><h1>كيف يُبنى المطار</h1><p>وجّهي المدرج حسب وردة الرياح، واحسبي طوله المطلوب للطائرة والحرارة والارتفاع، وشاهدي سعته وتأخير الطوابير.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>الموقع والمدرج</h3><div id="sl"></div><button class="btn ghost" id="best" type="button" style="width:100%;justify-content:center">اقترحي أفضل اتجاه</button></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>تغطية الرياح مع اتجاه المدرج</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>التأخير مع الطلب في الساعة</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>تقلع الطائرات وتهبط عكس الريح، والريح الجانبية لها حد لكل طائرة. لذلك يُوجَّه المدرج بحيث تقع الريح الجانبية ضمن الحد في 95% من الوقت على الأقل (توصية منظمة الطيران المدني الدولي). طول المدرج يزيد مع ارتفاع المطار وحرارة الجو لأن الهواء الأقل كثافة يُضعف الرفع والمحرك. أما السعة فتحددها المسافة بين الطائرات القادمة وزمن إشغال المدرج، وحين يقترب الطلب من السعة يتضاعف التأخير بسرعة.</p>
+<div class="eq">L = L<sub>ref</sub> × (1 + 0.07 h/300) × (1 + 0.01 ΔT) × (1 + 0.10 G)   ·   W<sub>q</sub> = ρ / (μ − λ)</div>
+<p class="lim">حدود النموذج: وردة رياح افتراضية تولَّد من الاتجاه السائد، وتصحيحات طول المدرج بالعلاقات التقريبية لدليل تصميم المطارات (ICAO Doc 9157). التأخير بنموذج طابور M/M/1.</p></div></section></div>
+
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl'),D=Math.PI/180;let dirty=true;const up=()=>dirty=true;
+const sWd=Lab.slider(sl,{id:'wd',label:'اتجاه الريح السائدة (من)',min:0,max:350,step:10,val:330,unit:'°'},up),sSp=Lab.slider(sl,{id:'sp',label:'تشتت اتجاه الريح',min:20,max:120,step:5,val:45,unit:'°'},up),
+ sRw=Lab.slider(sl,{id:'rw',label:'اتجاه المدرج',min:0,max:175,step:5,val:90,unit:'°'},up),sX=Lab.slider(sl,{id:'x',label:'حد الريح الجانبية للطائرة',min:10,max:35,step:1,val:20,unit:'عقدة'},up),
+ sE=Lab.slider(sl,{id:'e',label:'ارتفاع المطار',min:0,max:2500,step:50,val:610,unit:'م'},up),sTt=Lab.slider(sl,{id:'t',label:'حرارة أشد أيام الصيف',min:15,max:50,step:1,val:45,unit:'°م'},up),
+ sG=Lab.slider(sl,{id:'g',label:'ميل المدرج',min:0,max:1.5,step:.1,val:.2,unit:'%'},up),sL=Lab.slider(sl,{id:'l',label:'الطلب (حركات في الساعة)',min:5,max:45,step:1,val:30},up),sS=Lab.slider(sl,{id:'s',label:'الفصل بين القادمين',min:2.5,max:6,step:.5,val:3,unit:'ميل بحري'},up);
+// wind rose: 16 dirs x speeds (kt) bins
+const SP=[[3,7],[7,13],[13,20],[20,30],[30,40]];let rose=[];
+function mkRose(){rose=[];const m=sWd.get(),s=sSp.get();let tot=0;for(let i=0;i<16;i++){const d=i*22.5;let dd=((d-m+540)%360)-180;const w=Math.exp(-dd*dd/(2*s*s))+.08;const bins=SP.map((b,k)=>w*[.3,.34,.22,.11,.03][k]*(1+.6*Math.exp(-dd*dd/(2*s*s))*k/4));rose.push(bins);bins.forEach(v=>tot+=v)}
+ rose=rose.map(b=>b.map(v=>v/tot*.88));} // 12% calm
+function cover(h){let c=.12;rose.forEach((b,i)=>b.forEach((p,k)=>{const sp=(SP[k][0]+SP[k][1])/2,xw=Math.abs(sp*Math.sin((i*22.5-h)*D));if(xw<=sX.get())c+=p;else if(SP[k][0]*Math.abs(Math.sin((i*22.5-h)*D))<sX.get()){const f=(sX.get()/Math.abs(Math.sin((i*22.5-h)*D))-SP[k][0])/(SP[k][1]-SP[k][0]);c+=p*Math.max(0,Math.min(1,f))}}));return c}
+document.getElementById('best').onclick=()=>{let b=0,bv=0;for(let h=0;h<180;h+=5){const v=cover(h);if(v>bv){bv=v;b=h}}sRw.set(b);up()};
+const V=Lab.canvas(document.getElementById('cv'));let st={},T=0,last=performance.now();
+const rn=h=>{let a=Math.round(h/10)%36||36,b=(a+18)%36||36;return[a,b].map(x=>String(x).padStart(2,'0'))};
+function calc(){mkRose();const h=sRw.get(),cv=cover(h),L=2100*(1+.07*sE.get()/300)*(1+.01*Math.max(0,sTt.get()-(15-.0065*sE.get())))*(1+.1*sG.get());
+ const vapp=140,sep=sS.get(),mu=Math.min(vapp/sep,3600/50),lam=sL.get(),rho=lam/mu,Wq=rho<1?rho/(mu-lam)*60:Infinity;st={cv,L,mu,Wq,rho};
+ Lab.kpis(document.getElementById('kp'),[{l:'تغطية الرياح',v:Lab.f(cv*100,1)+'%',c:cv>=.95?'gr':'rd',u:cv>=.95?'تحقق توصية 95%':'أقل من 95%: يلزم مدرج ثانٍ أو اتجاه آخر'},{l:'رقما المدرج',v:rn(h).join(' / '),c:'au'},{l:'طول المدرج المطلوب',v:Lab.f(L,0),u:'م لطائرة ركاب ضيقة البدن (2100 م عند مستوى البحر)'},
+  {l:'سعة المدرج',v:Lab.f(mu,0),u:'هبوط في الساعة'},{l:'متوسط الانتظار',v:Number.isFinite(Wq)?Lab.f(Wq,1):'∞',u:rho>=1?'الطلب أكبر من السعة: الطابور يكبر بلا حد':'دقيقة لكل طائرة',c:rho>.85?'rd':''}]);
+ const cc=[];for(let x=0;x<180;x+=5)cc.push([x,cover(x)*100]);Lab.plot(document.getElementById('p1'),{series:[{pts:cc,color:'#5cc8f2'},{pts:[[0,95],[175,95]],color:'#4fd08a',dash:'5 4',wd:1.4}],marks:[[h,cv*100]],xl:'اتجاه المدرج (درجة)',yl:'التغطية %',xr:[0,175]});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','نسبة الوقت ضمن حد الريح الجانبية'],['#4fd08a','حد 95%']]);
+ const dq=[];for(let l=1;l<mu*.98;l+=.5)dq.push([l,(l/mu)/(mu-l)*60]);Lab.plot(document.getElementById('p2'),{series:[{pts:dq,color:'#d9ad45'}],marks:rho<1?[[lam,Wq]]:[],vlines:[[mu,'#ff7a6b']],xl:'الطلب (طائرة/ساعة)',yl:'الانتظار (دقيقة)',yr:[0,30]});
+ Lab.legend(document.getElementById('l2'),[['#d9ad45','متوسط التأخير'],['#ff7a6b','السعة']]);
+ document.getElementById('tg').textContent='المدرج '+rn(h).join('/')+' · وردة الرياح';
+ Lab.coach(document.getElementById('co'),'م. هيفاء','مخططة مطارات',cv<.95?`الريح تأتي غالبًا من ${sWd.get()}°، والمدرج على ${h}° يجعلها جانبية. جرّبي زر «اقترحي أفضل اتجاه».`:rho>.85?`الاتجاه ممتاز، لكن الطلب قريب من السعة (${Lab.f(rho*100,0)}%). قلّلي الفصل بين القادمين إن سمحت الرادارات، أو خططي لمدرج ثانٍ.`:`تصميم متوازن: تغطية ${Lab.f(cv*100,1)}% وانتظار قصير. حرارة ${sTt.get()}° رفعت طول المدرج إلى ${Lab.f(st.L,0)} م.`)}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(dirty){dirty=false;calc()}
+ const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const cx=W*.5,cy=H*.52,R=Math.min(W,H)*.4;
+ c.strokeStyle='#18325a';for(let r=1;r<=4;r++){c.beginPath();c.arc(cx,cy,R*r/4,0,7);c.stroke()}
+ const cols=['#1f4f7a','#2f7fb0','#5cc8f2','#d9ad45','#ff7a6b'],mx=Math.max(...rose.map(b=>b.reduce((a,v)=>a+v,0)));
+ rose.forEach((b,i)=>{let r0=R*.08;const a=(i*22.5-90)*D;b.forEach((p,k)=>{const r1=r0+p/mx*R*.9;c.fillStyle=cols[k];c.beginPath();c.arc(cx,cy,r1,a-.17,a+.17);c.arc(cx,cy,r0,a+.17,a-.17,true);c.fill();r0=r1})});
+ c.fillStyle='#9fb2cf';c.font='600 14px Readex Pro';c.textAlign='center';[['ش',0],['شرق',90],['ج',180],['غرب',270]].forEach(([t,d])=>{const a=(d-90)*D;c.fillText(t,cx+Math.cos(a)*(R+18),cy+Math.sin(a)*(R+18)+5)});
+ const h=sRw.get()*D,wl=sX.get()/40*R*.9;c.save();c.translate(cx,cy);c.rotate(h-Math.PI/2);c.fillStyle='rgba(79,208,138,.12)';c.fillRect(-R,-wl,2*R,2*wl);c.strokeStyle='rgba(79,208,138,.6)';c.setLineDash([5,4]);c.strokeRect(-R,-wl,2*R,2*wl);c.setLineDash([]);
+ c.fillStyle='#2a2f38';c.fillRect(-R*.95,-9,R*1.9,18);c.strokeStyle='#eef3fb';c.lineWidth=1.5;c.setLineDash([12,10]);c.beginPath();c.moveTo(-R*.85,0);c.lineTo(R*.85,0);c.stroke();c.setLineDash([]);
+ const u=(T*.15)%1;c.fillStyle='#f2cd72';c.beginPath();const px=-R*1.1+u*R*2.2;c.moveTo(px+12,0);c.lineTo(px-8,-8);c.lineTo(px-4,0);c.lineTo(px-8,8);c.closePath();c.fill();c.restore();
+ c.textAlign='right';c.font='13px IBM Plex Sans Arabic';['0–7','7–13','13–20','20–30','30+ عقدة'].forEach((t,k)=>{c.fillStyle=cols[k];c.fillRect(W-22,H-20-k*20,12,12);c.fillStyle='#9fb2cf';c.fillText(t,W-28,H-10-k*20)});
+ c.textAlign='left';c.fillStyle='#4fd08a';c.fillText('الشريط الأخضر: الرياح ضمن حد الريح الجانبية',12,H-12);requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

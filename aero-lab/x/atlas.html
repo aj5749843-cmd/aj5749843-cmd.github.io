@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أطلس الطائرات · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="اختاري طائرة من إحدى عشرة، وفكّكيها إلى أجزائها في مشهد ثلاثي الأبعاد، واضغطي على أي جزء لتعرفي وظيفته.">
+<meta property="og:title" content="أطلس الطائرات · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="اختاري طائرة من إحدى عشرة، وفكّكيها إلى أجزائها في مشهد ثلاثي الأبعاد، واضغطي على أي جزء لتعرفي وظيفته.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="أريج عطاالله الجبرتي">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#atlas">أطلس الطائرات</a></div><span class="chip">أطلس الطائرات</span><h1>أطلس الطائرات</h1><p>اختاري طائرة من إحدى عشرة، وفكّكيها إلى أجزائها في مشهد ثلاثي الأبعاد، واضغطي على أي جزء لتعرفي وظيفته.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>اختاري الطائرة</h3><select id="ac" aria-label="الطائرة"></select><div style="height:12px"></div><div id="sl"></div><h3 style="margin-top:6px">الأجزاء</h3><div id="parts" class="seg" style="flex-direction:column"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="pn" id="info" aria-live="polite"><h3 id="in">اضغطي على أي جزء</h3><p id="id" style="margin:0">اضغطي على جزء في المشهد أو من القائمة لتعرفي وظيفته ومادته. حرّكي مؤشر التفكيك لتري الأجزاء منفصلة.</p></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>كل طائرة حل وسط بين متطلبات متعارضة: السرعة، والمدى، والحمولة، والإقلاع من مدرج قصير. لذلك تختلف أماكن الجناح (عالٍ أو منخفض)، ونوع المحركات (نفاثة أو مروحية) ومكانها، وشكل الذيل. الطائرة العمودية (المروحية) تستبدل الجناح الثابت بجناح دوّار يصنع الرفع حتى وهي واقفة في الهواء.</p>
+<p class="lim">حدود النموذج: نماذج هندسية مبسّطة لفئات من الطائرات وليست طرازات حقيقية، والأرقام تمثيلية للفئة.</p></div></section></div>
+
+</main>
+<script src="../lab.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>Lab.page();
+const PD={fus:['جسم الطائرة','يحمل الركاب والحمولة والطاقم، ويربط الجناح بالذيل. معظمه أسطوانة مضغوطة لأن الأسطوانة توزع إجهاد الضغط بالتساوي.','ألومنيوم أو ألياف كربون'],
+wing:['الجناح','يولّد قوة الرفع، ويحمل الوقود في خزاناته الداخلية، وعليه الجنيحات (Ailerons) للالتفاف والقلابات (Flaps) لزيادة الرفع في الإقلاع والهبوط.','صندوق ألومنيوم أو ألياف كربون'],
+ht:['الذيل الأفقي','يوازن عزم الطائرة ويثبّتها في الانحدار، وعليه الرافع (Elevator) الذي يرفع المقدمة أو يخفضها.','ألومنيوم أو مواد مركبة'],
+vt:['الذيل العمودي','يمنع الطائرة من الانحراف يمينًا ويسارًا، وعليه الدفة (Rudder) للتحكم في الاتجاه، خاصة عند تعطل محرك.','مواد مركبة'],
+fan:['محرك مروحي نفاث (Turbofan)','مروحة كبيرة في المقدمة تدفع معظم الهواء حول قلب المحرك، فيعطي دفعًا كبيرًا باستهلاك وقود منخفض.','تيتانيوم وسبائك نيكل'],
+jet:['محرك نفاث مع حارق لاحق','يعطي دفعًا عاليًا لحجمه، والحارق اللاحق يحرق وقودًا إضافيًا في العادم لزيادة الدفع لحظيًا.','سبائك نيكل'],
+prop:['محرك توربيني مروحي (Turboprop)','توربين غازي يدير مروحة عبر صندوق تروس، وهو الأكفأ في الرحلات القصيرة والسرعات المتوسطة.','ألومنيوم ومواد مركبة'],
+piston:['محرك مكبسي ومروحة','محرك يشبه محرك السيارة يدير مروحة مباشرة، بسيط ورخيص للطائرات الخفيفة.','ألومنيوم'],
+gear:['عجلات الهبوط','تمتص صدمة الهبوط وتحمل الطائرة على الأرض، وتنطوي داخل الجسم أثناء الطيران لتقليل السحب.','فولاذ عالي المقاومة'],
+canopy:['قمرة القيادة','مكان الطيارين، وفيها أجهزة الطيران وأدوات التحكم. زجاجها متعدد الطبقات يتحمل الضغط والطيور.','أكريليك متعدد الطبقات'],
+rotor:['الدوّار الرئيسي','شفرات تدور فتعمل كجناح دوّار يصنع الرفع والدفع، وتغيير زاوية الشفرات يميل المروحية في أي اتجاه.','ألياف زجاجية وكربون'],
+trotor:['الدوّار الخلفي','يعاكس عزم دوران الدوّار الرئيسي حتى لا يدور جسم المروحية حول نفسه، ويتحكم في اتجاهها.','مواد مركبة'],
+boom:['ذراع الذيل','يبعد الدوّار الخلفي عن المركز حتى يعطي عزمًا كافيًا بقوة صغيرة.','ألومنيوم'],
+arms:['أذرع المسيّرة','تحمل المحركات الأربعة، وسرعة كل مروحة تتغير بالحاسوب للتحكم الكامل في الحركة.','ألياف كربون'],
+battery:['البطارية والحاسوب','مصدر الطاقة ونظام التحكم بالطيران مع الحساسات والملاحة بالأقمار.','ليثيوم أيون'],
+skid:['زلاجات الهبوط','قوائم بسيطة وخفيفة بدل العجلات.','ألومنيوم'],winglet:['الجنيحات الطرفية','تقلل دوامات أطراف الجناح فتخفض السحب المستحث وتوفر الوقود.','مواد مركبة']};
+const AC=[
+{n:'طائرة ركاب ضيقة البدن',L:38,R:2,w:{s:35,cr:6.5,ct:1.6,sw:25,dh:5,x:.43,z:-.55},ht:{s:12.5,cr:3.6,ct:1.2,sw:30,x:.06},vt:{h:6,cr:5,ct:1.6,sw:35,x:.08},eng:[['fan',.55,.33,-1.3,.95,3.8]],wl:1,st:['36 م','38 م','~ 75 طن','~ 830 كم/س','150–190 راكبًا']},
+{n:'طائرة ركاب عريضة البدن',L:64,R:3.1,w:{s:62,cr:11,ct:2.4,sw:31,dh:6,x:.42,z:-.6},ht:{s:21,cr:6,ct:2,sw:35,x:.06},vt:{h:10,cr:8,ct:2.5,sw:40,x:.08},eng:[['fan',.55,.3,-1.9,1.7,6.5]],wl:1,st:['60–65 م','64 م','~ 250 طن','~ 900 كم/س','300–400 راكب']},
+{n:'طائرة ركاب رباعية المحركات',L:70,R:3.3,w:{s:64,cr:12,ct:2.6,sw:37,dh:7,x:.42,z:-.6},ht:{s:22,cr:6.5,ct:2,sw:37,x:.06},vt:{h:11,cr:9,ct:3,sw:45,x:.08},eng:[['fan',.53,.22,-1.9,1.3,5],['fan',.47,.4,-1.5,1.3,5]],st:['64 م','70 م','~ 400 طن','~ 910 كم/س','400–500 راكب']},
+{n:'طائرة إقليمية توربوبروب',L:27,R:1.4,w:{s:27,cr:2.6,ct:1.4,sw:0,dh:0,x:.48,z:.95},ht:{s:7.5,cr:2,ct:1,sw:20,x:.05,top:1},vt:{h:4.6,cr:4,ct:2,sw:35,x:.06},eng:[['prop',.58,.3,.75,.6,4]],st:['27 م','27 م','~ 23 طن','~ 510 كم/س','70 راكبًا']},
+{n:'طائرة رجال أعمال',L:22,R:1.15,w:{s:20,cr:4,ct:1.2,sw:28,dh:4,x:.48,z:-.55},ht:{s:7,cr:2,ct:.9,sw:30,x:.04,top:1},vt:{h:3.6,cr:3.4,ct:1.6,sw:45,x:.06},eng:[['rear',.2,.0,.4,.6,3]],wl:1,st:['20 م','22 م','~ 20 طن','~ 900 كم/س','8–14 راكبًا']},
+{n:'طائرة شحن عسكرية',L:30,R:2.2,w:{s:40,cr:5,ct:2.5,sw:0,dh:-2,x:.5,z:1},ht:{s:16,cr:3.6,ct:1.8,sw:20,x:.05,top:1},vt:{h:7.5,cr:5.5,ct:3,sw:30,x:.06},eng:[['prop',.58,.2,.85,.7,4],['prop',.58,.4,.85,.7,4]],st:['40 م','30 م','~ 70 طن','~ 590 كم/س','حمولة 20 طنًا']},
+{n:'مقاتلة',L:17,R:.95,w:{s:10,cr:5.5,ct:1,sw:42,dh:-2,x:.4,z:-.1},ht:{s:6,cr:2.4,ct:.7,sw:45,x:.05},vt:{h:3,cr:2.8,ct:.8,sw:45,x:.1,twin:1},eng:[['jet',.08,.0,0,.6,4]],can:1,st:['10 م','17 م','~ 20 طنًا','حتى ماخ 2','طيار واحد']},
+{n:'طائرة تدريب خفيفة',L:8.5,R:.6,w:{s:10.5,cr:1.6,ct:1.1,sw:0,dh:5,x:.6,z:-.65},ht:{s:3.4,cr:1,ct:.6,sw:10,x:.05},vt:{h:1.4,cr:1.2,ct:.6,sw:30,x:.05},eng:[['piston',.98,0,0,.45,1]],can:1,st:['10.5 م','8.5 م','~ 1 طن','~ 220 كم/س','2 أشخاص']},
+{n:'طائرة شراعية',L:8,R:.4,w:{s:18,cr:1.2,ct:.4,sw:0,dh:3,x:.62,z:.55},ht:{s:2.6,cr:.7,ct:.4,sw:10,x:.02,top:1},vt:{h:1.3,cr:1.1,ct:.6,sw:20,x:.03},eng:[],can:1,st:['18 م','8 م','~ 500 كغ','~ 100 كم/س (انزلاق)','1–2 طيار']},
+{n:'مروحية',heli:1,L:13,R:1.2,st:['دوّار 11 م','13 م','~ 4.5 طن','~ 260 كم/س','6–8 أشخاص']},
+{n:'مسيّرة رباعية المراوح',quad:1,L:.9,st:['0.9 م','0.9 م','~ 3 كغ','~ 60 كم/س','حمولة 1 كغ']}];
+const sel=document.getElementById('ac');AC.forEach((a,i)=>sel.insertAdjacentHTML('beforeend',`<option value="${i}">${i+1}. ${a.n}</option>`));
+const sx=Lab.slider(document.getElementById('sl'),{id:'x',label:'التفكيك',min:0,max:1,step:.01,val:0,fmt:v=>Math.round(v*100)+'%'});
+const V=document.getElementById('cv'),R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));V.appendChild(R.domElement);R.domElement.setAttribute('aria-label','مشهد ثلاثي الأبعاد للطائرة');
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x050d1a);sc.fog=new THREE.Fog(0x050d1a,30,70);const cam=new THREE.PerspectiveCamera(38,16/9,.1,200);cam.position.set(-12,7,13.5);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=.6;
+sc.add(new THREE.HemisphereLight(0xbcd4ff,0x0a1426,.85));const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(8,14,6);sc.add(dl);const dl2=new THREE.DirectionalLight(0xd9ad45,.35);dl2.position.set(-10,4,-8);sc.add(dl2);
+const grid=new THREE.GridHelper(60,30,0x21406f,0x10233f);grid.position.y=-3.2;sc.add(grid);
+const M=c=>new THREE.MeshStandardMaterial({color:c,metalness:.35,roughness:.45});const COL={fus:0xdfe6ef,wing:0x8fa3c0,ht:0x8fa3c0,vt:0x1e3a6b,eng:0xd9ad45,gear:0x2b2f36,can:0x5cc8f2,dark:0x22303f};
+function loft(secs){const g=new THREE.BufferGeometry(),p=[],n=secs[0].length;for(let s=0;s<secs.length-1;s++)for(let i=0;i<n;i++){const a=secs[s][i],b=secs[s][(i+1)%n],c=secs[s+1][(i+1)%n],d=secs[s+1][i];p.push(...a,...b,...c,...a,...c,...d)}
+ [0,secs.length-1].forEach((s,k)=>{const S=secs[s],cx=S.reduce((q,v)=>[q[0]+v[0]/n,q[1]+v[1]/n,q[2]+v[2]/n],[0,0,0]);for(let i=0;i<n;i++){const a=S[i],b=S[(i+1)%n];k?p.push(...cx,...a,...b):p.push(...cx,...b,...a)}});
+ g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.computeVertexNormals();return g}
+const foil=(x,c,t)=>[[x,0],[x-.12*c,t*.45],[x-.3*c,t*.5],[x-.65*c,t*.28],[x-c,0],[x-.65*c,-t*.2],[x-.3*c,-t*.4],[x-.12*c,-t*.35]];
+function wingG(s,cr,ct,sw,dh,tc,side){const secs=[];[0,1].forEach(u=>{const z=u*s/2*side,c=cr+(ct-cr)*u,x=-Math.tan(sw*Math.PI/180)*u*s/2,y=Math.tan(dh*Math.PI/180)*u*s/2;secs.push(foil(x,c,c*tc).map(([px,py])=>[px,py+y,z]))});if(side<0)secs.reverse();return loft(secs)}
+function finG(h,cr,ct,sw){const secs=[0,1].map(u=>{const c=cr+(ct-cr)*u,x=-Math.tan(sw*Math.PI/180)*u*h;return foil(x,c,c*.12).map(([px,pz])=>[px,u*h,pz])});return loft(secs)}
+let parts=[],root=new THREE.Group(),spin=[],cur=null;sc.add(root);
+function part(key,obj,dir,ttl){const g=new THREE.Group();g.add(obj);g.userData={key,dir:dir.clone(),ttl};root.add(g);parts.push(g);return g}
+function nac(type,r,l){const g=new THREE.Group();if(type==='fan'||type==='rear'){const b=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.82,l,28,1,true),M(COL.eng));b.material.side=THREE.DoubleSide;b.rotation.z=Math.PI/2;g.add(b);
+  const fan=new THREE.Mesh(new THREE.CircleGeometry(r*.95,28),M(COL.dark));fan.rotation.y=Math.PI/2;fan.position.x=l*.42;g.add(fan);const sp=new THREE.Mesh(new THREE.ConeGeometry(r*.25,r*.5,16),M(0xcfd6df));sp.rotation.z=-Math.PI/2;sp.position.x=l*.45;g.add(sp);
+  const cr=new THREE.Mesh(new THREE.CylinderGeometry(r*.45,r*.25,l*.4,16),M(0x6b7686));cr.rotation.z=Math.PI/2;cr.position.x=-l*.6;g.add(cr)}
+ else if(type==='jet'){const b=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.9,l,24),M(0x59626e));b.rotation.z=Math.PI/2;g.add(b);const nz=new THREE.Mesh(new THREE.CylinderGeometry(r*.8,r*.95,l*.2,24,1,true),M(COL.eng));nz.rotation.z=Math.PI/2;nz.position.x=-l*.6;g.add(nz)}
+ else{const b=new THREE.Mesh(new THREE.CylinderGeometry(r*.6,r*.45,l,20),M(COL.eng));b.rotation.z=Math.PI/2;g.add(b);const hub=new THREE.Group();hub.position.x=l/2+.05;
+  const sp=new THREE.Mesh(new THREE.ConeGeometry(r*.35,r*.7,16),M(0xcfd6df));sp.rotation.z=-Math.PI/2;hub.add(sp);const nb=type==='piston'?2:6;for(let i=0;i<nb;i++){const bl=new THREE.Mesh(new THREE.BoxGeometry(.06,r*3.2,r*.3),M(COL.dark));bl.position.y=r*1.6;const p=new THREE.Group();p.rotation.x=i/nb*Math.PI*2;p.add(bl);hub.add(p)}g.add(hub);spin.push([hub,'x',type==='piston'?40:25])}
+ return g}
+function build(i){sc.remove(root);root=new THREE.Group();sc.add(root);parts=[];spin=[];cur=null;const a=AC[i],k=12/a.L;root.scale.setScalar(k);
+ if(a.heli){const f=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),M(COL.fus));f.scale.set(2.4,1.25,1.15);part('fus',f,new THREE.Vector3(0,0,0));
+  const cp=new THREE.Mesh(new THREE.SphereGeometry(1,24,18,0,Math.PI*2,0,Math.PI/2),M(COL.can));cp.material.transparent=true;cp.material.opacity=.7;cp.scale.set(1.3,.9,1.05);cp.position.set(1.4,.25,0);cp.rotation.z=-.5;part('canopy',cp,new THREE.Vector3(1,.6,0));
+  const bm=new THREE.Mesh(new THREE.CylinderGeometry(.18,.35,6,16),M(COL.fus));bm.rotation.z=Math.PI/2;bm.position.set(-4.6,.4,0);part('boom',bm,new THREE.Vector3(-1,0,0));
+  const mr=new THREE.Group();for(let j=0;j<4;j++){const b=new THREE.Mesh(new THREE.BoxGeometry(5.4,.05,.32),M(COL.dark));b.position.x=2.8;const p=new THREE.Group();p.rotation.y=j*Math.PI/2;p.add(b);mr.add(p)}const mast=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.8),M(0x59626e));mast.position.y=-.4;mr.add(mast);mr.position.y=1.75;part('rotor',mr,new THREE.Vector3(0,1,0));spin.push([mr,'y',12]);
+  const tr=new THREE.Group();for(let j=0;j<2;j++){const b=new THREE.Mesh(new THREE.BoxGeometry(.06,1.6,.18),M(COL.dark));const p=new THREE.Group();p.rotation.z=j*Math.PI/2;p.add(b);tr.add(p)}tr.position.set(-7.5,.6,.25);part('trotor',tr,new THREE.Vector3(-1,.3,1));spin.push([tr,'z',30]);
+  const fin=new THREE.Mesh(finG(1.4,1,.6,30),M(COL.vt));fin.position.set(-7.2,.4,0);part('vt',fin,new THREE.Vector3(-1,1,0));
+  const sk=new THREE.Group();[-.9,.9].forEach(z=>{const s=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,4,8),M(COL.gear));s.rotation.z=Math.PI/2;s.position.set(0,-1.6,z);sk.add(s);[-1,1].forEach(x=>{const st=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.6,6),M(COL.gear));st.position.set(x,-1.3,z*.85);sk.add(st)})});part('skid',sk,new THREE.Vector3(0,-1,0))}
+ else if(a.quad){const body=new THREE.Mesh(new THREE.BoxGeometry(.25,.1,.25),M(COL.fus));part('battery',body,new THREE.Vector3(0,.5,0));const arms=new THREE.Group();[45,135].forEach(d=>{const ar=new THREE.Mesh(new THREE.BoxGeometry(.9,.03,.04),M(COL.dark));ar.rotation.y=d*Math.PI/180;arms.add(ar)});part('arms',arms,new THREE.Vector3(0,0,0));
+  const rot=new THREE.Group();[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([x,z],j)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.07,12),M(COL.eng));m.position.set(x*.32,.04,z*.32);rot.add(m);const h=new THREE.Group();h.position.set(x*.32,.09,z*.32);const b=new THREE.Mesh(new THREE.BoxGeometry(.3,.005,.03),M(0xdfe6ef));h.add(b);rot.add(h);spin.push([h,'y',j%2?-40:40])});part('piston',rot,new THREE.Vector3(0,.8,0),'محركات ومراوح كهربائية');
+  const sk=new THREE.Group();[-1,1].forEach(z=>{const s=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.3),M(COL.gear));s.rotation.z=Math.PI/2;s.position.set(0,-.13,z*.1);sk.add(s)});part('skid',sk,new THREE.Vector3(0,-1,0))}
+ else{const L=a.L,Rf=a.R,prof=[];const nl=Math.min(L*.16,Rf*2.6),tl=L*.28;
+  for(let j=0;j<=12;j++){const u=j/12;prof.push(new THREE.Vector2(Math.max(.001,Rf*Math.sqrt(1-(1-u)**2)),L/2-nl*u))}
+  for(let j=0;j<=10;j++){const u=j/10;prof.push(new THREE.Vector2(Rf*(1-.8*u*u*(3-2*u)),-L/2+tl-tl*u))}
+  const mat=M(COL.fus);mat.side=THREE.DoubleSide;const f=new THREE.Mesh(new THREE.LatheGeometry(prof,32),mat);f.rotation.z=-Math.PI/2;const fs=new THREE.Group();fs.add(f);part('fus',fs,new THREE.Vector3(0,0,0));
+  const w=a.w,wx=L/2-w.x*L,wy=w.z*Rf;const wg=new THREE.Group();[1,-1].forEach(s=>{const m=new THREE.Mesh(wingG(w.s,w.cr,w.ct,w.sw,w.dh,.12,s),M(COL.wing));wg.add(m)});wg.position.set(wx+w.cr*.3,wy,0);part('wing',wg,new THREE.Vector3(0,1,0));
+  if(a.wl){const wl=new THREE.Group();[1,-1].forEach(s=>{const m=new THREE.Mesh(finG(w.ct*1.1,w.ct,w.ct*.35,40),M(COL.vt));m.position.set(wx+w.cr*.3-Math.tan(w.sw*Math.PI/180)*w.s/2,wy+Math.tan(w.dh*Math.PI/180)*w.s/2,s*w.s/2);wl.add(m)});part('winglet',wl,new THREE.Vector3(0,1.4,0))}
+  const v=a.vt,vx=-L/2+v.x*L+v.cr;const vg=new THREE.Group();(v.twin?[-1,1]:[0]).forEach(s=>{const m=new THREE.Mesh(finG(v.h,v.cr,v.ct,v.sw),M(COL.vt));m.position.set(vx,Rf*.6,s*Rf*.9);if(v.twin)m.rotation.x=s*.35;vg.add(m)});part('vt',vg,new THREE.Vector3(-1,1,0));
+  const h=a.ht,hx=-L/2+h.x*L+h.cr,hy=h.top?Rf*.6+v.h*.95:Rf*.2;const hg=new THREE.Group();[1,-1].forEach(s=>{hg.add(new THREE.Mesh(wingG(h.s,h.cr,h.ct,h.sw,h.top?0:5,.1,s),M(COL.ht)))});hg.position.set(h.top?hx-Math.tan(v.sw*Math.PI/180)*v.h*.95:hx,hy,0);part('ht',hg,new THREE.Vector3(-1,h.top?1.4:-.2,0));
+  a.eng.forEach(([t,fx,fz,fy,r,l],j)=>{const g=new THREE.Group();const pos=t==='rear'?[[-L*.25,Rf*.55,Rf*1.6],[-L*.25,Rf*.55,-Rf*1.6]]:t==='jet'?[[-L/2+l*.3,0,0]]:t==='piston'?[[L/2-nl*.2,0,0]]:[[L/2-fx*L,wy+fy,fz*w.s/2],[L/2-fx*L,wy+fy,-fz*w.s/2]];
+   pos.forEach(p=>{const n=nac(t,r,l);n.position.set(...p);g.add(n)});part(t==='rear'?'fan':t,g,new THREE.Vector3(t==='jet'?-1:t==='piston'?1:0,t==='rear'?.6:-1,t==='rear'?1:0))});
+  if(a.can){const cp=new THREE.Mesh(new THREE.SphereGeometry(1,20,14,0,Math.PI*2,0,Math.PI/2),M(COL.can));cp.material.transparent=true;cp.material.opacity=.75;cp.scale.set(Rf*2.2,Rf*.9,Rf*.75);cp.position.set(L/2-nl-Rf*1.2,Rf*.7,0);part('canopy',cp,new THREE.Vector3(0,1.2,0))}
+  const gr=new THREE.Group();const wheel=(x,z,rr)=>{const wh=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,rr*.6,16),M(COL.gear));wh.rotation.x=Math.PI/2;wh.position.set(x,-Rf-rr*1.6,z);gr.add(wh);const st=new THREE.Mesh(new THREE.CylinderGeometry(rr*.15,rr*.15,rr*2),M(0x8a96a8));st.position.set(x,-Rf-rr*.6,z);gr.add(st)};
+  const rr=Math.max(.15,Rf*.22);wheel(L/2-nl*1.2,0,rr*.8);[1,-1].forEach(s=>wheel(wx-w.cr*.3,s*Rf*1.1,rr));part('gear',gr,new THREE.Vector3(0,-1,0))}
+ const box=new THREE.Box3().setFromObject(root),c=box.getCenter(new THREE.Vector3());root.position.sub(c);
+ const pl=document.getElementById('parts');pl.innerHTML='';parts.forEach((p,j)=>{const b=document.createElement('button');b.type='button';b.textContent=p.userData.ttl||PD[p.userData.key][0];b.onclick=()=>pick(p,b);pl.appendChild(b);p.userData.btn=b});
+ Lab.kpis(document.getElementById('kp'),['الباع','الطول','أقصى وزن للإقلاع','سرعة الطيران','السعة'].map((l,j)=>({l,v:a.st[j],c:j===4?'au':''})).map(k=>({...k,v:`<span style="font:600 19px Readex Pro">${k.v}</span>`})));
+ document.getElementById('tg').textContent=a.n;Lab.coach(document.getElementById('co'),'م. ريم','مهندسة تصميم الطائرات',
+  a.heli?'المروحية لا تحتاج مدرجًا: دوّارها جناح يدور. لكن الشفرة المتقدمة أسرع من المتراجعة، وهذا يحد سرعتها القصوى إلى نحو 300 كم/س.':a.quad?'المسيّرة الرباعية ليس فيها أسطح تحكم إطلاقًا: كل الحركة من تغيير سرعة المراوح الأربع، ومروحتان تدوران عكس الأخريين لإلغاء العزم.':
+  a.w.z>0?'الجناح هنا مركّب أعلى الجسم: يبعد المحركات والمراوح عن الأرض في المدرجات غير الممهدة، ويترك الجسم منخفضًا لتسهيل التحميل.':a.w.sw>20?`ميلان الجناح ${a.w.sw}° يؤخر الموجات الصدمية فتطير الطائرة أسرع قرب سرعة الصوت دون ارتفاع كبير في السحب.`:'جناح مستقيم بلا ميلان: أفضل رفع وتحكم في السرعات المنخفضة.')}
+function pick(p,b){parts.forEach(q=>{q.traverse(o=>{if(o.material&&o.material.emissive)o.material.emissive.setHex(q===p?0x5a4210:0)});q.userData.btn.classList.toggle('on',q===p)});cur=p;const d=PD[p.userData.key];
+ document.getElementById('in').textContent=p.userData.ttl||d[0];document.getElementById('id').innerHTML=`${d[1]}<br><span style="color:var(--mut)">المادة الشائعة: ${d[2]}</span>`}
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();R.domElement.addEventListener('click',e=>{const r=R.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
+ const hit=ray.intersectObjects(parts,true)[0];if(hit){let o=hit.object;while(o&&!parts.includes(o))o=o.parent;if(o)pick(o)}});
+sel.onchange=()=>build(+sel.value);build(0);
+const fit=()=>{const w=V.clientWidth,h=V.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};new ResizeObserver(fit).observe(V);fit();
+let last=performance.now();(function loop(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now;const ex=sx.get();
+ parts.forEach(p=>p.position.copy(p.userData.dir).multiplyScalar(ex*AC[+sel.value].L*.35));spin.forEach(([o,ax,s])=>o.rotation[ax]+=s*dt);ctl.update();R.render(sc,cam);requestAnimationFrame(loop)})(performance.now());
+
+</script>
+</body></html>

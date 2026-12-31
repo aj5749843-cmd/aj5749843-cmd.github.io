@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الوقود والهيدروجين وآثار التكثيف · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="قارني أنواع الوقود لرحلة كاملة من حيث الكتلة والحجم والانبعاثات، واكتشفي متى تصنع الطائرة أثر تكثيف دائمًا في السماء.">
+<meta property="og:title" content="الوقود والهيدروجين وآثار التكثيف · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="قارني أنواع الوقود لرحلة كاملة من حيث الكتلة والحجم والانبعاثات، واكتشفي متى تصنع الطائرة أثر تكثيف دائمًا في السماء.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="أريج عطاالله الجبرتي">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#sustainable">الطيران المستدام</a></div><span class="chip">الطيران المستدام</span><h1>الوقود والهيدروجين وآثار التكثيف</h1><p>قارني أنواع الوقود لرحلة كاملة من حيث الكتلة والحجم والانبعاثات، واكتشفي متى تصنع الطائرة أثر تكثيف دائمًا في السماء.</p></div>
+<div id="tabs" style="margin-bottom:14px"></div>
+<div class="lab"><aside class="pn ctl"><h3 id="ct">الرحلة</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="pn"><h3 id="h1"></h3><svg id="p1"></svg><div class="legend" id="l1"></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>الهيدروجين يحمل طاقة في الكيلوغرام أكثر من الكيروسين بثلاث مرات تقريبًا، لكنه يحتاج حجمًا أكبر بأربع مرات وخزانات مبرّدة ثقيلة. البطاريات نظيفة لكنها ثقيلة جدًا، فتناسب الرحلات القصيرة. الوقود المستدام (SAF) يعمل في المحركات الحالية، ويخفض الانبعاثات على دورة حياته لأن الكربون يأتي من مصادر متجددة. أما آثار التكثيف فتتكون حين يبرد بخار ماء العادم فجأة في هواء بارد جدًا، وإذا كان الهواء مشبعًا بالنسبة للجليد تبقى ساعات وتنتشر سحبًا رقيقة تحبس الحرارة.</p>
+<div class="eq">G = EI<sub>H₂O</sub> · c<sub>p</sub> · p / (ε · Q · (1 − η))  ·  يتكون الأثر إذا T &lt; T<sub>SA</sub>(G) ويستمر إذا RH<sub>ice</sub> ≥ 100%</div>
+<p class="lim">حدود النموذج: قيم تقريبية من الأدبيات لكثافات الطاقة وانبعاثات دورة الحياة ووزن الخزانات. معيار شميت–أبلمان بالصيغة التقريبية لشومان (1996).</p></div></section></div>
+
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+let tab='fuel',dirty=true;const up=()=>dirty=true;const sl=document.getElementById('sl');let S={},T=0,last=performance.now(),K={};
+Lab.seg(document.getElementById('tabs'),[['fuel','مقارنة الوقود'],['con','آثار التكثيف']],'fuel',k=>{tab=k;build()});
+const F=[{n:'كيروسين Jet A',e:43.2,v:34.7,co:89,eta:.4,tank:0,col:'#9fb2cf'},{n:'وقود مستدام SAF',e:44,v:34.4,co:89,eta:.4,tank:0,col:'#4fd08a',saf:1},{n:'هيدروجين سائل',e:120,v:8.5,co:0,eta:.4,tank:1,col:'#5cc8f2',h2:1},{n:'بطاريات',e:.9,v:1.8,co:0,eta:.85,tank:0,col:'#d9ad45',bat:1}];
+function build(){sl.innerHTML='';if(tab==='fuel')S={d:Lab.slider(sl,{id:'d',label:'مسافة الرحلة',min:200,max:8000,step:100,val:1500,unit:'كم'},up),p:Lab.slider(sl,{id:'p',label:'عدد الركاب',min:20,max:300,step:5,val:150},up),
+  s:Lab.slider(sl,{id:'s',label:'خفض انبعاثات SAF على دورة حياته',min:20,max:95,step:5,val:70,unit:'%'},up),hg:Lab.slider(sl,{id:'hg',label:'كربون إنتاج الهيدروجين',min:0,max:120,step:5,val:15,unit:'غ/ميغاجول'},up),
+  g:Lab.slider(sl,{id:'g',label:'مؤشر وزن خزان الهيدروجين',min:15,max:60,step:1,val:35,unit:'%'},up),gr:Lab.slider(sl,{id:'gr',label:'كربون شبكة الكهرباء',min:0,max:250,step:5,val:120,unit:'غ/ميغاجول'},up)};
+ else S={h:Lab.slider(sl,{id:'h',label:'ارتفاع الطيران',min:6000,max:13000,step:100,val:10600,unit:'م'},up),dT:Lab.slider(sl,{id:'dt',label:'انحراف الحرارة عن الجو القياسي',min:-15,max:15,step:1,val:0,unit:'°م'},up),
+  rh:Lab.slider(sl,{id:'rh',label:'الرطوبة النسبية بالنسبة للجليد',min:20,max:140,step:5,val:110,unit:'%'},up),et:Lab.slider(sl,{id:'et',label:'كفاءة المحرك الكلية',min:.25,max:.5,step:.01,val:.35},up)};
+ let fk=0;if(tab==='con'){const d=document.createElement('div');sl.prepend(d);Lab.seg(d,[['0','كيروسين'],['1','SAF'],['2','هيدروجين']],'0',k=>{S.fuel=+k;up()});S.fuel=0}
+ document.getElementById('h1').textContent=tab==='fuel'?'الكتلة والحجم والانبعاثات لكل نوع وقود':'منحنى الحرارة مع الارتفاع وحد تكوّن الأثر';up()}
+function fuel(){const Ep=S.p.get()*S.d.get()*.38;// MJ propulsive work (≈0.38 MJ per seat-km at η=.4 → 0.95 MJ/seat-km fuel)
+ K.rows=F.map(f=>{const E=Ep/f.eta,m=E/f.e,tankm=f.h2?m*(1/(S.g.get()/100)-1):0,vol=E/f.v/1000;let co=f.saf?89*(1-S.s.get()/100):f.h2?S.hg.get()/f.eta*.4:f.bat?S.gr.get()*.4/.85*.85/0.85:89;co=f.bat?S.gr.get():co;const CO=E*co/1e6;return{...f,E,m,tankm,vol,CO,ton:(m+tankm)/1000}});
+ const r=K.rows;Lab.kpis(document.getElementById('kp'),r.map(x=>({l:x.n,v:Lab.f(x.ton,1)+' طن',u:'حجم '+Lab.f(x.vol,1)+' م³ · CO₂ '+Lab.f(x.CO,1)+' طن',c:x.bat&&x.ton>40?'rd':x.h2?'':'au'})));
+ Lab.plot(document.getElementById('p1'),{series:r.map((x,i)=>({pts:[[i+.7,0],[i+.7,x.ton]],color:x.col,wd:22})).concat(r.map((x,i)=>({pts:[[i+1,0],[i+1,x.vol]],color:x.col,wd:10,dash:'3 2'}))).concat(r.map((x,i)=>({pts:[[i+1.3,0],[i+1.3,x.CO]],color:'#ff7a6b',wd:10}))),xl:'كيروسين · SAF · هيدروجين · بطاريات',yl:'القيمة',xr:[.3,4.7],yr:[0,Math.min(120,Math.max(...r.map(x=>Math.max(x.ton,x.vol,x.CO)))*1.1)]});
+ Lab.legend(document.getElementById('l1'),[['#d9ad45','العمود العريض: كتلة الوقود مع الخزان (طن)'],['#9fb2cf','المتقطع: الحجم (م³)'],['#ff7a6b','الأحمر: CO₂ على دورة الحياة (طن)']]);
+ document.getElementById('tg').textContent='حجم الوقود المطلوب للرحلة: مقارنة مرئية';const b=r[3];
+ Lab.coach(document.getElementById('co'),'م. أسماء','مهندسة الدفع والطاقة',b.ton>20?`لرحلة ${S.d.get()} كم تحتاج البطاريات ${Lab.f(b.ton,0)} طنًا، أي أثقل من الطائرة نفسها. أما الهيدروجين فخفيف، لكنه يحتاج ${Lab.f(r[2].vol/r[0].vol,1)} أضعاف حجم الكيروسين، وهذا يغيّر شكل الطائرة كله.`:'في الرحلات القصيرة جدًا تصبح البطاريات ممكنة، ولهذا تبدأ الطائرات الكهربائية بالتاكسي الجوي والرحلات الإقليمية.')}
+function isaT(h){return(h<=11000?288.15-.0065*h:216.65)+S.dT.get()}function isaP(h){return h<=11000?101325*Math.pow((288.15-.0065*h)/288.15,5.25588):22632*Math.exp(-9.80665*(h-11000)/(287.05*216.65))}
+const EI=[1.25,1.36,8.94],Qf=[43.2e6,44e6,120e6];
+function Tsa(h){const G=EI[S.fuel]*1004*isaP(h)/(.622*Qf[S.fuel]*(1-S.et.get()));const l=Math.log(G-.053);return-46.46+9.43*l+.72*l*l+273.15}
+function con(){const h=S.h.get(),Ta=isaT(h),Tc=Tsa(h),form=Ta<Tc,pers=form&&S.rh.get()>=100;K.state=pers?2:form?1:0;
+ Lab.kpis(document.getElementById('kp'),[{l:'حرارة الهواء',v:Lab.f(Ta-273.15,1),u:'°م'},{l:'حد شميت–أبلمان',v:Lab.f(Tc-273.15,1),u:'°م (يتكون الأثر تحته)',c:'au'},{l:'النتيجة',v:pers?'أثر دائم':form?'أثر قصير':'لا أثر',c:pers?'rd':form?'au':'gr',u:pers?'يبقى ويتمدد سحبًا رقيقة':form?'يتبخر خلال ثوانٍ':'الهواء أدفأ من الحد'}]);
+ const ta=[],tc=[];for(let z=6000;z<=13000;z+=200){ta.push([isaT(z)-273.15,z/1000]);tc.push([Tsa(z)-273.15,z/1000])}
+ Lab.plot(document.getElementById('p1'),{series:[{pts:ta,color:'#5cc8f2'},{pts:tc,color:'#ff7a6b',dash:'6 4'}],marks:[[Ta-273.15,h/1000]],xl:'الحرارة (°م)',yl:'الارتفاع (كم)'});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','حرارة الجو'],['#ff7a6b','حد تكوّن الأثر (يسار الخط = يتكون)'],['#f2cd72','طائرتك']]);
+ document.getElementById('tg').textContent=pers?'أثر تكثيف دائم':form?'أثر تكثيف قصير':'لا يتكون أثر';
+ Lab.coach(document.getElementById('co'),'م. أسماء','مهندسة الدفع والطاقة',pers?`الهواء مشبع بالنسبة للجليد (${S.rh.get()}%)، فالأثر سيبقى ويتمدد. لو صعدت الطائرة أو هبطت بضع مئات الأمتار خارج هذه الطبقة الرطبة لتجنبته، وهذه فكرة «تجنب آثار التكثيف» التي تُختبر اليوم.`:S.fuel===2?'الهيدروجين يطلق بخار ماء أكثر بسبع مرات، فيتكون الأثر في هواء أدفأ. لكن بلّوراته أكبر وأقل عددًا، وقد يكون أثرها الحراري أضعف.':'جرّبي رفع كفاءة المحرك: العادم الأبرد يجعل الأثر يتكون في ارتفاعات أدنى. المحركات الأكفأ تصنع آثارًا أكثر!')}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(dirty){dirty=false;tab==='fuel'?fuel():con()}
+ const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);
+ if(tab==='fuel'){const r=K.rows,mx=Math.max(...r.map(x=>x.vol));r.forEach((x,i)=>{const cx=W*(.86-i*.24),s=Math.cbrt(x.vol/mx)*Math.min(W*.18,H*.55),y=H*.72;
+   c.fillStyle=x.col+'33';c.strokeStyle=x.col;c.lineWidth=2;c.beginPath();c.rect(cx-s/2,y-s,s,s);c.fill();c.stroke();c.beginPath();c.moveTo(cx-s/2,y-s);c.lineTo(cx-s/2+s*.25,y-s-s*.2);c.lineTo(cx+s/2+s*.25,y-s-s*.2);c.lineTo(cx+s/2,y-s);c.stroke();c.beginPath();c.moveTo(cx+s/2+s*.25,y-s-s*.2);c.lineTo(cx+s/2+s*.25,y-s*.2);c.lineTo(cx+s/2,y);c.stroke();
+   c.fillStyle='#eef3fb';c.font='600 15px Readex Pro';c.textAlign='center';c.fillText(x.n,cx,y+26);c.font='14px B612 Mono';c.fillText(Lab.f(x.vol,1)+' m³',cx,y+46)})}
+ else{const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#071b3a');g.addColorStop(1,'#1d4a7a');c.fillStyle=g;c.fillRect(0,0,W,H);const st=K.state,px=W*.72+Math.sin(T*.3)*10,py=H*.4;
+  if(st>0){for(let k=0;k<120;k++){const u=k/120,x=px+20+u*W*.9*(st===2?1:.18),sp=st===2?6+u*60:4+u*8,al=st===2?.55*(1-u*.4):.6*(1-u);[-1,1].forEach(s=>{c.fillStyle=`rgba(255,255,255,${al*.35})`;c.beginPath();c.ellipse(x,py+s*6+Math.sin(u*9+T)*u*4,sp,sp*.5,0,0,7);c.fill()})}}
+  c.fillStyle='#eef3fb';c.beginPath();c.moveTo(px-30,py);c.lineTo(px+22,py-4);c.lineTo(px+22,py+4);c.closePath();c.fill();c.beginPath();c.moveTo(px,py);c.lineTo(px+14,py-26);c.lineTo(px+20,py-26);c.lineTo(px+12,py);c.fill();c.beginPath();c.moveTo(px,py);c.lineTo(px+14,py+26);c.lineTo(px+20,py+26);c.lineTo(px+12,py);c.fill()}
+ requestAnimationFrame(draw)}
+const V=Lab.canvas(document.getElementById('cv'));build();requestAnimationFrame(draw);
+
+</script>
+</body></html>

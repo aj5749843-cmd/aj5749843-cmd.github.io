@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الرادار والليدار والملاحة بالأقمار · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="ثلاثة حساسات في تجربة واحدة: مدى كشف الرادار، ومسح التضاريس بالليدار، ودقة الموقع حسب هندسة الأقمار الملاحية.">
+<meta property="og:title" content="الرادار والليدار والملاحة بالأقمار · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="ثلاثة حساسات في تجربة واحدة: مدى كشف الرادار، ومسح التضاريس بالليدار، ودقة الموقع حسب هندسة الأقمار الملاحية.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="أريج عطاالله الجبرتي">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#avionics">إلكترونيات الطيران والحساسات</a></div><span class="chip">إلكترونيات الطيران والحساسات</span><h1>الرادار والليدار والملاحة بالأقمار</h1><p>ثلاثة حساسات في تجربة واحدة: مدى كشف الرادار، ومسح التضاريس بالليدار، ودقة الموقع حسب هندسة الأقمار الملاحية.</p></div>
+<div id="tabs" style="margin-bottom:14px"></div>
+<div class="lab"><aside class="pn ctl"><h3>إعدادات الحساس</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="pn"><h3 id="h1"></h3><svg id="p1"></svg><div class="legend" id="l1"></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p><b>الرادار</b> يرسل موجة راديوية ويستمع لصداها؛ القدرة العائدة تضعف مع القوة الرابعة للمسافة، فمضاعفة المدى تحتاج قدرة أكبر 16 مرة. <b>الليدار</b> يقيس زمن رحلة نبضة الليزر إلى الأرض والعودة، فيرسم التضاريس بملايين النقاط. <b>الملاحة بالأقمار</b> تحسب الموقع من المسافات إلى أربعة أقمار على الأقل، ودقتها لا تعتمد على دقة القياس فقط، بل على توزيع الأقمار في السماء (معامل DOP).</p>
+<div class="eq">R<sub>max</sub> = [P<sub>t</sub> G² λ² σ / ((4π)³ S<sub>min</sub>)]<sup>¼</sup>  ·  R = cΔt/2  ·  σ<sub>pos</sub> = PDOP × σ<sub>UERE</sub></div>
+<p class="lim">حدود النموذج: معادلة الرادار في الفضاء الحر بلا خسائر جوية أو تداخل أرضي، ومحاكاة أقمار مبسطة بمواقع عشوائية ثابتة.</p></div></section></div>
+
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+let tab='radar',dirty=true;const up=()=>dirty=true;const sl=document.getElementById('sl');let S={},T=0,last=performance.now(),pts=[];
+Lab.seg(document.getElementById('tabs'),[['radar','الرادار'],['lidar','الليدار'],['gnss','الملاحة بالأقمار']],'radar',k=>{tab=k;build()});
+const TG=[['مسيّرة صغيرة',.01],['طائرة خفيفة',1],['طائرة ركاب',40],['سحابة مطر كثيف',300]];
+function build(){sl.innerHTML='';pts=[];if(tab==='radar')S={P:Lab.slider(sl,{id:'p',label:'قدرة الإرسال القصوى',min:1,max:2000,step:1,val:400,unit:'كيلوواط'},up),G:Lab.slider(sl,{id:'g',label:'كسب الهوائي',min:20,max:45,step:.5,val:34,unit:'dB'},up),
+  f:Lab.slider(sl,{id:'f',label:'التردد',min:1,max:10,step:.1,val:2.8,unit:'GHz'},up),s:Lab.slider(sl,{id:'s',label:'حساسية المستقبل',min:-120,max:-90,step:1,val:-110,unit:'dBm'},up)};
+ else if(tab==='lidar')S={h:Lab.slider(sl,{id:'h',label:'ارتفاع الطيران',min:50,max:1500,step:10,val:400,unit:'م'},up),a:Lab.slider(sl,{id:'a',label:'زاوية المسح الكلية',min:10,max:75,step:1,val:40,unit:'°'},up),
+  r:Lab.slider(sl,{id:'r',label:'معدل النبضات',min:50,max:2000,step:50,val:400,unit:'ألف/ث'},up),v:Lab.slider(sl,{id:'v',label:'سرعة الطائرة',min:10,max:80,step:1,val:50,unit:'م/ث'},up),dt:Lab.slider(sl,{id:'dt',label:'دقة توقيت المستقبل',min:.05,max:2,step:.05,val:.2,unit:'نانوثانية'},up)};
+ else S={n:Lab.slider(sl,{id:'n',label:'الأقمار المرئية فوق الأفق',min:4,max:14,step:1,val:9},up),m:Lab.slider(sl,{id:'m',label:'زاوية الحجب (مبانٍ وجبال)',min:5,max:50,step:1,val:10,unit:'°'},up),
+  u:Lab.slider(sl,{id:'u',label:'خطأ قياس المسافة UERE',min:.5,max:8,step:.1,val:3,unit:'م'},up),sd:Lab.slider(sl,{id:'sd',label:'توزيع الأقمار (مثال)',min:1,max:12,step:1,val:3},up)};
+ document.getElementById('h1').textContent=tab==='radar'?'القدرة العائدة مع المسافة':tab==='lidar'?'كثافة النقاط مع ارتفاع الطيران':'دقة الموقع مع زاوية الحجب';up()}
+let sats=[],dop={};
+function inv4(A){const n=4,M=A.map((r,i)=>[...r,...[0,1,2,3].map(j=>i===j?1:0)]);for(let k=0;k<n;k++){let p=k;for(let i=k+1;i<n;i++)if(Math.abs(M[i][k])>Math.abs(M[p][k]))p=i;[M[k],M[p]]=[M[p],M[k]];const d=M[k][k];if(Math.abs(d)<1e-12)return null;for(let j=0;j<8;j++)M[k][j]/=d;for(let i=0;i<n;i++)if(i!==k){const f=M[i][k];for(let j=0;j<8;j++)M[i][j]-=f*M[k][j]}}return M.map(r=>r.slice(4))}
+function radar(){const Pt=S.P.get()*1e3,G=10**(S.G.get()/10),lam=3e8/(S.f.get()*1e9),Sm=10**((S.s.get()-30)/10),Rm=s=>Math.pow(Pt*G*G*lam*lam*s/((4*Math.PI)**3*Sm),.25)/1000;
+ Lab.kpis(document.getElementById('kp'),TG.map(([n,s],i)=>({l:'مدى كشف '+n,v:Lab.f(Rm(s),0),u:'كم · σ = '+s+' م²',c:['rd','au','gr',''][i]})));
+ const pr=[];for(let R=5;R<=400;R+=5)pr.push([R,10*Math.log10(Pt*G*G*lam*lam*40/((4*Math.PI)**3*(R*1e3)**4))+30]);const pr2=pr.map(p=>[p[0],p[1]-10*Math.log10(40/.01)]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:pr,color:'#4fd08a'},{pts:pr2,color:'#ff7a6b'},{pts:[[5,S.s.get()],[400,S.s.get()]],color:'#f2cd72',dash:'6 4',wd:1.6}],xl:'المسافة (كم)',yl:'القدرة العائدة (dBm)'});
+ Lab.legend(document.getElementById('l1'),[['#4fd08a','طائرة ركاب'],['#ff7a6b','مسيّرة صغيرة'],['#f2cd72','حساسية المستقبل: تحتها لا يُرى الهدف']]);
+ document.getElementById('tg').textContent='شاشة PPI · نصف القطر 300 كم';S.Rm=Rm;
+ Lab.coach(document.getElementById('co'),'م. سارة','مهندسة إلكترونيات الطيران',`طائرة الركاب تُرى من ${Lab.f(Rm(40),0)} كم، أما المسيّرة الصغيرة فمن ${Lab.f(Rm(.01),0)} كم فقط. لهذا تحتاج مراقبة المسيّرات رادارات خاصة أو أنظمة تعريف تعاونية.`)}
+function lidar(){const h=S.h.get(),a=S.a.get()*Math.PI/180,sw=2*h*Math.tan(a/2),dens=S.r.get()*1e3/(sw*S.v.get()),acc=3e8*S.dt.get()*1e-9/2;
+ Lab.kpis(document.getElementById('kp'),[{l:'عرض شريط المسح',v:Lab.f(sw,0),u:'م'},{l:'كثافة النقاط',v:Lab.f(dens,1),u:'نقطة لكل م²',c:'au'},{l:'المسافة بين النقاط',v:Lab.f(1/Math.sqrt(dens),2),u:'م'},{l:'دقة المدى من التوقيت',v:Lab.f(acc*100,1),u:'سم',c:'gr'}]);
+ const d=[];for(let hh=50;hh<=1500;hh+=25)d.push([hh,S.r.get()*1e3/(2*hh*Math.tan(a/2)*S.v.get())]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:d,color:'#5cc8f2'}],marks:[[h,dens]],xl:'ارتفاع الطيران (م)',yl:'نقطة لكل م²'});Lab.legend(document.getElementById('l1'),[['#5cc8f2','كثافة النقاط'],['#f2cd72','إعدادك']]);
+ document.getElementById('tg').textContent='منظر جانبي: نبضات الليزر ترسم التضاريس';
+ Lab.coach(document.getElementById('co'),'م. سارة','مهندسة إلكترونيات الطيران',dens<4?'كثافة أقل من 4 نقاط/م² تكفي للخرائط العامة فقط. لرسم المباني وخطوط الكهرباء اخفضي الارتفاع أو السرعة.':'كثافة عالية تكفي لرسم أسطح المباني وأسلاك الكهرباء. كل نانوثانية في التوقيت تساوي 15 سم في المسافة.')}
+function gnss(){let sd=S.sd.get()*7919;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};sats=[];for(let i=0;i<14;i++)sats.push({az:r()*360,el:5+Math.pow(r(),.8)*80});
+ const vis=sats.slice(0,S.n.get()),use=vis.filter(s=>s.el>=S.m.get()),D=Math.PI/180;
+ const calcDop=us=>{if(us.length<4)return null;const H=us.map(s=>[Math.cos(s.el*D)*Math.sin(s.az*D),Math.cos(s.el*D)*Math.cos(s.az*D),Math.sin(s.el*D),1]);const A=[0,1,2,3].map(i=>[0,1,2,3].map(j=>H.reduce((a,h)=>a+h[i]*h[j],0)));const Q=inv4(A);if(!Q)return null;
+  return{H:Math.sqrt(Q[0][0]+Q[1][1]),V:Math.sqrt(Q[2][2]),P:Math.sqrt(Q[0][0]+Q[1][1]+Q[2][2]),qe:Q[0][0],qn:Q[1][1],qen:Q[0][1]}};
+ dop=calcDop(use)||{};const u=S.u.get();
+ Lab.kpis(document.getElementById('kp'),[{l:'الأقمار المستخدمة',v:use.length+' / '+vis.length,c:use.length>=4?'gr':'rd',u:use.length>=4?'':'أقل من 4: لا يمكن حساب الموقع'},{l:'معامل PDOP',v:dop.P?Lab.f(dop.P,2):'—',c:dop.P<3?'gr':'au',u:dop.P?(dop.P<2?'ممتاز':dop.P<5?'جيد':'ضعيف'):''},
+  {l:'الخطأ الأفقي المتوقع',v:dop.H?Lab.f(dop.H*u,1):'—',u:'م (1σ)'},{l:'الخطأ الرأسي المتوقع',v:dop.V?Lab.f(dop.V*u,1):'—',u:'م (1σ)'}]);
+ const c=[];for(let m=0;m<=50;m+=2){const dd=calcDop(vis.filter(s=>s.el>=m));c.push([m,dd?dd.H*u:NaN])}
+ Lab.plot(document.getElementById('p1'),{series:[{pts:c,color:'#5cc8f2'}],marks:dop.H?[[S.m.get(),dop.H*u]]:[],xl:'زاوية الحجب (درجة)',yl:'الخطأ الأفقي (م)'});Lab.legend(document.getElementById('l1'),[['#5cc8f2','كلما ارتفعت المباني حولك ساءت الدقة'],['#f2cd72','حالتك']]);
+ document.getElementById('tg').textContent='خريطة السماء (يمين) وسحابة الموقع المحسوب (يسار)';
+ Lab.coach(document.getElementById('co'),'م. سارة','مهندسة إلكترونيات الطيران',!dop.P?'لا تكفي الأقمار لحل المعادلات الأربع (ثلاثة إحداثيات وخطأ الساعة). اخفضي زاوية الحجب.':`الأقمار المتباعدة في السماء تعطي هندسة قوية. لاحظي أن الخطأ الرأسي (${Lab.f(dop.V*u,1)} م) أكبر عادة من الأفقي، لأن كل الأقمار فوقنا ولا أقمار تحت الأرض.`)}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(dirty){dirty=false;tab==='radar'?radar():tab==='lidar'?lidar():gnss()}
+ const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);
+ if(tab==='radar'){const cx=W/2,cy=H/2,R=Math.min(W,H)*.45,ang=T*1.2;c.fillStyle='#021208';c.beginPath();c.arc(cx,cy,R,0,7);c.fill();c.strokeStyle='rgba(79,208,138,.3)';[1,2,3].forEach(k=>{c.beginPath();c.arc(cx,cy,R*k/3,0,7);c.stroke()});
+  c.fillStyle='rgba(79,208,138,.7)';c.font='12px B612 Mono';c.fillText('100',cx+R/3+3,cy-3);c.fillText('200 km',cx+2*R/3+3,cy-3);
+  const g=c.createConicGradient?c.createConicGradient(ang-1,cx,cy):null;if(g){g.addColorStop(0,'rgba(79,208,138,0)');g.addColorStop(.16,'rgba(79,208,138,.35)');g.addColorStop(.161,'rgba(79,208,138,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,R,0,7);c.fill()}
+  TG.forEach(([n,s],i)=>[0,1].forEach(j=>{const rr=[40,90,150,220,270][(i*2+j)%5],az=i*1.4+j*3.1;const det=rr<S.Rm(s);const x=cx+Math.cos(az)*rr/300*R,y=cy+Math.sin(az)*rr/300*R;
+   const since=((ang-az)%(Math.PI*2)+Math.PI*2)%(Math.PI*2),al=det?Math.max(.15,1-since/6):.0;c.fillStyle=`rgba(160,255,190,${al})`;c.beginPath();c.arc(x,y,4,0,7);c.fill();if(det&&al>.3){c.font='12px IBM Plex Sans Arabic';c.fillText(n,x+7,y+4)}}))}
+ else if(tab==='lidar'){const h=S.h.get(),a=S.a.get()*Math.PI/180,ground=x=>H*.78-30*Math.sin(x/90)-18*Math.sin(x/37+1)-(x>W*.55&&x<W*.65?50:0);const px=(T*60)%(W+100)-50,py=H*.78-Math.min(H*.6,h/1500*H*.6)-40;
+  for(let k=0;k<3;k++){const th=(Math.sin(T*8+k*2.1))*a/2,ex=px+Math.tan(th)*(ground(px)-py);c.strokeStyle='rgba(255,122,107,.55)';c.beginPath();c.moveTo(px,py);c.lineTo(ex,ground(ex));c.stroke();pts.push([ex,ground(ex)+(Math.random()-.5)*2])}
+  if(pts.length>2500)pts.splice(0,pts.length-2500);c.fillStyle='#5cc8f2';pts.forEach(p=>c.fillRect(p[0],p[1],2,2));
+  c.fillStyle='#0d2a1c';c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=4)c.lineTo(x,ground(x)+3);c.lineTo(W,H);c.fill();c.fillStyle='#f2cd72';c.beginPath();c.moveTo(px+18,py);c.lineTo(px-14,py-6);c.lineTo(px-14,py+6);c.fill()}
+ else{const cx=W*.73,cy=H/2,R=Math.min(W*.24,H*.43),D=Math.PI/180;c.strokeStyle='#21406f';[0,30,60].forEach(e=>{c.beginPath();c.arc(cx,cy,R*(90-e)/90,0,7);c.stroke()});
+  c.fillStyle='rgba(255,122,107,.12)';c.beginPath();c.arc(cx,cy,R,0,7);c.arc(cx,cy,R*(90-S.m.get())/90,0,7,true);c.fill();
+  sats.slice(0,S.n.get()).forEach(s=>{const r=R*(90-s.el)/90,x=cx+Math.sin(s.az*D)*r,y=cy-Math.cos(s.az*D)*r,ok=s.el>=S.m.get();c.fillStyle=ok?'#4fd08a':'#5b6b80';c.beginPath();c.arc(x,y,7,0,7);c.fill();if(ok){c.strokeStyle='rgba(79,208,138,.25)';c.beginPath();c.moveTo(cx,cy);c.lineTo(x,y);c.stroke()}});
+  c.fillStyle='#9fb2cf';c.font='13px IBM Plex Sans Arabic';c.textAlign='center';c.fillText('ش',cx,cy-R-8);c.fillText('الأحمر: محجوب بالمباني',cx,cy+R+20);
+  const mx=W*.25,my=H/2,sc=Math.min(W*.2,H*.4)/30;c.strokeStyle='#21406f';for(let k=-30;k<=30;k+=10){c.beginPath();c.moveTo(mx+k*sc,my-30*sc);c.lineTo(mx+k*sc,my+30*sc);c.stroke();c.beginPath();c.moveTo(mx-30*sc,my+k*sc);c.lineTo(mx+30*sc,my+k*sc);c.stroke()}
+  if(dop.H){const u=S.u.get();for(let k=0;k<160;k++){const g1=Math.sqrt(-2*Math.log(Math.random()+1e-9))*Math.cos(Math.random()*7),g2=Math.sqrt(-2*Math.log(Math.random()+1e-9))*Math.cos(Math.random()*7);c.fillStyle='rgba(92,200,242,.35)';c.fillRect(mx+g1*Math.sqrt(dop.qe)*u*sc,my-g2*Math.sqrt(dop.qn)*u*sc,2.5,2.5)}}
+  c.fillStyle='#f2cd72';c.beginPath();c.arc(mx,my,5,0,7);c.fill();c.fillStyle='#9fb2cf';c.fillText('الموقع الحقيقي وسحابة القياسات (الشبكة كل 10 م)',mx,my+30*sc+20)}
+ requestAnimationFrame(draw)}
+const V=Lab.canvas(document.getElementById('cv'));build();requestAnimationFrame(draw);
+
+</script>
+</body></html>

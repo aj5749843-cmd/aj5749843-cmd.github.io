@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الانتقال بين المدارات · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="حددي مدارًا مستهدفًا، وقارني انتقال هوهمان بالانتقال ثنائي القطع، وافحصي تغيّر السرعة المطلوب عند كل حرق.">
+<meta property="og:title" content="الانتقال بين المدارات · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="حددي مدارًا مستهدفًا، وقارني انتقال هوهمان بالانتقال ثنائي القطع، وافحصي تغيّر السرعة المطلوب عند كل حرق.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="أريج عطاالله الجبرتي">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#space">رحلات الفضاء والمدارات</a></div><span class="chip">رحلات الفضاء والمدارات</span><h1>الانتقال بين المدارات</h1><p>حددي مدارًا مستهدفًا، وقارني انتقال هوهمان بالانتقال ثنائي القطع، وافحصي تغيّر السرعة المطلوب عند كل حرق.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>المهمة</h3><div id="mt"></div><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>الحرقات</h3><table class="t" id="tb"></table></div><div class="pn"><h3>مقارنة الطريقتين مع نسبة نصفي القطر</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>للارتفاع إلى مدار أعلى تسرّع المركبة في نقطة فتصبح مدارها بيضاويًا يلامس المدار الهدف، ثم تسرّع مرة ثانية هناك لتدور فيه. هذا انتقال هوهمان، وهو الأوفر للمدارات المتقاربة. للمدارات البعيدة جدًا (نسبة أكبر من 11.94 تقريبًا) قد يكون الانتقال ثنائي القطع بثلاث حرقات أوفر رغم أنه أطول زمنًا. وتغيير مستوى المدار مكلف جدًا، لذلك يُدمج في الحرقة الأبعد حيث السرعة أقل.</p>
+<div class="eq">v = √(μ(2/r − 1/a))  ·  Δv<sub>plane</sub> = √(v₁² + v₂² − 2v₁v₂cos Δi)  ·  m<sub>p</sub> = m₀(1 − e<sup>−Δv/(I<sub>sp</sub>g₀)</sup>)</div>
+<p class="lim">حدود النموذج: حرقات لحظية في مسألة جسمين، دون تفلطح الأرض أو جاذبية القمر. للتكامل العددي مع J2 استخدمي <a href="../stations/#orbit">محطة الميكانيكا المدارية</a>.</p></div></section></div>
+
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const mu=398600.4418,Re=6378.137;let m='h',dirty=true;const up=()=>dirty=true;
+Lab.seg(document.getElementById('mt'),[['h','هوهمان'],['b','ثنائي القطع']],'h',k=>{m=k;up()});
+const sl=document.getElementById('sl'),s1=Lab.slider(sl,{id:'a',label:'ارتفاع المدار الابتدائي',min:200,max:2000,step:10,val:300,unit:'كم'},up),
+ s2=Lab.slider(sl,{id:'b',label:'ارتفاع المدار الهدف',min:500,max:400000,step:100,val:35786,unit:'كم',fmt:v=>v.toLocaleString('en-US')},up),
+ sb=Lab.slider(sl,{id:'rb',label:'أوج المرحلة الوسيطة (ثنائي القطع) × نصف القطر الهدف',min:1.2,max:6,step:.1,val:2},up),si=Lab.slider(sl,{id:'i',label:'تغيير مستوى المدار',min:0,max:60,step:.5,val:28.5,unit:'°'},up),
+ sI=Lab.slider(sl,{id:'isp',label:'الدفع النوعي للمحرك',min:200,max:460,step:5,val:320,unit:'ث'},up),sm=Lab.slider(sl,{id:'m',label:'كتلة المركبة الجافة',min:100,max:8000,step:50,val:2000,unit:'كغ'},up);
+const vc=r=>Math.sqrt(mu/r),vis=(r,a)=>Math.sqrt(mu*(2/r-1/a)),comb=(a,b,di)=>Math.sqrt(a*a+b*b-2*a*b*Math.cos(di));
+function hoh(r1,r2,di){const a=(r1+r2)/2;return{burns:[[r1,'رفع الحضيض',vis(r1,a)-vc(r1)],[r2,'الدوران في المدار الهدف'+(di?' + تغيير المستوى':''),comb(vis(r2,a),vc(r2),di)]],t:Math.PI*Math.sqrt(a**3/mu),ell:[[r1,r2]]}}
+function bie(r1,r2,rb,di){const a1=(r1+rb)/2,a2=(r2+rb)/2;return{burns:[[r1,'رفع الأوج إلى المرحلة الوسيطة',vis(r1,a1)-vc(r1)],[rb,'رفع الحضيض عند الأوج البعيد'+(di?' + تغيير المستوى':''),comb(vis(rb,a1),vis(rb,a2),di)],[r2,'خفض الأوج والدوران',vis(r2,a2)-vc(r2)]],t:Math.PI*(Math.sqrt(a1**3/mu)+Math.sqrt(a2**3/mu)),ell:[[r1,rb],[r2,rb]]}}
+let P,T=0,last=performance.now();const V=Lab.canvas(document.getElementById('cv'));
+function calc(){const r1=Re+s1.get(),r2=Re+Math.max(s2.get(),s1.get()+10),di=si.get()*Math.PI/180,rb=r2*sb.get();P=m==='h'?hoh(r1,r2,di):bie(r1,r2,rb,di);P.r1=r1;P.r2=r2;P.rb=rb;
+ const tot=P.burns.reduce((s,b)=>s+Math.abs(b[2]),0),other=(m==='h'?bie(r1,r2,rb,di):hoh(r1,r2,di)).burns.reduce((s,b)=>s+Math.abs(b[2]),0),mp=sm.get()*(Math.exp(tot*1000/(sI.get()*9.80665))-1);P.tot=tot;
+ Lab.kpis(document.getElementById('kp'),[{l:'مجموع تغيّر السرعة Δv',v:Lab.f(tot,3),u:'كم/ث',c:'au'},{l:m==='h'?'ثنائي القطع للمقارنة':'هوهمان للمقارنة',v:Lab.f(other,3),u:'كم/ث',c:other<tot?'gr':''},{l:'زمن الانتقال',v:P.t>86400*2?Lab.f(P.t/86400,1):Lab.f(P.t/3600,2),u:P.t>86400*2?'يوم':'ساعة'},{l:'الوقود اللازم',v:Lab.f(mp,0),u:'كغ ('+Lab.f(mp/(mp+sm.get())*100,0)+'% من الكتلة الابتدائية)'}]);
+ document.getElementById('tb').innerHTML='<tr><th>#</th><th>أين</th><th>الغرض</th><th>Δv (كم/ث)</th></tr>'+P.burns.map((b,i)=>`<tr><td>${i+1}</td><td class="mono">${Lab.f(b[0]-Re,0)} km</td><td>${b[1]}</td><td class="mono" style="color:var(--au2)">${Lab.f(Math.abs(b[2]),3)}</td></tr>`).join('');
+ const h=[],b=[];for(let R=1.5;R<=40;R+=.25){const q=r1*R;h.push([R,hoh(r1,q,0).burns.reduce((s,x)=>s+x[2],0)/vc(r1)]);b.push([R,bie(r1,q,q*sb.get(),0).burns.reduce((s,x)=>s+Math.abs(x[2]),0)/vc(r1)])}
+ Lab.plot(document.getElementById('p1'),{series:[{pts:h,color:'#5cc8f2'},{pts:b,color:'#d9ad45'}],vlines:[[r2/r1,'#4fd08a'],[11.94,'#9aa8ff']],xl:'نسبة نصف القطر الهدف إلى الابتدائي',yl:'Δv ÷ سرعة المدار الابتدائي',h:280});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','هوهمان'],['#d9ad45','ثنائي القطع'],['#4fd08a','مهمتك'],['#9aa8ff','11.94: حد أفضلية ثنائي القطع (أوج لا نهائي)']]);
+ document.getElementById('tg').textContent=Math.abs(s2.get()-35786)<300?'إلى المدار الثابت بالنسبة للأرض':Math.abs(s2.get()-384000)<6000?'إلى مدار القمر':`من ${s1.get()} كم إلى ${s2.get().toLocaleString('en-US')} كم`;
+ Lab.coach(document.getElementById('co'),'م. نوف','مهندسة مهمات فضائية',si.get()>0?`تغيير المستوى ${si.get()}° وحده كان سيكلف ${Lab.f(2*vc(r1)*Math.sin(si.get()*Math.PI/360),2)} كم/ث لو نُفّذ في المدار المنخفض. دمجه في الحرقة البعيدة جعله أرخص بكثير.`:'من دون تغيير مستوى، جرّبي رفع المدار الهدف إلى مدار القمر وقارني الطريقتين: ثنائي القطع يبدأ بالتفوق عند نسب كبيرة.')}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(dirty){dirty=false;calc()}
+ const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);for(let k=0;k<90;k++){c.fillStyle='rgba(255,255,255,.35)';c.fillRect((k*137.5)%W,(k*71.3)%H,1.2,1.2)}
+ const rmax=Math.max(P.r2,m==='b'?P.rb:0),sc=Math.min(W*.92,H*.9)/(2*rmax)*(m==='b'?1.0:1),cx=W/2+(m==='b'?0:0),cy=H/2;const ell=(rp,ra,col,dash)=>{const a=(rp+ra)/2,e=(ra-rp)/(ra+rp),b=a*Math.sqrt(1-e*e);c.strokeStyle=col;c.lineWidth=2;c.setLineDash(dash||[]);c.beginPath();c.ellipse(cx-(a-rp)*sc,cy,a*sc,b*sc,0,0,7);c.stroke();c.setLineDash([])};
+ ell(P.r1,P.r1,'#4fd08a');ell(P.r2,P.r2,'#d9ad45');if(m==='h')ell(P.r1,P.r2,'#5cc8f2',[7,5]);else{ell(P.r1,P.rb,'#5cc8f2',[7,5]);const a=(P.r2+P.rb)/2,e=(P.rb-P.r2)/(P.rb+P.r2),b=a*Math.sqrt(1-e*e);c.strokeStyle='#9aa8ff';c.setLineDash([7,5]);c.beginPath();c.ellipse(cx-(a-P.r2)*sc,cy,a*sc,b*sc,0,0,7);c.stroke();c.setLineDash([])}
+ const er=Math.max(4,Re*sc);const g=c.createRadialGradient(cx-er*.3,cy-er*.3,er*.1,cx,cy,er);g.addColorStop(0,'#5fa8e8');g.addColorStop(1,'#123a6b');c.fillStyle=g;c.beginPath();c.arc(cx,cy,er,0,7);c.fill();
+ // spacecraft along first transfer half
+ const a=(P.r1+(m==='h'?P.r2:P.rb))/2,e=((m==='h'?P.r2:P.rb)-P.r1)/((m==='h'?P.r2:P.rb)+P.r1),u=(T*.12)%1,Mm=Math.PI*u;let E=Mm;for(let k=0;k<8;k++)E=E-(E-e*Math.sin(E)-Mm)/(1-e*Math.cos(E));const nu=2*Math.atan2(Math.sqrt(1+e)*Math.sin(E/2),Math.sqrt(1-e)*Math.cos(E/2)),r=a*(1-e*e)/(1+e*Math.cos(nu));
+ const sx=cx+r*Math.cos(nu)*sc,sy=cy-r*Math.sin(nu)*sc;c.fillStyle='#fff';c.beginPath();c.arc(sx,sy,4,0,7);c.fill();
+ P.burns.forEach((b,i)=>{const x=i===0?cx+b[0]*sc:cx-b[0]*sc*(m==='b'&&i===2?-1:1);c.fillStyle='#ff7a6b';c.beginPath();c.arc(x,cy,6,0,7);c.fill();c.fillStyle='#eef3fb';c.font='13px B612 Mono';c.textAlign='center';c.fillText('Δv'+(i+1)+' '+Lab.f(Math.abs(b[2]),2),x,cy-14)});
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

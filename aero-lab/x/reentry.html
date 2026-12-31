@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فوهة المحرك والعودة إلى الأرض · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="صمّمي فوهة محرك صاروخي واحسبي دفعه النوعي، ثم أعيدي المركبة إلى الغلاف الجوي وشاهدي التباطؤ والتسخين حسب زاوية الدخول.">
+<meta property="og:title" content="فوهة المحرك والعودة إلى الأرض · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="صمّمي فوهة محرك صاروخي واحسبي دفعه النوعي، ثم أعيدي المركبة إلى الغلاف الجوي وشاهدي التباطؤ والتسخين حسب زاوية الدخول.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="أريج عطاالله الجبرتي">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#rockets">الصواريخ والمركبات الفضائية</a></div><span class="chip">الصواريخ والمركبات الفضائية</span><h1>فوهة المحرك والعودة إلى الأرض</h1><p>صمّمي فوهة محرك صاروخي واحسبي دفعه النوعي، ثم أعيدي المركبة إلى الغلاف الجوي وشاهدي التباطؤ والتسخين حسب زاوية الدخول.</p></div>
+<div id="tabs" style="margin-bottom:14px"></div>
+<div class="lab"><aside class="pn ctl"><h3 id="ct"></h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3 id="h1"></h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3 id="h2"></h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p><b>الفوهة</b> تحوّل حرارة غرفة الاحتراق إلى سرعة: يضيق المجرى حتى يبلغ الغاز سرعة الصوت عند العنق، ثم يتسع فيتسارع الغاز فوق سرعة الصوت. أفضل دفع حين يساوي ضغط المخرج ضغط الجو؛ لذلك تكون فوهات المرحلة العليا ضخمة، ولا تصلح عند سطح البحر. <b>العودة</b> عكس الإطلاق: المركبة تحمل طاقة حركية هائلة، والغلاف الجوي يحوّلها إلى حرارة. الزاوية الحادة تعني تباطؤًا عنيفًا، والزاوية الضحلة جدًا قد ترتد المركبة عن الغلاف.</p>
+<div class="eq">c* = √(γRT₀) / (γ √((2/(γ+1))<sup>(γ+1)/(γ−1)</sup>))  ·  I<sub>sp</sub> = C<sub>F</sub> c*/g₀  ·  V = V<sub>E</sub> exp(−ρ₀H e<sup>−h/H</sup> / (2β sinγ))  ·  q̇ = 1.74×10⁻⁴ √(ρ/r<sub>n</sub>) V³</div>
+<p class="lim">حدود النموذج: جريان متساوي الإنتروبيا بغاز مثالي متجمد الخواص، ومعيار سمرفيلد لانفصال الجريان. العودة بنموذج آلن–إيغرز البالستي (بلا رفع ولا جاذبية) وغلاف جوي أسي، ومعادلة سوتون–غريفز لتسخين نقطة الركود.</p></div></section></div>
+
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+let tab='noz',dirty=true;const up=()=>dirty=true;const sl=document.getElementById('sl');let S={},K={},T=0,last=performance.now(),prop='kero';
+Lab.seg(document.getElementById('tabs'),[['noz','فوهة المحرك'],['re','العودة إلى الغلاف الجوي']],'noz',k=>{tab=k;build()});
+const PR={kero:{n:'أكسجين + كيروسين',g:1.24,M:22.5,T:3550},h2:{n:'أكسجين + هيدروجين',g:1.21,M:13.5,T:3300},ch4:{n:'أكسجين + ميثان',g:1.22,M:20.5,T:3500},sol:{n:'وقود صلب',g:1.18,M:28,T:3300}};
+function build(){sl.innerHTML='';if(tab==='noz'){const d=document.createElement('div');sl.appendChild(d);Lab.seg(d,Object.entries(PR).map(([k,v])=>[k,v.n]),prop,k=>{prop=k;up()});
+  S={pc:Lab.slider(sl,{id:'pc',label:'ضغط غرفة الاحتراق',min:20,max:300,step:5,val:100,unit:'بار'},up),e:Lab.slider(sl,{id:'e',label:'نسبة تمدد الفوهة ε',min:2,max:150,step:1,val:16},up),h:Lab.slider(sl,{id:'h',label:'الارتفاع',min:0,max:80,step:1,val:0,unit:'كم'},up),at:Lab.slider(sl,{id:'at',label:'قطر العنق',min:.05,max:.6,step:.01,val:.3,unit:'م'},up)}}
+ else S={v:Lab.slider(sl,{id:'v',label:'سرعة الدخول',min:6,max:12,step:.1,val:7.8,unit:'كم/ث'},up),g:Lab.slider(sl,{id:'g',label:'زاوية مسار الدخول',min:1,max:30,step:.5,val:6,unit:'°'},up),
+  b:Lab.slider(sl,{id:'b',label:'المعامل البالستي m/(C_D·A)',min:50,max:1500,step:10,val:350,unit:'كغ/م²'},up),rn:Lab.slider(sl,{id:'rn',label:'نصف قطر الأنف',min:.2,max:4,step:.1,val:2,unit:'م'},up)};
+ document.getElementById('ct').textContent=tab==='noz'?'المحرك والفوهة':'المركبة العائدة';document.getElementById('h1').textContent=tab==='noz'?'الدفع النوعي مع نسبة التمدد':'السرعة والتباطؤ مع الارتفاع';document.getElementById('h2').textContent=tab==='noz'?'ضغط المخرج مقابل ضغط الجو':'تدفق الحرارة على الأنف';up()}
+const pAt=h=>{h*=1000;if(h<=11000)return 101325*Math.pow(1-2.25577e-5*h,5.25588);if(h<=20000)return 22632*Math.exp(-(h-11000)/6341.6);return 5474.9*Math.pow(1+(h-20000)/(216.65/.001),-34.1632)};
+function mach(eps,g){let lo=1.0001,hi=12;const f=M=>(1/M)*Math.pow((2/(g+1))*(1+(g-1)/2*M*M),(g+1)/(2*(g-1)))-eps;for(let k=0;k<60;k++){const m=(lo+hi)/2;f(m)>0?hi=m:lo=m}return(lo+hi)/2}
+function noz(e,h){const p=PR[prop],g=p.g,R=8314/p.M,pc=S.pc.get()*1e5,Me=mach(e,g),pr=Math.pow(1+(g-1)/2*Me*Me,-g/(g-1)),pe=pc*pr,pa=pAt(h),cs=Math.sqrt(g*R*p.T)/(g*Math.sqrt(Math.pow(2/(g+1),(g+1)/(g-1)))),
+ cfm=Math.sqrt(2*g*g/(g-1)*Math.pow(2/(g+1),(g+1)/(g-1))*(1-Math.pow(pr,(g-1)/g))),cf=cfm+(pe-pa)/pc*e;return{Me,pe,pa,cs,cf,isp:cf*cs/9.80665,ve:cfm*cs,sep:pe<.4*pa}}
+function nozzle(){const e=S.e.get(),h=S.h.get(),r=noz(e,h),At=Math.PI*(S.at.get()/2)**2,F=r.cf*S.pc.get()*1e5*At;K=r;
+ Lab.kpis(document.getElementById('kp'),[{l:'الدفع النوعي I<sub>sp</sub>',v:Lab.f(r.isp,0),u:'ثانية',c:'au'},{l:'سرعة العادم',v:Lab.f(r.ve,0),u:'م/ث'},{l:'رقم ماخ عند المخرج',v:Lab.f(r.Me,2)},{l:'الدفع',v:Lab.f(F/1000,0),u:'كيلونيوتن'},
+  {l:'حالة الفوهة',v:r.sep?'انفصال الجريان':r.pe<r.pa*.95?'زيادة تمدد':r.pe>r.pa*1.05?'نقص تمدد':'متوازنة',c:r.sep?'rd':'gr',u:'ضغط المخرج '+Lab.f(r.pe/1000,1)+' kPa · الجو '+Lab.f(r.pa/1000,1)}]);
+ const sea=[],vac=[],cur=[];for(let x=2;x<=150;x+=1){sea.push([x,noz(x,0).isp]);vac.push([x,noz(x,100).isp]);cur.push([x,noz(x,h).isp])}
+ Lab.plot(document.getElementById('p1'),{series:[{pts:vac,color:'#9aa8ff',dash:'6 4',wd:1.6},{pts:sea,color:'#ff7a6b',dash:'6 4',wd:1.6},{pts:cur,color:'#5cc8f2'}],marks:[[e,r.isp]],xl:'نسبة التمدد ε',yl:'I_sp (ث)'});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','عند ارتفاعك'],['#ff7a6b','عند سطح البحر'],['#9aa8ff','في الفراغ']]);
+ const pe=[],pa=[];for(let hh=0;hh<=80;hh+=1){pa.push([hh,pAt(hh)/1000]);pe.push([hh,r.pe/1000])}
+ Lab.plot(document.getElementById('p2'),{series:[{pts:pa,color:'#4fd08a'},{pts:pe,color:'#d9ad45'},{pts:pa.map(p=>[p[0],p[1]*.4]),color:'#ff7a6b',dash:'4 4',wd:1.4}],vlines:[[h,'#f2cd72']],xl:'الارتفاع (كم)',yl:'الضغط (kPa)',yr:[0,Math.max(110,r.pe/1000*1.1)]});
+ Lab.legend(document.getElementById('l2'),[['#4fd08a','ضغط الجو'],['#d9ad45','ضغط مخرج فوهتك'],['#ff7a6b','حد الانفصال (40% من الجو)']]);
+ document.getElementById('tg').textContent=PR[prop].n+' · ε = '+e;
+ Lab.coach(document.getElementById('co'),'م. نوف','مهندسة الدفع الصاروخي',r.sep?'الفوهة كبيرة جدًا لهذا الارتفاع: ضغط المخرج أقل كثيرًا من الجو فينفصل الجريان عن الجدار، وقد يحطم الفوهة. فوهات المرحلة العليا تُشغَّل فقط في الفضاء.':`لاحظي كيف يرتفع الدفع النوعي مع الارتفاع: الضغط الخارجي يقل فيدفع الغاز أقل ضد المخرج. ${prop==='h2'?'الهيدروجين يعطي أعلى دفع نوعي لأن جزيئاته خفيفة.':'جرّبي الهيدروجين: جزيئات أخف تعني سرعة عادم أعلى.'}`)}
+function reentry(){const VE=S.v.get()*1000,ga=S.g.get()*Math.PI/180,b=S.b.get(),H=7200,r0=1.225,rn=S.rn.get();const pts=[],dec=[],qf=[];let qm=[0,0],dm=[0,0],Q=0;K={};
+ for(let h=120000;h>=0;h-=500){const rho=r0*Math.exp(-h/H),V=VE*Math.exp(-r0*H*Math.exp(-h/H)/(2*b*Math.sin(ga))),a=rho*V*V/(2*b)/9.80665,q=1.74e-4*Math.sqrt(rho/rn)*V**3/1e4;
+  pts.push([h/1000,V/1000]);dec.push([h/1000,a]);qf.push([h/1000,q]);if(q>qm[1])qm=[h/1000,q];if(a>dm[1])dm=[h/1000,a];Q+=q*1e4*500/(V*Math.sin(ga));if(h===10000)K.v10=V}
+ const v10=K.v10;K={pts,qm,dm};
+ Lab.kpis(document.getElementById('kp'),[{l:'أقصى تباطؤ',v:Lab.f(dm[1],1),u:'g عند '+Lab.f(dm[0],0)+' كم',c:dm[1]>12?'rd':dm[1]>8?'au':'gr'},{l:'أقصى تدفق حراري',v:Lab.f(qm[1],0),u:'واط/سم² عند '+Lab.f(qm[0],0)+' كم',c:'au'},{l:'الحرارة الكلية على الأنف',v:Lab.f(Q/1e6,0),u:'ميغاجول/م²'},{l:'السرعة عند ارتفاع 10 كم',v:Lab.f(v10,0),u:'م/ث (تقريب بلا جاذبية)'}]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:pts.map(p=>[p[0],p[1]*1000/VE*10]),color:'#5cc8f2'},{pts:dec,color:'#ff7a6b'}],xl:'الارتفاع (كم)',yl:'القيمة',xr:[0,120]});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','السرعة ÷ سرعة الدخول × 10'],['#ff7a6b','التباطؤ (g)']]);
+ Lab.plot(document.getElementById('p2'),{series:[{pts:qf,color:'#d9ad45'}],marks:[[qm[0],qm[1]]],xl:'الارتفاع (كم)',yl:'واط/سم²',xr:[0,120]});Lab.legend(document.getElementById('l2'),[['#d9ad45','تسخين نقطة الركود']]);
+ document.getElementById('tg').textContent=`دخول بسرعة ${S.v.get()} كم/ث وزاوية ${S.g.get()}°`;
+ Lab.coach(document.getElementById('co'),'م. نوف','مهندسة مهمات فضائية',S.g.get()<2.5?'الزاوية ضحلة جدًا: في الواقع قد ترتد المركبة عن الغلاف الجوي كحجر على الماء. ممر الدخول الآمن ضيق، بين الارتداد والتباطؤ العنيف.':dm[1]>12?`التباطؤ ${Lab.f(dm[1],0)}g خطير على الطاقم (الحد العملي نحو 8–10g لفترة قصيرة). خففي الزاوية.`:'لاحظي: زيادة نصف قطر الأنف تخفض التسخين. لهذا كبسولات العودة عريضة ومستديرة وليست مدببة، فالموجة الصدمية تبتعد عن السطح.')}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(dirty){dirty=false;tab==='noz'?nozzle():reentry()}
+ const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);
+ if(tab==='noz'){const cy=H/2,xc=W*.82,rt=H*.07,re=rt*Math.sqrt(Math.min(S.e.get(),150)),sc=Math.min(1,H*.42/re),Lc=W*.12,Ln=Math.min(W*.55,(re*sc-rt)*2.6+40);
+  const up_=[],x0=xc-Lc;up_.push([xc,cy-rt*2.2]);up_.push([x0+10,cy-rt*2.2]);up_.push([x0,cy-rt]);for(let k=0;k<=20;k++){const u=k/20;up_.push([x0-u*Ln,cy-(rt+(re*sc-rt)*Math.pow(u,.6))])}
+  const ex=x0-Ln,ry=re*sc,r=K;let spread=r.sep?-.5:Math.max(-.4,Math.min(1.2,Math.log(r.pe/Math.max(r.pa,1))/3));
+  for(let k=0;k<40;k++){const u=k/40,len=W*.35;const x=ex-u*len,w=ry*(1+spread*u*1.5)*(1-u*.2)*(1+.05*Math.sin(T*30+k));c.fillStyle=`rgba(${255},${170-u*100},${80-u*60},${.5*(1-u)})`;c.beginPath();c.ellipse(x,cy,10,Math.max(2,w),0,0,7);c.fill()}
+  if(r.pe<r.pa*.95&&!r.sep)for(let k=1;k<5;k++){c.strokeStyle='rgba(255,240,200,.6)';c.beginPath();const x=ex-k*ry*.9;c.moveTo(x+ry*.45,cy-ry*.7);c.lineTo(x,cy);c.lineTo(x+ry*.45,cy+ry*.7);c.stroke()}
+  const ins=c.createLinearGradient(xc,0,ex,0);ins.addColorStop(0,'rgba(255,150,60,.55)');ins.addColorStop(.35,'rgba(255,200,120,.35)');ins.addColorStop(1,'rgba(92,200,242,.18)');c.fillStyle=ins;c.beginPath();up_.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));for(let i=up_.length-1;i>=0;i--)c.lineTo(up_[i][0],2*cy-up_[i][1]);c.closePath();c.fill();
+  [1,-1].forEach(s=>{c.beginPath();up_.forEach((p,i)=>{const y=cy+(p[1]-cy)*s;i?c.lineTo(p[0],y):c.moveTo(p[0],y)});c.strokeStyle='#5d6f8c';c.lineWidth=9;c.stroke();c.strokeStyle='#f2cd72';c.lineWidth=2;c.stroke()});
+  c.fillStyle='#eef3fb';c.font='600 14px Readex Pro';c.textAlign='center';c.fillText('غرفة الاحتراق',xc-Lc/2,cy-rt*2.2-10);c.fillText('العنق: ماخ 1',x0,cy+rt+24);c.fillText('المخرج: ماخ '+Lab.f(r.Me,1),ex,cy+ry+24)}
+ else{const k=K;const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#02060f');g.addColorStop(1,'#1d4a7a');c.fillStyle=g;c.fillRect(0,0,W,H);c.fillStyle='#0d2a1c';c.fillRect(0,H*.93,W,H*.07);
+  const u=(T*.08)%1.15,hh=120*(1-Math.min(1,u)),X=h=>W*.92-(120-h)/120*W*.84/Math.max(.2,Math.tan(S.g.get()*Math.PI/180)*6)*.25,Yh=h=>H*.93-h/120*H*.85;
+  c.strokeStyle='rgba(242,205,114,.35)';c.setLineDash([5,5]);c.beginPath();for(let h=120;h>=0;h-=2){const x=W*.92-(120-h)/120*W*.84;h<120?c.lineTo(x,Yh(h)):c.moveTo(x,Yh(h))}c.stroke();c.setLineDash([]);
+  const x=W*.92-(120-hh)/120*W*.84,y=Yh(hh);let q=0;k.pts&&(()=>{const i=Math.min(k.pts.length-1,Math.round((120-hh)/.5));})();const rho=Math.exp(-hh/7.2),iq=Math.min(1,Math.sqrt(rho)*Math.pow(Math.exp(-1.225*7200*rho/(2*S.b.get()*Math.sin(S.g.get()*Math.PI/180))),3)*4);
+  const gl=c.createRadialGradient(x-10,y+10,2,x-10,y+10,50*iq+8);gl.addColorStop(0,`rgba(255,200,120,${iq})`);gl.addColorStop(1,'rgba(255,80,40,0)');c.fillStyle=gl;c.beginPath();c.arc(x-10,y+10,60,0,7);c.fill();
+  c.fillStyle='#c9d2de';c.beginPath();c.moveTo(x-10,y+10);c.lineTo(x+12,y-16);c.lineTo(x+22,y-6);c.lineTo(x-2,y+18);c.closePath();c.fill();c.fillStyle='#8a5a2b';c.beginPath();c.arc(x-6,y+14,9,0,7);c.fill();
+  c.fillStyle='#eef3fb';c.font='14px B612 Mono';c.textAlign='left';c.fillText('h = '+Lab.f(hh,0)+' km',14,24)}
+ requestAnimationFrame(draw)}
+const V=Lab.canvas(document.getElementById('cv'));build();requestAnimationFrame(draw);
+
+</script>
+</body></html>

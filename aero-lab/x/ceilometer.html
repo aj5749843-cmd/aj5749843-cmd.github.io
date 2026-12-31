@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اقرئي إشارة مقياس السحاب · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="يرسل الجهاز نبضات ليزر إلى السماء ويستقبل ارتدادها. اقرئي الإشارة، وحددي قاعدة السحاب، واكتبي تقرير METAR للمطار.">
+<meta property="og:title" content="اقرئي إشارة مقياس السحاب · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="يرسل الجهاز نبضات ليزر إلى السماء ويستقبل ارتدادها. اقرئي الإشارة، وحددي قاعدة السحاب، واكتبي تقرير METAR للمطار.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="أريج عطاالله الجبرتي">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#meteorology">أرصاد الطيران</a></div><span class="chip">أرصاد الطيران</span><h1>اقرئي إشارة مقياس السحاب</h1><p>يرسل الجهاز نبضات ليزر إلى السماء ويستقبل ارتدادها. اقرئي الإشارة، وحددي قاعدة السحاب، واكتبي تقرير METAR للمطار.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>الحالة الجوية</h3><div id="sc"></div><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag">شدة الارتداد على مدى 60 دقيقة · اضغطي على المخطط لاختيار لحظة</span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>مقطع الارتداد عند اللحظة المختارة</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>تقرير الطقس للمطار METAR</h3><div id="metar" class="eq" style="font-size:20px;padding:18px"></div><table class="t" id="tb"></table></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>يرسل مقياس السحاب نبضات ليزر قصيرة نحو السماء آلاف المرات في الدقيقة. قطرات الماء في السحاب تعكس جزءًا كبيرًا من الضوء، فيقيس الجهاز زمن عودة الارتداد ويحوّله إلى ارتفاع. قاعدة السحاب هي النقطة التي تقفز عندها شدة الارتداد بحدة. ولأن الجهاز يرى فوقه فقط، تُحسب نسبة تغطية السماء من عدد الدقائق التي مرت فيها السحب فوقه خلال آخر 30 دقيقة.</p>
+<div class="eq">h = c · Δt / 2   ·   FEW 1–2 أثمان · SCT 3–4 · BKN 5–7 · OVC 8</div>
+<p class="lim">حدود النموذج: إشارة مولَّدة لأغراض التعلم، وخوارزمية قاعدة السحاب بقفزة التدرّج أبسط من الخوارزميات التشغيلية.</p></div></section></div>
+
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const SC={low:{n:'غيوم منخفضة متكسرة',L:[{b:450,th:250,cov:.75,var:60}],vis:6000},two:{n:'طبقتان',L:[{b:900,th:200,cov:.4,var:80},{b:2300,th:400,cov:.85,var:120}],vis:9999},fog:{n:'ضباب وسماء محجوبة',L:[{b:60,th:200,cov:1,var:15,fog:1}],vis:300},clr:{n:'سماء صافية تقريبًا',L:[{b:2700,th:150,cov:.12,var:100}],vis:9999}};
+let sc='two',dirty=true,seed=7;const up=()=>dirty=true;Lab.seg(document.getElementById('sc'),Object.entries(SC).map(([k,v])=>[k,v.n]),sc,k=>{sc=k;gen();up()});
+const sl=document.getElementById('sl'),sT=Lab.slider(sl,{id:'t',label:'اللحظة المختارة',min:0,max:59,step:1,val:45,unit:'دقيقة'},up),sG=Lab.slider(sl,{id:'g',label:'تقديرك لقاعدة السحاب',min:0,max:3000,step:30,val:1200,unit:'م'},up),
+ sW=Lab.slider(sl,{id:'w',label:'الرياح',min:0,max:30,step:1,val:12,unit:'عقدة'},up),sTe=Lab.slider(sl,{id:'te',label:'الحرارة',min:-5,max:48,step:1,val:24,unit:'°م'},up);
+const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const NT=60,NZ=150,DZ=20;let B=[],bases=[];
+function gen(){seed=11;B=[];bases=[];const s=SC[sc];const phase=s.L.map(()=>rnd()*6);
+ for(let t=0;t<NT;t++){const col=new Float32Array(NZ);let first=null;for(let z=0;z<NZ;z++)col[z]=Math.exp(-z*DZ/900)*(.8+.4*rnd())+.15*rnd();
+  s.L.forEach((L,k)=>{const present=(.5+.5*Math.sin(t/6+phase[k]))*.6+rnd()*.4<L.cov+.05||L.cov>=1;if(!present)return;const b=L.b+Math.sin(t/9+phase[k])*L.var+(rnd()-.5)*30;
+   for(let z=0;z<NZ;z++){const h=z*DZ;if(h>=b&&h<b+L.th)col[z]+=(L.fog?6:9)*Math.exp(-(h-b)/(L.th*.5))}if(first===null||b<first)first=b});B.push(col);bases.push(first)}}
+function detect(col){let best=null;for(let z=2;z<NZ-1;z++){if(col[z]-col[z-2]>2.5){best=z*DZ;break}}return best}
+const V=Lab.canvas(document.getElementById('cv'),()=>up());V.c.addEventListener('click',e=>{const r=V.c.getBoundingClientRect();sT.set(Math.round((1-(e.clientX-r.left)/r.width)*(NT-1)));up()});
+const ok=b=>b===null?'':b;
+function layers(){// sky condition from last 30 min
+ const hs=[];for(let t=NT-30;t<NT;t++){const b=detect(B[t]);if(b!==null)hs.push(b)}if(!hs.length)return[];hs.sort((a,b)=>a-b);const groups=[];hs.forEach(h=>{const g=groups.find(g=>Math.abs(g.h-h)<300);g?(g.n++,g.h=(g.h*(g.n-1)+h)/g.n):groups.push({h,n:1})});
+ let cum=0;return groups.sort((a,b)=>a.h-b.h).map(g=>{cum+=g.n;const ok=Math.min(8,Math.round(cum/30*8));return{h:g.h,ok}}).filter(g=>g.ok>0)}
+const cov=o=>o<=2?'FEW':o<=4?'SCT':o<8?'BKN':'OVC';
+function calc(){const t=sT.get(),col=B[t],det=detect(col),s=SC[sc],L=layers();
+ const prof=[];for(let z=0;z<NZ;z++)prof.push([z*DZ,col[z]]);Lab.plot(document.getElementById('p1'),{series:[{pts:prof,color:'#5cc8f2'}],vlines:[[sG.get(),'#f2cd72']].concat(det!==null?[[det,'#4fd08a']]:[]),xl:'الارتفاع (م)',yl:'شدة الارتداد'});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','الإشارة'],['#f2cd72','تقديرك'],['#4fd08a','كشف الخوارزمية']]);
+ const err=det===null?null:Math.abs(det-sG.get()),ft=h=>String(Math.round(h*3.281/100)).padStart(3,'0');
+ const sky=L.length?L.slice(0,3).map(l=>s.L[0].fog&&l.h<100?'VV'+ft(l.h):cov(l.ok)+ft(l.h)).join(' '):'NSC',vis=s.vis>=9999?'9999':String(s.vis).padStart(4,'0');
+ document.getElementById('metar').textContent=`OERK 311200Z 330${String(sW.get()).padStart(2,'0')}KT ${vis}${s.L[0].fog?' FG':''} ${sky} ${String(sTe.get()).padStart(2,'0').replace('-','M')}/${s.L[0].fog?String(sTe.get()-1).padStart(2,'0'):'08'} Q1015`;
+ document.getElementById('tb').innerHTML='<tr><th>الرمز</th><th>المعنى</th></tr>'+[['OERK','مطار الملك خالد الدولي بالرياض'],['330'+String(sW.get()).padStart(2,'0')+'KT','الريح من 330° بسرعة '+sW.get()+' عقدة'],[vis,s.vis>=9999?'الرؤية 10 كم أو أكثر':'الرؤية '+s.vis+' م']].concat(L.slice(0,3).map(l=>[cov(l.ok)+ft(l.h),`${({FEW:'قليل',SCT:'متفرق',BKN:'متكسر',OVC:'مغطى بالكامل'})[cov(l.ok)]} (${l.ok}/8) عند ${Math.round(l.h*3.281/100)*100} قدم`])).map(r=>`<tr><td class="mono">${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+ const ceil=L.find(l=>l.ok>=5);
+ Lab.kpis(document.getElementById('kp'),[{l:'قاعدة السحاب المكتشفة الآن',v:det===null?'لا سحب':Lab.f(det,0),u:det===null?'':'م · '+Lab.f(det*3.281,0)+' قدم',c:'gr'},{l:'خطأ تقديرك',v:err===null?'—':Lab.f(err,0),u:'م',c:err!==null&&err<=60?'gr':'au'},
+  {l:'السقف (أول طبقة BKN أو OVC)',v:ceil?Lab.f(ceil.h*3.281,0):'لا يوجد',u:'قدم'},{l:'فئة الهبوط',v:!ceil||ceil.h*3.281>=1000?(s.vis>=5000?'VFR':'IFR'):ceil.h*3.281>=200?'IFR':'دون الحدود',c:ceil&&ceil.h*3.281<200?'rd':'au',u:ceil&&ceil.h*3.281<200?'لا هبوط إلا بنظام CAT II/III':'حسب السقف والرؤية'}]);
+ Lab.coach(document.getElementById('co'),'م. غلا','متنبئة جوية في المطار',err!==null&&err<=60?'تقدير ممتاز! قاعدة السحاب هي بداية القفزة الحادة في الإشارة، وليست قمتها.':det===null?'لا يوجد سحاب فوق الجهاز في هذه اللحظة. اختاري لحظة أخرى من المخطط، لكن تذكري أن السماء قد تكون فيها سحب بعيدة لا يراها الجهاز.':'حرّكي تقديرك إلى النقطة التي تبدأ عندها الإشارة بالارتفاع الحاد. القمة تأتي داخل السحابة، أما القاعدة فهي الحافة السفلية.');
+ const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const cw=W/NT,ch=(H-30)/NZ;
+ for(let t2=0;t2<NT;t2++)for(let z=0;z<NZ;z++){const v=Math.min(1,Math.log10(1+B[t2][z])/1.05);c.fillStyle=`hsl(${220-v*190},${60+v*30}%,${8+v*55}%)`;c.fillRect(W-(t2+1)*cw,H-30-(z+1)*ch,cw+1,ch+1)}
+ c.strokeStyle='#f2cd72';c.lineWidth=2;c.beginPath();c.moveTo(W-(t+.5)*cw,0);c.lineTo(W-(t+.5)*cw,H-30);c.stroke();
+ c.setLineDash([6,4]);c.beginPath();c.moveTo(0,H-30-sG.get()/DZ*ch);c.lineTo(W,H-30-sG.get()/DZ*ch);c.stroke();c.setLineDash([]);
+ c.fillStyle='#9fb2cf';c.font='12px B612 Mono';c.textAlign='left';for(let h=500;h<3000;h+=500)c.fillText(h+' m',6,H-30-h/DZ*ch+4);c.textAlign='center';c.font='13px IBM Plex Sans Arabic';c.fillText('الزمن ← (اليمين: بداية الساعة، اليسار: الآن)',W/2,H-9)}
+gen();const loop=()=>{if(dirty){dirty=false;calc()}requestAnimationFrame(loop)};loop();
+
+</script>
+</body></html>

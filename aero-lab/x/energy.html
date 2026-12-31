@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الطاقة وراء كل رحلة · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="من خزان الوقود إلى المسافة المقطوعة: أين تذهب الطاقة، وكيف تحدد كفاءة المحرك ونسبة الرفع إلى السحب مدى الطائرة.">
+<meta property="og:title" content="الطاقة وراء كل رحلة · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="من خزان الوقود إلى المسافة المقطوعة: أين تذهب الطاقة، وكيف تحدد كفاءة المحرك ونسبة الرفع إلى السحب مدى الطائرة.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="أريج عطاالله الجبرتي">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#propulsion">الدفع</a></div><span class="chip">الدفع</span><h1>الطاقة وراء كل رحلة</h1><p>من خزان الوقود إلى المسافة المقطوعة: أين تذهب الطاقة، وكيف تحدد كفاءة المحرك ونسبة الرفع إلى السحب مدى الطائرة.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>الرحلة والمحرك</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg">مسار الطاقة من الخزان إلى المسافة</span></div><div class="kp" id="kp"></div>
+<div class="pn"><h3>المدى مع كمية الوقود</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>كل كيلوغرام من وقود الطائرات يحمل نحو 43 ميغاجول. المحرك يحوّل جزءًا منها فقط إلى طاقة حركية في الهواء (الكفاءة الحرارية)، ثم يتحول جزء من هذه إلى دفع مفيد (الكفاءة الدفعية). المحرك ذو نسبة الالتفاف الكبيرة يدفع كمية كبيرة من الهواء بسرعة أقل، فيضيع قليل من الطاقة في نفث الهواء خلفه. ما يتبقى يُصرف في التغلب على السحب، وهنا يأتي دور نسبة الرفع إلى السحب.</p>
+<div class="eq">η<sub>o</sub> = η<sub>th</sub> · η<sub>p</sub>   ·   η<sub>p</sub> = 2 / (1 + V<sub>e</sub>/V<sub>0</sub>)   ·   R = η<sub>o</sub> (Q/g) (L/D) ln(W<sub>i</sub>/W<sub>f</sub>)</div>
+<p class="lim">حدود النموذج: معادلة بريغيه لرحلة طيران أفقي بكفاءة ثابتة، دون الإقلاع والتسلق والاحتياطي. العلاقة بين نسبة الالتفاف وسرعة النفث تقريبية.</p></div></section></div>
+
+</main>
+<script src="../lab.js"></script>
+<script src="../aero.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let dirty=true;const up=()=>dirty=true;
+const sD=Lab.slider(sl,{id:'d',label:'مسافة الرحلة',min:500,max:12000,step:100,val:3500,unit:'كم'},up),sW=Lab.slider(sl,{id:'w',label:'وزن الطائرة بلا وقود',min:40,max:250,step:5,val:62,unit:'طن'},up),
+ sP=Lab.slider(sl,{id:'p',label:'عدد الركاب',min:50,max:400,step:5,val:170},up),sLD=Lab.slider(sl,{id:'ld',label:'نسبة الرفع إلى السحب L/D',min:10,max:24,step:.5,val:17},up),
+ sTh=Lab.slider(sl,{id:'th',label:'الكفاءة الحرارية للمحرك',min:30,max:58,step:1,val:47,unit:'%'},up),sB=Lab.slider(sl,{id:'b',label:'نسبة الالتفاف BPR',min:0,max:15,step:.5,val:11},up),
+ sM=Lab.slider(sl,{id:'m',label:'رقم ماخ الطيران',min:.5,max:.86,step:.01,val:.78},up);
+const Q=43.2e6,g=9.81;let E={},T=0,last=performance.now();const V=Lab.canvas(document.getElementById('cv'));
+function calc(){const ve=1+1.6/Math.sqrt(1+sB.get()),etap=2/(1+ve),etat=sTh.get()/100,eta=etat*etap,LD=sLD.get(),R=sD.get()*1000,Wz=sW.get()*1000;
+ const fr=Math.exp(R*g/(eta*Q*LD)),fuel=Wz*(fr-1),Ein=fuel*Q;E={etat,etap,eta,fuel,Ein,LD,fr};
+ const v0=sM.get()*295,hrs=R/v0/3600,per=fuel/0.8/sP.get()/(sD.get()/100);
+ Lab.kpis(document.getElementById('kp'),[{l:'الكفاءة الكلية للمحرك',v:Lab.f(eta*100,1)+'%',c:'au',u:`حرارية ${Lab.f(etat*100,0)}% × دفعية ${Lab.f(etap*100,0)}%`},{l:'الوقود المحروق',v:Lab.f(fuel/1000,1),u:'طن'},{l:'وقود لكل راكب',v:Lab.f(per,2),u:'لتر لكل 100 كم',c:per<3?'gr':''},
+  {l:'ثاني أكسيد الكربون',v:Lab.f(fuel*3.16/1000,1),u:'طن · '+Lab.f(fuel*3.16/sP.get(),0)+' كغ لكل راكب'},{l:'زمن الطيران',v:Lab.f(hrs,1),u:'ساعة'}]);
+ const s1=[],s2=[];for(let f=0;f<=60;f+=1){const wi=Wz+f*1000;s1.push([f,eta*Q/g*LD*Math.log(wi/Wz)/1000]);const e2=.36*2/(1+1+1.6/Math.sqrt(1));s2.push([f,e2*Q/g*12*Math.log(wi/Wz)/1000])}
+ Lab.plot(document.getElementById('p1'),{series:[{pts:s2,color:'#9aa8ff',dash:'6 5',wd:1.6},{pts:s1,color:'#5cc8f2'}],marks:[[fuel/1000,sD.get()]],xl:'كمية الوقود (طن)',yl:'المدى (كم)',xr:[0,60]});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','طائرتك'],['#9aa8ff','طائرة نفاثة من الستينيات (محرك بلا التفاف، L/D = 12)'],['#f2cd72','رحلتك']]);
+ Lab.coach(document.getElementById('co'),'م. أسماء','مهندسة الدفع والطاقة',`من كل 100 وحدة طاقة في الوقود تصل ${Lab.f(eta*100,0)} وحدة فقط إلى الدفع المفيد. ${etap<.7?'أكبر خسارة عندك في نفث الهواء: ارفعي نسبة الالتفاف.':etat<.42?'أكبر خسارة حرارية: المحركات الحديثة تتجاوز 50% بضغط أعلى وحرارة أعلى في الحارق.':'محركك قريب من أفضل المحركات الحالية؛ التحسين الآن في الجناح ونسبة L/D.'}`)}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(dirty){dirty=false;calc()}
+ const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const stages=[['طاقة الوقود',1,'#d9ad45'],['بعد الخسارة الحرارية',E.etat,'#f2cd72'],['الدفع المفيد',E.eta,'#5cc8f2'],['مسافة مقطوعة',E.eta,'#4fd08a']];
+ const x0=W*.06,dx=(W*.88)/3,hy=H*.62,mh=H*.5;c.font='600 15px Readex Pro';c.textAlign='center';
+ for(let i=0;i<4;i++){const x=W-x0-i*dx,h=mh*stages[i][1],y=H*.18+(mh-h)/2;
+  if(i<3){const x2=W-x0-(i+1)*dx,h2=mh*stages[i+1][1],y2=H*.18+(mh-h2)/2;c.fillStyle='rgba(92,200,242,.12)';c.beginPath();c.moveTo(x-10,y);c.bezierCurveTo(x-dx/2,y,x2+dx/2,y2,x2+10,y2);c.lineTo(x2+10,y2+h2);c.bezierCurveTo(x2+dx/2,y2+h2,x-dx/2,y+h,x-10,y+h);c.closePath();c.fill();
+   const loss=h-h2;if(loss>1){c.fillStyle='rgba(255,122,107,.22)';c.beginPath();c.moveTo(x-10,y+h2);c.bezierCurveTo(x-dx*.4,y+h,x-dx*.4,H*.9,x-dx*.5,H*.92);c.lineTo(x-dx*.5-loss*.6,H*.92);c.bezierCurveTo(x-dx*.45,H*.85,x-dx*.3,y+h,x-10,y+h);c.closePath();c.fill();
+    c.fillStyle='#ff9b8f';c.font='14px IBM Plex Sans Arabic';c.fillText((i===0?'حرارة في العادم ':i===1?'طاقة في نفث الهواء ':'')+(i<2?Lab.f((stages[i][1]-stages[i+1][1])*100,0)+'%':''),x-dx*.5,H*.97)}
+   // particles
+   for(let k=0;k<14;k++){const u=((T*.35+k/14)%1),px=x-10-(x-x2-20)*u,py=y+h/2+(y2+h2/2-y-h/2)*(3*u*u-2*u*u*u)+(k%5-2)*h2*.12;c.fillStyle='rgba(242,205,114,.85)';c.beginPath();c.arc(px,py,2.2,0,7);c.fill()}}
+  c.fillStyle=stages[i][2];c.fillRect(x-10,y,20,h);c.fillStyle='#eef3fb';c.font='600 15px Readex Pro';c.fillText(stages[i][0],x,H*.12);c.font='700 18px B612 Mono';c.fillText(Lab.f(stages[i][1]*100,0)+'%',x,y+h+24)}
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ممرات المسيّرات في مدينة المستقبل · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="صمّمي ممرات الطيران المنخفض في مدينة مبتكرة، وحددي عدد المسيّرات ومسافة الفصل، وراقبي التعارضات والتأخير عند المهابط.">
+<meta property="og:title" content="ممرات المسيّرات في مدينة المستقبل · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="صمّمي ممرات الطيران المنخفض في مدينة مبتكرة، وحددي عدد المسيّرات ومسافة الفصل، وراقبي التعارضات والتأخير عند المهابط.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="أريج عطاالله الجبرتي">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#drones">الارتفاعات المنخفضة والمسيّرات</a></div><span class="chip">الارتفاعات المنخفضة والمسيّرات</span><h1>ممرات المسيّرات في مدينة المستقبل</h1><p>صمّمي ممرات الطيران المنخفض في مدينة مبتكرة، وحددي عدد المسيّرات ومسافة الفصل، وراقبي التعارضات والتأخير عند المهابط.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>سماء المدينة</h3><div id="sl"></div><div id="ly"></div><button class="btn ghost" id="rs" type="button" style="width:100%;justify-content:center">إعادة المحاكاة</button></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg">مدينة «نور» المبتكرة · 4 × 2.25 كم</span></div><div class="kp" id="kp"></div>
+<div class="pn"><h3>التأخير والتعارضات عبر الزمن</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>كل مسيّرة تطير من مهبط إلى آخر عبر شبكة ممرات فوق الشوارع. إذا اقتربت من مسيّرة أمامها أقل من مسافة الفصل تُبطئ وتتبعها، فتنشأ طوابير في الهواء. عند المهبط عدد محدود من منصات الهبوط، فإذا امتلأت تحوم المسيّرة منتظرة. فصل الاتجاهين على ارتفاعين مختلفين يلغي المواجهات وجهًا لوجه.</p>
+<div class="eq">سعة الممر C = V / s<sub>min</sub>   ·   مثال: 15 م/ث ÷ 150 م = 360 مسيّرة في الساعة لكل اتجاه</div>
+<p class="lim">حدود النموذج: محاكاة ثنائية الأبعاد مبسّطة بسرعة ثابتة دون رياح أو عوائق ديناميكية. المدينة وممراتها خيالية.</p></div></section></div>
+
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl');let layers=2;
+const sD=Lab.slider(sl,{id:'d',label:'الطلب (رحلات في الساعة)',min:20,max:600,step:10,val:240}),sS=Lab.slider(sl,{id:'s',label:'مسافة الفصل الدنيا',min:50,max:400,step:10,val:150,unit:'م'}),
+ sV=Lab.slider(sl,{id:'v',label:'سرعة المسيّرة',min:8,max:30,step:1,val:15,unit:'م/ث'}),sP=Lab.slider(sl,{id:'p',label:'منصات الهبوط في كل مهبط',min:1,max:6,step:1,val:2}),sX=Lab.slider(sl,{id:'x',label:'سرعة المحاكاة',min:10,max:120,step:10,val:60,unit:'×'});
+Lab.seg(document.getElementById('ly'),[['1','ارتفاع واحد للاتجاهين'],['2','ارتفاعان منفصلان']],'2',k=>{layers=+k});
+const N=[[300,300],[2000,250],[3700,350],[3600,1950],[2000,2000],[400,1900],[2000,1120]],E=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,6],[1,6],[2,6],[3,6],[4,6],[5,6]],NM=['المطار','الجامعة','الميناء','المستشفى','السوق','الحديقة','المركز'];
+const adj=N.map(()=>[]);E.forEach(([a,b],i)=>{adj[a].push([b,i]);adj[b].push([a,i])});const dist=(a,b)=>Math.hypot(N[a][0]-N[b][0],N[a][1]-N[b][1]);
+function path(a,b){const d=N.map(()=>1e9),pr=N.map(()=>-1),q=new Set(N.map((_,i)=>i));d[a]=0;while(q.size){let u=-1;q.forEach(i=>{if(u<0||d[i]<d[u])u=i});q.delete(u);adj[u].forEach(([v])=>{const nd=d[u]+dist(u,v);if(nd<d[v]){d[v]=nd;pr[v]=u}})}const p=[b];while(p[0]!==a)p.unshift(pr[p[0]]);return p}
+let D=[],pads,queue,stats,hist,simT,conf,nextSpawn,seed=3;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+function reset(){D=[];pads=N.map(()=>[]);queue=N.map(()=>0);stats={done:0,delay:0,conf:0};hist=[];simT=0;conf=new Map();nextSpawn=0;seed=3}reset();document.getElementById('rs').onclick=reset;
+function spawn(){const a=Math.floor(rnd()*N.length);let b=Math.floor(rnd()*(N.length-1));if(b>=a)b++;const p=path(a,b);D.push({p,seg:0,s:0,t0:simT,ideal:p.slice(1).reduce((s,v,i)=>s+dist(p[i],v),0)/sV.get()+60,st:'fly',id:Math.random()})}
+function pos(d){const a=d.p[d.seg],b=d.p[d.seg+1],L=dist(a,b),u=Math.min(1,d.s/L);return[N[a][0]+(N[b][0]-N[a][0])*u,N[a][1]+(N[b][1]-N[a][1])*u]}
+function step(dt){simT+=dt;const sep=sS.get(),v=sV.get();while(nextSpawn<=simT){spawn();nextSpawn+=3600/sD.get()*(-Math.log(rnd()+1e-9))}
+ D.forEach(d=>{if(d.st==='fly'){const a=d.p[d.seg],b=d.p[d.seg+1];let sp=v;D.forEach(o=>{if(o!==d&&o.st==='fly'&&o.p[o.seg]===a&&o.p[o.seg+1]===b&&o.s>d.s&&o.s-d.s<sep)sp=Math.min(sp,Math.max(0,(o.s-d.s-sep*.6)/(sep*.4))*v)});
+  d.s+=sp*dt;if(d.s>=dist(a,b)){d.seg++;d.s=0;if(d.seg>=d.p.length-1){d.st='hold';d.dest=b}}}
+  if(d.st==='hold'){const P=pads[d.dest];if(P.length<sP.get()){P.push(simT+60);d.st='land';d.tl=simT+60}}
+  if(d.st==='land'&&simT>=d.tl){d.st='done';stats.done++;stats.delay+=Math.max(0,simT-d.t0-d.ideal)}});
+ pads=pads.map(P=>P.filter(t=>t>simT));D=D.filter(d=>d.st!=='done');
+ const fl=D.filter(d=>d.st==='fly').map(d=>({d,p:pos(d)}));for(let i=0;i<fl.length;i++)for(let j=i+1;j<fl.length;j++){const A=fl[i],B=fl[j];if(Math.hypot(A.p[0]-B.p[0],A.p[1]-B.p[1])<sep*.5&&!N.some(n=>Math.hypot(n[0]-A.p[0],n[1]-A.p[1])<250)){
+  const same=A.d.p[A.d.seg]===B.d.p[B.d.seg]&&A.d.p[A.d.seg+1]===B.d.p[B.d.seg+1];const opp=A.d.p[A.d.seg]===B.d.p[B.d.seg+1]&&A.d.p[A.d.seg+1]===B.d.p[B.d.seg];if(same||(opp&&layers===2))continue;
+  const k=A.d.id<B.d.id?A.d.id+'_'+B.d.id:B.d.id+'_'+A.d.id;if(!conf.has(k)){conf.set(k,simT);stats.conf++;A.d.cf=simT;B.d.cf=simT}}}}
+const V=Lab.canvas(document.getElementById('cv'));let last=performance.now(),acc=0,bld=[];for(let i=0;i<220;i++)bld.push([rnd()*4000,rnd()*2250,40+rnd()*110,40+rnd()*110,rnd()]);
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;let sim=dt*sX.get();while(sim>0){const h=Math.min(1,sim);step(h);sim-=h}
+ acc+=dt;if(acc>.5){acc=0;const hrs=Math.max(simT/3600,.01),hold=D.filter(d=>d.st==='hold').length;hist.push([simT/60,stats.done?stats.delay/stats.done:0,stats.conf/hrs]);if(hist.length>400)hist.shift();
+  Lab.kpis(document.getElementById('kp'),[{l:'مسيّرات في الجو',v:D.filter(d=>d.st==='fly').length,c:'au'},{l:'تحوم منتظرة منصة',v:hold,c:hold>5?'rd':''},{l:'رحلات منجزة',v:stats.done,u:Lab.f(simT/60,0)+' دقيقة محاكاة'},
+   {l:'متوسط التأخير',v:Lab.f(stats.done?stats.delay/stats.done/60:0,1),u:'دقيقة لكل رحلة'},{l:'تعارضات في الساعة',v:Lab.f(stats.conf/hrs,1),c:stats.conf/hrs>5?'rd':'gr',u:'اقتراب أقل من نصف مسافة الفصل خارج محيط المهابط'},{l:'سعة الممر لكل اتجاه',v:Lab.f(sV.get()/sS.get()*3600,0),u:'مسيّرة/ساعة'}]);
+  Lab.plot(document.getElementById('p1'),{series:[{pts:hist.map(h=>[h[0],h[1]/60]),color:'#d9ad45'},{pts:hist.map(h=>[h[0],h[2]/10]),color:'#ff7a6b'}],xl:'زمن المحاكاة (دقيقة)',yl:'القيمة',h:240});
+  Lab.legend(document.getElementById('l1'),[['#d9ad45','متوسط التأخير (دقيقة)'],['#ff7a6b','التعارضات في الساعة ÷ 10']]);
+  Lab.coach(document.getElementById('co'),'م. جود','مخططة المجال الجوي المنخفض',hold>5?`${hold} مسيّرة تحوم بانتظار منصة. عنق الزجاجة هنا في المهابط وليس في الممرات: زيدي المنصات.`:stats.conf/hrs>5&&layers===1?'معظم التعارضات مواجهات وجهًا لوجه في الممر نفسه. جرّبي فصل الاتجاهين على ارتفاعين.':`الشبكة تعمل بسلاسة. ارفعي الطلب تدريجيًا وراقبي متى يبدأ التأخير بالقفز: هذه هي السعة الفعلية لمدينتك.`)}
+ const c=V.ctx,W=V.W,H=V.H,sc=Math.min(W/4000,H/2250),X=x=>x*sc+(W-4000*sc)/2,Y=y=>y*sc+(H-2250*sc)/2;c.fillStyle='#050d1a';c.fillRect(0,0,W,H);
+ bld.forEach(b=>{c.fillStyle=`rgba(${30+b[4]*20},${50+b[4]*30},${80+b[4]*40},.55)`;c.fillRect(X(b[0]),Y(b[1]),b[2]*sc,b[3]*sc)});
+ E.forEach(([a,b])=>{c.strokeStyle='rgba(92,200,242,.25)';c.lineWidth=Math.max(3,sS.get()*sc*.5);c.beginPath();c.moveTo(X(N[a][0]),Y(N[a][1]));c.lineTo(X(N[b][0]),Y(N[b][1]));c.stroke();c.strokeStyle='rgba(92,200,242,.6)';c.lineWidth=1;c.setLineDash([6,6]);c.stroke();c.setLineDash([])});
+ N.forEach((n,i)=>{c.fillStyle='#132b55';c.strokeStyle='#f2cd72';c.lineWidth=2;c.beginPath();c.arc(X(n[0]),Y(n[1]),14,0,7);c.fill();c.stroke();c.fillStyle='#f2cd72';c.font='700 13px Readex Pro';c.textAlign='center';c.fillText('H',X(n[0]),Y(n[1])+5);c.fillStyle='#eef3fb';c.font='13px IBM Plex Sans Arabic';c.fillText(NM[i]+(pads[i].length?' · '+pads[i].length+'/'+sP.get():''),X(n[0]),Y(n[1])-20)});
+ D.forEach(d=>{let p;if(d.st==='fly')p=pos(d);else{const n=N[d.dest],a=simT/20+d.id*20;p=[n[0]+Math.cos(a)*90,n[1]+Math.sin(a)*90]}const dir=d.st==='fly'?Math.sign(N[d.p[d.seg+1]][0]-N[d.p[d.seg]][0]||1):0;
+  c.fillStyle=d.cf&&simT-d.cf<30?'#ff7a6b':d.st==='hold'?'#d9ad45':(layers===2&&dir<0?'#9aa8ff':'#4fd08a');c.beginPath();c.arc(X(p[0]),Y(p[1]),3.5,0,7);c.fill()});
+ c.textAlign='left';c.font='13px IBM Plex Sans Arabic';[['#4fd08a',layers===2?'ارتفاع 1 (شرقًا)':'مسيّرة'],['#9aa8ff','ارتفاع 2 (غربًا)'],['#d9ad45','تحوم'],['#ff7a6b','تعارض']].slice(0,layers===2?4:4).forEach(([col,t],k)=>{c.fillStyle=col;c.beginPath();c.arc(16,H-16-k*18,4,0,7);c.fill();c.fillStyle='#9fb2cf';c.fillText(t,26,H-12-k*18)});
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+</script>
+</body></html>

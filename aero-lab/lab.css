@@ -1,0 +1,45 @@
+:root{--bg:#06101f;--bg2:#0a1830;--pn:#0e2142;--pn2:#132b55;--ln:#21406f;--ink:#eef3fb;--mut:#9fb2cf;--au:#d9ad45;--au2:#f2cd72;--cy:#5cc8f2;--gr:#4fd08a;--rd:#ff7a6b;--vi:#9aa8ff;--r:14px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,#12305e 0,transparent 60%),var(--bg);color:var(--ink);font:17px/1.75 "IBM Plex Sans Arabic",system-ui,sans-serif}
+a{color:var(--au2)}h1,h2,h3,h4{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;line-height:1.35;margin:0 0 .5em}
+.num,.mono{font-family:"B612 Mono",ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+.top{position:sticky;top:0;z-index:50;background:rgba(6,16,31,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln)}
+.top .wrap{display:flex;align-items:center;gap:18px;min-height:68px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.brand svg{width:40px;height:40px}.brand b{font:700 17px "Readex Pro";display:block}.brand small{color:var(--au);font-size:12.5px;letter-spacing:.3px}
+.top nav{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}.top nav a{color:var(--mut);text-decoration:none;padding:8px 14px;border-radius:999px;font-size:15px}
+.top nav a:hover,.top nav a.on{color:var(--ink);background:var(--pn2)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--au),var(--au2));color:#1a1405;font:600 16px "Readex Pro";padding:12px 22px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;min-height:46px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ln)}.btn.ghost:hover{border-color:var(--au)}
+button{font:inherit;cursor:pointer}
+.chip{display:inline-block;font-size:13px;color:var(--au2);border:1px solid rgba(217,173,69,.45);border-radius:999px;padding:2px 12px;background:rgba(217,173,69,.08)}
+.phead{padding:34px 0 18px}.phead h1{font-size:clamp(28px,3.6vw,42px)}.phead p{color:var(--mut);max-width:860px;font-size:18px;margin:.3em 0 0}
+.crumb{font-size:14px;color:var(--mut);margin-bottom:10px}.crumb a{color:var(--mut)}
+.lab{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:960px){.lab{grid-template-columns:1fr}}
+.pn{background:linear-gradient(180deg,var(--pn),var(--bg2));border:1px solid var(--ln);border-radius:var(--r);padding:18px}
+.pn h3{font-size:17px;color:var(--au2);display:flex;align-items:center;gap:8px}.pn h3::before{content:"";width:6px;height:18px;border-radius:3px;background:var(--au)}
+.ctl{position:sticky;top:84px}
+.sl{margin:0 0 14px}.sl label{display:flex;justify-content:space-between;gap:8px;font-size:15px;color:var(--mut)}.sl label output{color:var(--ink);font-family:"B612 Mono";direction:ltr;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--au);height:28px}
+select{width:100%;background:var(--bg2);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:9px 10px;font:inherit;font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.seg button{flex:1 1 auto;background:var(--bg2);color:var(--mut);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;font-size:14.5px;min-height:40px}
+.seg button.on{background:rgba(217,173,69,.14);color:var(--au2);border-color:var(--au)}
+.view{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--ln);background:#040b17;aspect-ratio:16/9}
+.view canvas{display:block;width:100%;height:100%}.view .tag{position:absolute;top:12px;inset-inline-start:12px;background:rgba(6,16,31,.8);border:1px solid var(--ln);border-radius:10px;padding:6px 12px;font-size:14px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.kp div{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px 14px}.kp small{color:var(--mut);font-size:13.5px;display:block}.kp b{font:700 24px "B612 Mono";direction:ltr;display:block;color:var(--cy);text-align:right}.kp b.au{color:var(--au2)}.kp b.gr{color:var(--gr)}.kp b.rd{color:var(--rd)}.kp em{font-style:normal;font-size:13px;color:var(--mut)}
+.plot{width:100%;height:auto;display:block;direction:ltr}.plot text{font:12px "B612 Mono";fill:#9fb2cf}.plot .t{font:13px "IBM Plex Sans Arabic";fill:#c8d6ea}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.note{margin-top:20px}.note p,.note li{color:#d3deee}.eq{font-family:"B612 Mono";direction:ltr;text-align:center;background:var(--bg2);border:1px dashed var(--ln);border-radius:10px;padding:10px;margin:10px 0;color:var(--au2);font-size:15px}
+.lim{border-inline-start:3px solid var(--au);padding:6px 14px;background:rgba(217,173,69,.06);border-radius:8px;font-size:15px;color:var(--mut)}
+.coach{display:flex;gap:12px;align-items:flex-start;background:rgba(92,200,242,.07);border:1px solid rgba(92,200,242,.3);border-radius:12px;padding:12px 14px;margin-top:14px}
+.coach .av{flex:0 0 42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--au),#8a6417);display:grid;place-items:center;font:700 16px "Readex Pro";color:#1a1405}.coach b{color:var(--au2);font-size:14px}.coach p{margin:0;font-size:15.5px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13.5px;color:var(--mut);margin:6px 0}.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
+footer.ft{margin-top:56px;border-top:1px solid var(--ln);background:#040c19;padding:34px 0;color:var(--mut);font-size:15px}
+footer.ft .cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px}footer.ft h4{color:var(--ink);font-size:16px}footer.ft a{color:var(--mut);text-decoration:none;display:block;padding:3px 0}footer.ft a:hover{color:var(--au2)}
+@media(max-width:760px){footer.ft .cols{grid-template-columns:1fr}}
+table.t{width:100%;border-collapse:collapse;font-size:15px}table.t td,table.t th{padding:8px 10px;border-bottom:1px solid var(--ln);text-align:start}table.t th{color:var(--au2);font-weight:600}
+:focus-visible{outline:2px solid var(--au2);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صندوق الجناح وجسم الطائرة المضغوط · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="حمّلي الجناح بقوة الرفع وشاهدي قوى القص وعزم الانحناء والانحراف، ثم اضغطي جسم الطائرة واحسبي إجهاده وعمره مع التعب.">
+<meta property="og:title" content="صندوق الجناح وجسم الطائرة المضغوط · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="حمّلي الجناح بقوة الرفع وشاهدي قوى القص وعزم الانحناء والانحراف، ثم اضغطي جسم الطائرة واحسبي إجهاده وعمره مع التعب.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="أريج عطاالله الجبرتي">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#structures">الهياكل والمواد</a></div><span class="chip">الهياكل والمواد</span><h1>صندوق الجناح وجسم الطائرة المضغوط</h1><p>حمّلي الجناح بقوة الرفع وشاهدي قوى القص وعزم الانحناء والانحراف، ثم اضغطي جسم الطائرة واحسبي إجهاده وعمره مع التعب.</p></div>
+<div id="tabs" style="margin-bottom:14px"></div>
+<div class="lab"><aside class="pn ctl"><h3 id="ct">الحمل والمادة</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3 id="h1"></h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3 id="h2"></h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p><b>صندوق الجناح</b> عارضة مجوّفة تحمل الرفع من الطرف إلى جسم الطائرة. كل جزء من الباع يضيف قوة قص، وتتراكم العزوم حتى تبلغ أقصاها عند الجذر، فيُشد الغطاء السفلي ويُضغط العلوي. <b>جسم الطائرة</b> وعاء مضغوط: في كل رحلة يُنفخ بفرق الضغط ثم يُفرَّغ عند الهبوط، فيتعرض المعدن لدورة إجهاد، وعند ثقوب المسامير يتضاعف الإجهاد موضعيًا، ومن هنا يبدأ التعب.</p>
+<div class="eq">dV/dy = −w(y) · dM/dy = V · σ = M c / I · σ<sub>hoop</sub> = Δp r / t · σ<sub>axial</sub> = Δp r / 2t</div>
+<p class="lim">حدود النموذج: نظرية العتبات للجدران الرقيقة مع توزيع رفع إهليلجي، وإهمال وزن الجناح والوقود والمحركات (وهي تخفف العزم في الواقع). عمر التعب تقدير ببيانات تقريبية لمنحنى S–N، والتصميم الفعلي يعتمد التحمل للضرر واختبارات كاملة.</p></div></section></div>
+
+</main>
+<script src="../lab.js"></script>
+<script>Lab.page();
+const MAT={a2024:{n:'ألومنيوم 2024',sy:324,E:73,sf:700,b:-.10},a7075:{n:'ألومنيوم 7075',sy:503,E:71.7,sf:800,b:-.105},ti:{n:'تيتانيوم Ti-6Al-4V',sy:880,E:114,sf:1300,b:-.09},cf:{n:'ألياف كربون (مكافئ)',sy:600,E:70,sf:1400,b:-.05}};
+let tab='wing',mat='a2024',dirty=true;const up=()=>dirty=true;const sl=document.getElementById('sl');let S={};
+Lab.seg(document.getElementById('tabs'),[['wing','صندوق الجناح'],['fus','جسم الطائرة المضغوط']],'wing',k=>{tab=k;build()});
+function build(){sl.innerHTML='';Lab.seg(sl,Object.entries(MAT).map(([k,v])=>[k,v.n]),mat,k=>{mat=k;up()});
+ if(tab==='wing'){S={W:Lab.slider(sl,{id:'w',label:'وزن الطائرة',min:20,max:300,step:5,val:70,unit:'طن'},up),n:Lab.slider(sl,{id:'n',label:'معامل الحمل n',min:1,max:3.8,step:.1,val:2.5,unit:'g'},up),
+  b:Lab.slider(sl,{id:'b',label:'نصف الباع',min:8,max:32,step:.5,val:16,unit:'م'},up),h:Lab.slider(sl,{id:'h',label:'ارتفاع الصندوق عند الجذر',min:.3,max:1.4,step:.05,val:.7,unit:'م'},up),
+  w:Lab.slider(sl,{id:'wd',label:'عرض الصندوق عند الجذر',min:.6,max:3,step:.1,val:1.6,unit:'م'},up),t:Lab.slider(sl,{id:'t',label:'سماكة الغطاء',min:3,max:30,step:1,val:12,unit:'مم'},up)}}
+ else{S={r:Lab.slider(sl,{id:'r',label:'نصف قطر جسم الطائرة',min:1,max:3.5,step:.05,val:1.98,unit:'م'},up),t:Lab.slider(sl,{id:'t',label:'سماكة الجلد',min:.8,max:3,step:.1,val:1.6,unit:'مم'},up),
+  ca:Lab.slider(sl,{id:'ca',label:'ارتفاع المقصورة المكافئ',min:0,max:8000,step:500,val:8000,unit:'قدم'},up),fa:Lab.slider(sl,{id:'fa',label:'ارتفاع الطيران',min:20000,max:43000,step:1000,val:39000,unit:'قدم'},up),
+  kt:Lab.slider(sl,{id:'kt',label:'تركيز الإجهاد الفعلي عند الوصلات Kt',min:1,max:6,step:.1,val:4},up),fd:Lab.slider(sl,{id:'fd',label:'عدد الرحلات يوميًا',min:1,max:10,step:1,val:4},up)}}
+ document.getElementById('h1').textContent=tab==='wing'?'قوة القص وعزم الانحناء على الباع':'الإجهاد مع ارتفاع المقصورة';document.getElementById('h2').textContent=tab==='wing'?'انحراف الجناح':'منحنى التعب S–N';up()}
+const pAt=ft=>{const h=ft*.3048,T=288.15-.0065*Math.min(h,11000);return h<=11000?101325*Math.pow(T/288.15,5.25588):22632*Math.exp(-9.80665*(h-11000)/(287.05*216.65))};
+let R={},T=0,last=performance.now();const V=Lab.canvas(document.getElementById('cv'));
+function wing(){const m=MAT[mat],L=S.W.get()*1000*9.81*S.n.get()/2,b=S.b.get(),N=60,ys=[],w=[],Vv=new Array(N+1).fill(0),M=new Array(N+1).fill(0),dy=b/N;
+ for(let i=0;i<=N;i++){const y=i*dy;ys.push(y);w.push(4*L/(Math.PI*b)*Math.sqrt(Math.max(0,1-(y/b)**2)))}
+ for(let i=N-1;i>=0;i--){Vv[i]=Vv[i+1]+(w[i]+w[i+1])/2*dy;M[i]=M[i+1]+(Vv[i]+Vv[i+1])/2*dy}
+ const tap=y=>1-.6*y/b,I=y=>{const h=S.h.get()*tap(y),wd=S.w.get()*tap(y),t=S.t.get()/1000*tap(y)**.5;return 2*wd*t*(h/2)**2+2*(t*.6)*h**3/12},sig=ys.map((y,i)=>M[i]*S.h.get()*tap(y)/2/I(y)/1e6);
+ const th=new Array(N+1).fill(0),dfl=new Array(N+1).fill(0);for(let i=1;i<=N;i++){th[i]=th[i-1]+(M[i-1]/(m.E*1e9*I(ys[i-1])))*dy;dfl[i]=dfl[i-1]+(th[i]+th[i-1])/2*dy}
+ const smax=Math.max(...sig),sf=m.sy/(1.5*smax);R={ys,M,Vv,sig,dfl,smax};
+ Lab.kpis(document.getElementById('kp'),[{l:'عزم الانحناء عند الجذر',v:Lab.f(M[0]/1e6,2),u:'ميغانيوتن·م'},{l:'أقصى إجهاد في الغطاء',v:Lab.f(smax,0),u:'ميغاباسكال',c:'au'},{l:'معامل الأمان (مع 1.5)',v:Lab.f(sf,2),c:sf>=1?'gr':'rd',u:sf>=1?'الصندوق يتحمل الحمل النهائي':'سينهار الصندوق: زيدي السماكة أو الارتفاع'},
+  {l:'انحراف الطرف',v:Lab.f(dfl[N],2),u:'م ('+Lab.f(dfl[N]/b*100,1)+'% من نصف الباع)'}]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:ys.map((y,i)=>[y,Vv[i]/1e3]),color:'#5cc8f2'},{pts:ys.map((y,i)=>[y,M[i]/1e4]),color:'#d9ad45'}],xl:'المسافة من الجذر (م)',yl:'القيمة'});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','القص (كيلونيوتن)'],['#d9ad45','العزم (×10 كيلونيوتن·م)']]);
+ Lab.plot(document.getElementById('p2'),{series:[{pts:ys.map((y,i)=>[y,dfl[i]]),color:'#4fd08a'}],xl:'المسافة من الجذر (م)',yl:'الانحراف (م)'});Lab.legend(document.getElementById('l2'),[['#4fd08a','شكل الجناح المنحني تحت الحمل']]);
+ Lab.coach(document.getElementById('co'),'د. نورة','مهندسة هياكل الطائرات',sf<1?`الإجهاد ${Lab.f(smax,0)} ميغاباسكال مع معامل 1.5 يتجاوز حد خضوع ${m.n}. أسهل علاج: زيدي ارتفاع الصندوق، لأن العزم يقاوم بمربع الارتفاع تقريبًا.`:`عند ${S.n.get()}g ينحني طرف الجناح ${Lab.f(dfl[N],2)} م. أجنحة طائرات الركاب الحديثة تنحني فعلًا عدة أمتار في اختبار الحمل الأقصى دون أن تنكسر.`);
+ document.getElementById('tg').textContent=`${m.n} · n = ${S.n.get()}g`}
+function fus(){const m=MAT[mat],dp=pAt(S.ca.get())-pAt(S.fa.get()),r=S.r.get(),t=S.t.get()/1000,sh=dp*r/t/1e6,sa=sh/2,loc=sh*S.kt.get();
+ const sa_=loc/2,sm=loc/2,seq=sa_/(1-sm/(m.sy*1.25)),Nf=.5*Math.pow(seq/m.sf,1/m.b),yrs=Nf/(S.fd.get()*365);R={dp,sh,loc,Nf};
+ Lab.kpis(document.getElementById('kp'),[{l:'فرق الضغط',v:Lab.f(dp/1000,1),u:'كيلوباسكال ('+Lab.f(dp/6895,2)+' psi)'},{l:'إجهاد الطوق',v:Lab.f(sh,0),u:'ميغاباسكال · المحوري '+Lab.f(sa,0),c:'au'},{l:'الإجهاد الموضعي عند الثقوب',v:Lab.f(loc,0),u:'ميغاباسكال',c:loc>m.sy?'rd':''},
+  {l:'دورات حتى بدء الشق',v:Nf>1e7?'> 10⁷':Lab.f(Nf,0),u:'رحلة (تقدير)'},{l:'العمر المقدّر',v:Nf>1e7?'—':Lab.f(yrs,1),u:'سنة',c:yrs>25?'gr':'rd'}]);
+ const s1=[];for(let ca=0;ca<=8000;ca+=250)s1.push([ca,(pAt(ca)-pAt(S.fa.get()))*r/t/1e6]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:s1,color:'#d9ad45'},{pts:s1.map(p=>[p[0],p[1]/2]),color:'#5cc8f2'}],marks:[[S.ca.get(),sh]],xl:'ارتفاع المقصورة المكافئ (قدم)',yl:'الإجهاد (ميغاباسكال)'});
+ Lab.legend(document.getElementById('l1'),[['#d9ad45','إجهاد الطوق'],['#5cc8f2','الإجهاد المحوري']]);
+ const sn=[];for(let e=3;e<=7.5;e+=.1){const N=10**e;sn.push([e,m.sf*Math.pow(2*N,m.b)])}
+ Lab.plot(document.getElementById('p2'),{series:[{pts:sn,color:'#9aa8ff'}],marks:Nf<3e7?[[Math.log10(Math.max(1e3,Nf)),seq]]:[],xl:'log₁₀ عدد الدورات',yl:'سعة الإجهاد المكافئة (ميغاباسكال)'});
+ Lab.legend(document.getElementById('l2'),[['#9aa8ff','منحنى التعب للمادة'],['#f2cd72','نقطة تشغيلك']]);
+ Lab.coach(document.getElementById('co'),'د. نورة','مهندسة هياكل الطائرات',S.ca.get()<8000?`خفض ارتفاع المقصورة إلى ${S.ca.get()} قدم يريح الركاب، لكنه يرفع فرق الضغط والإجهاد. لهذا صُنعت طائرات حديثة من ألياف الكربون التي تقاوم التعب أفضل.`:`ثقوب المسامير تضاعف الإجهاد ${S.kt.get()} مرة. حوادث الكوميت في الخمسينيات علّمت العالم أن التعب يبدأ من الزوايا والثقوب، ومن هنا جاءت النوافذ الدائرية.`);
+ document.getElementById('tg').textContent=`${m.n} · Δp ${Lab.f(dp/1000,1)} kPa`}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(dirty){dirty=false;tab==='wing'?wing():fus()}
+ const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);
+ if(tab==='wing'){const N=R.ys.length-1,x0=W*.86,sc=W*.72/R.ys[N],k=Math.min(1,H*.35/Math.max(.01,R.dfl[N]))*(.75+.25*Math.sin(T*1.5)),y0=H*.62;
+  c.fillStyle='#1a355f';c.fillRect(x0,y0-50,W-x0,100);
+  for(let i=0;i<N;i++){const xa=x0-R.ys[i]*sc,xb=x0-R.ys[i+1]*sc,ya=y0-R.dfl[i]*k,yb=y0-R.dfl[i+1]*k,q=Math.min(1,R.sig[i]/MAT[mat].sy),ta=18*(1-.6*i/N);
+   c.fillStyle=`hsl(${200-q*200},80%,${45+q*12}%)`;c.beginPath();c.moveTo(xa,ya-ta);c.lineTo(xb,yb-ta*.97);c.lineTo(xb,yb+ta*.97);c.lineTo(xa,ya+ta);c.fill()}
+  for(let i=0;i<=N;i+=4){const x=x0-R.ys[i]*sc,y=y0-R.dfl[i]*k-24,l=Math.sqrt(Math.max(0,1-(R.ys[i]/R.ys[N])**2))*40;c.strokeStyle='rgba(92,200,242,.7)';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-l);c.stroke();c.beginPath();c.moveTo(x-4,y-l+6);c.lineTo(x,y-l);c.lineTo(x+4,y-l+6);c.stroke()}
+  c.strokeStyle='rgba(159,178,207,.4)';c.setLineDash([4,4]);c.beginPath();c.moveTo(x0,y0);c.lineTo(x0-R.ys[N]*sc,y0);c.stroke();c.setLineDash([]);
+  c.fillStyle='#9fb2cf';c.font='14px IBM Plex Sans Arabic';c.textAlign='left';c.fillText('اللون: نسبة الإجهاد إلى حد الخضوع (أزرق منخفض → أحمر مرتفع) · الانحراف مكبَّر للوضوح',12,H-12);
+  const bx=W*.08,by=H*.12,bw=110,bh=110*S.h.get()/S.w.get();c.strokeStyle='#f2cd72';c.lineWidth=Math.max(2,S.t.get()/3);c.strokeRect(bx,by,bw,bh);c.fillStyle='#eef3fb';c.fillText('مقطع الصندوق عند الجذر',bx,by-8)}
+ else{const cx=W/2,cy=H/2,ph=.5+.5*Math.sin(T*1.2),r=Math.min(W,H)*.32*(1+ph*.04*R.sh/150);
+  c.lineWidth=Math.max(3,S.t.get()*4);c.strokeStyle=`hsl(${200-Math.min(1,R.loc/MAT[mat].sy)*200*ph},75%,55%)`;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();
+  c.fillStyle='rgba(92,200,242,.06)';c.beginPath();c.arc(cx,cy,r-6,0,7);c.fill();c.fillStyle='#132b55';c.fillRect(cx-r*.85,cy+r*.35,r*1.7,8);
+  for(let k=0;k<16;k++){const a=k/16*Math.PI*2,l=14+ph*18;c.strokeStyle='rgba(242,205,114,.8)';c.lineWidth=2;c.beginPath();c.moveTo(cx+Math.cos(a)*(r-40),cy+Math.sin(a)*(r-40));c.lineTo(cx+Math.cos(a)*(r-40+l),cy+Math.sin(a)*(r-40+l));c.stroke()}
+  c.fillStyle='#eef3fb';c.font='600 16px Readex Pro';c.textAlign='center';c.fillText(ph>.5?'ضغط المقصورة أثناء الطيران':'الهبوط: تفريغ الضغط',cx,cy-6);c.font='15px B612 Mono';c.fillText('σ_hoop = '+Lab.f(R.sh*ph,0)+' MPa',cx,cy+20)}
+ requestAnimationFrame(draw)}
+build();requestAnimationFrame(draw);
+
+</script>
+</body></html>

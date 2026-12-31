@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تصميم الجناح والسحب المستحث · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="صمّمي الجناح الكامل: نسبة الباع، والاستدقاق، والالتواء، وشاهدي توزيع الرفع على الباع ومقدار السحب الذي تصنعه دوامات الأطراف.">
+<meta property="og:title" content="تصميم الجناح والسحب المستحث · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="صمّمي الجناح الكامل: نسبة الباع، والاستدقاق، والالتواء، وشاهدي توزيع الرفع على الباع ومقدار السحب الذي تصنعه دوامات الأطراف.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="أريج عطاالله الجبرتي">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#aerodynamics">الديناميكا الهوائية</a></div><span class="chip">الديناميكا الهوائية</span><h1>تصميم الجناح والسحب المستحث</h1><p>صمّمي الجناح الكامل: نسبة الباع، والاستدقاق، والالتواء، وشاهدي توزيع الرفع على الباع ومقدار السحب الذي تصنعه دوامات الأطراف.</p></div>
+<div class="lab"><aside class="pn ctl"><h3>هندسة الجناح</h3><div id="sl"></div></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>توزيع الرفع على الباع</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>السحب المستحث مع نسبة الباع</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>عند طرف الجناح يلتف الهواء من الأسفل (الضغط العالي) إلى الأعلى (الضغط المنخفض) فيصنع دوّامة. هذه الدوامات تدفع الهواء خلف الجناح إلى الأسفل، فيميل اتجاه قوة الرفع قليلًا إلى الخلف، ومن هذا الميل يأتي السحب المستحث. نظرية الخط الرافع لبراندتل تحسب هذا التأثير بتمثيل الجناح بسلسلة فورييه من 41 حدًّا.</p>
+<div class="eq">C<sub>Di</sub> = C<sub>L</sub>² / (π · AR · e)   ·   AR = b² / S</div>
+<p class="lim">حدود النموذج: الخط الرافع دقيق للأجنحة المستقيمة ذات نسبة الباع الكبيرة. أثر الميلان (Sweep) مُقدَّر بعلاقة DATCOM على ميل منحنى الرفع فقط.</p></div></section></div>
+
+</main>
+<script src="../lab.js"></script>
+<script src="../aero.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl'),D=Math.PI/180;let dirty=true;const up=()=>dirty=true;
+const sAR=Lab.slider(sl,{id:'ar',label:'نسبة الباع AR',min:3,max:16,step:.5,val:8},up),sL=Lab.slider(sl,{id:'lam',label:'نسبة الاستدقاق λ',min:.2,max:1,step:.05,val:.45},up),
+ sTw=Lab.slider(sl,{id:'tw',label:'التواء الطرف',min:-6,max:2,step:.5,val:-2,unit:'°'},up),sSw=Lab.slider(sl,{id:'sw',label:'زاوية الميلان',min:0,max:40,step:1,val:20,unit:'°'},up),
+ sA=Lab.slider(sl,{id:'a',label:'زاوية الهجوم α',min:0,max:12,step:.5,val:5,unit:'°'},up);
+const V=Lab.canvas(document.getElementById('cv'));let R,T=0,last=performance.now();
+function solve(){const AR=sAR.get(),lam=sL.get(),tw=sTw.get(),sw=sSw.get(),al=sA.get();const k=AERO.datcom(AR,sw,0,6.9)/AERO.datcom(AR,0,0,6.9);
+ R=AERO.liftingLine({AR,lam,twist:tw,a0:6.9,aL0:-2*D,alpha:al});const CL=R.CL*k,CDi=CL*CL/(Math.PI*AR*R.e),CD0=.008+.0022*(1/lam-1)*.3,CD=CD0+CDi;
+ Lab.kpis(document.getElementById('kp'),[{l:'معامل رفع الجناح C<sub>L</sub>',v:Lab.f(CL,3),c:'au'},{l:'السحب المستحث C<sub>Di</sub>',v:Lab.f(CDi,4)},{l:'كفاءة الباع e (أوزوالد)',v:Lab.f(R.e,3),c:'gr',u:'الجناح الإهليلجي = 1'},{l:'نسبة الرفع للسحب L/D',v:Lab.f(CL/CD,1),u:'مع سحب جانبي تقديري '+Lab.f(CD0,4)}]);
+ const cbar=R.S,load=R.ys.map((y,i)=>[2*y,R.cl[i]*R.cs[i]/(R.CL*cbar)]),ell=[];for(let y=-1;y<=1.0001;y+=.02)ell.push([y,4/Math.PI*Math.sqrt(Math.max(0,1-y*y))]);
+ const cl=R.ys.map((y,i)=>[2*y,R.cl[i]/R.CL]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:ell,color:'#9aa8ff',dash:'6 5',wd:1.6},{pts:load,color:'#5cc8f2'},{pts:cl,color:'#d9ad45',wd:1.8}],xl:'الموضع على الباع 2y/b',yl:'الحمل النسبي',xr:[-1,1]});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','الحمل c·cℓ / (C<sub>L</sub>·c̄)'],['#9aa8ff','التوزيع الإهليلجي المثالي'],['#d9ad45','الرفع المحلي cℓ / C<sub>L</sub> (أين يبدأ الانهيار)']]);
+ const cur=[],ide=[];for(let a=3;a<=16;a+=.5){const r=AERO.liftingLine({AR:a,lam,twist:tw,a0:6.9,aL0:-2*D,alpha:al,K:21});cur.push([a,r.CDi*1e4]);ide.push([a,r.CL*r.CL/(Math.PI*a)*1e4])}
+ Lab.plot(document.getElementById('p2'),{series:[{pts:ide,color:'#9aa8ff',dash:'6 5',wd:1.6},{pts:cur,color:'#5cc8f2'}],marks:[[AR,R.CDi*1e4]],xl:'نسبة الباع AR',yl:'C_Di × 10⁴'});
+ Lab.legend(document.getElementById('l2'),[['#5cc8f2','جناحك الحالي'],['#9aa8ff','إهليلجي بنفس الرفع']]);
+ const im=cl.reduce((m,p)=>p[1]>m[1]?p:m,[0,0]);
+ Lab.coach(document.getElementById('co'),'م. لين','كبيرة مهندسي الديناميكا الهوائية',R.e>.98?`توزيعك قريب جدًا من الإهليلجي (e = ${Lab.f(R.e,3)}). هذا أقل سحب مستحث ممكن لهذا الرفع وهذه النسبة.`
+  :`أعلى رفع محلي عند ${Lab.f(Math.abs(im[0])*100,0)}% من نصف الباع، وهناك يبدأ الانهيار أولًا. ${Math.abs(im[0])>.6?'الأفضل أن يبدأ قرب الجذر حتى تبقى الجنيحات فعّالة: زيدي الالتواء السالب أو نسبة الاستدقاق.':'هذا جيد: الجنيحات عند الأطراف تبقى فعّالة عند الانهيار.'}`);
+ document.getElementById('tg').textContent=`AR ${sAR.get()} · λ ${sL.get()} · Λ ${sSw.get()}°`}
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;if(dirty){dirty=false;solve()}
+ const c=V.ctx,W=V.W,H=V.H;c.clearRect(0,0,W,H);const AR=sAR.get(),lam=sL.get(),sw=sSw.get()*D,b=W*.78,cr=b/AR*2/(1+lam),ct=cr*lam,x0=W/2,y0=H*.36,dx=Math.tan(sw)*b/2;
+ // load bars
+ R.ys.forEach((y,i)=>{const h=R.cl[i]*R.cs[i]/(R.CL*R.S)*H*.16,X=x0+2*y*b/2,yl=y0+Math.abs(2*y)*dx*.0;c.fillStyle='rgba(92,200,242,.5)';c.fillRect(X-2,y0-10-h,4,h)});
+ c.strokeStyle='#9aa8ff';c.setLineDash([5,4]);c.beginPath();for(let y=-1;y<=1;y+=.02){const X=x0+y*b/2,h=4/Math.PI*Math.sqrt(1-y*y)*H*.16;y>-1?c.lineTo(X,y0-10-h):c.moveTo(X,y0-10-h)}c.stroke();c.setLineDash([]);
+ // planform
+ const le=s=>[x0+s*b/2,y0+Math.abs(s)*dx],pts=[[x0,y0],le(1),[x0+b/2,y0+dx+ct],[x0,y0+cr],[x0-b/2,y0+dx+ct],le(-1)];
+ c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();const g=c.createLinearGradient(0,y0,0,y0+cr);g.addColorStop(0,'#2c4f85');g.addColorStop(1,'#13284a');c.fillStyle=g;c.fill();c.strokeStyle='#f2cd72';c.lineWidth=2;c.stroke();
+ c.fillStyle='#1a355f';c.fillRect(x0-cr*.09,y0-cr*.6,cr*.18,cr*2.4);
+ // tip vortices
+ [-1,1].forEach(s=>{const tx=x0+s*b/2,ty=y0+dx+ct;c.strokeStyle='rgba(92,200,242,.65)';c.lineWidth=1.6;c.beginPath();for(let k=0;k<160;k++){const u=k/160,rr=6+u*10,ang=-s*(T*6+u*28);const px=tx+Math.cos(ang)*rr*.6-s*u*8,py=ty+u*(H-ty-10)+Math.sin(ang)*rr*.25;k?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()});
+ c.fillStyle='#9fb2cf';c.font='14px IBM Plex Sans Arabic';c.textAlign='center';c.fillText('الأعمدة الزرقاء: حمل الرفع على الباع · المتقطع: الإهليلجي · الحلزون: دوامات الأطراف',W/2,H-12);
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-root="..">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>النفق الهوائي ثنائي الأبعاد · معمل هندسة الطيران الافتراضي</title>
+<meta name="description" content="صمّمي مقطع جناح من عائلة NACA، وغيّري زاوية الهجوم، وشاهدي الهواء يتسارع فوقه ويتشكل الضغط والرفع.">
+<meta property="og:title" content="النفق الهوائي ثنائي الأبعاد · معمل هندسة الطيران الافتراضي"><meta property="og:description" content="صمّمي مقطع جناح من عائلة NACA، وغيّري زاوية الهجوم، وشاهدي الهواء يتسارع فوقه ويتشكل الضغط والرفع.">
+<meta property="og:image" content="https://aj5749843-cmd.github.io/aero-lab/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="أريج عطاالله الجبرتي">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css">
+<script data-goatcounter="https://areej-projects.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<main class="wrap"><div class="phead"><div class="crumb"><a href="../">البوابة</a> › <a href="../topics.html#aerodynamics">الديناميكا الهوائية</a></div><span class="chip">الديناميكا الهوائية</span><h1>النفق الهوائي ثنائي الأبعاد</h1><p>صمّمي مقطع جناح من عائلة NACA، وغيّري زاوية الهجوم، وشاهدي الهواء يتسارع فوقه ويتشكل الضغط والرفع.</p></div>
+<div class="lab"><aside class="pn ctl" id="ctl"><h3>المقطع والتدفق</h3><div id="sl"></div><div id="vw"></div><button class="btn" id="play" type="button" style="width:100%;justify-content:center">⏵ تشغيل النفق</button></aside>
+<section><div class="view" id="cv"><span class="tag" id="tg"></span></div><div class="kp" id="kp"></div>
+<div class="two"><div class="pn"><h3>توزيع الضغط على السطح</h3><svg id="p1"></svg><div class="legend" id="l1"></div></div><div class="pn"><h3>منحنى الرفع مع زاوية الهجوم</h3><svg id="p2"></svg><div class="legend" id="l2"></div></div></div>
+<div class="coach" id="co"></div>
+<div class="pn note"><h3>ما الذي يحدث؟</h3><p>يُقسَّم سطح المقطع إلى 160 لوحًا صغيرًا، وعلى كل لوح مصدر جريان ودوّامة. يحل المعمل معادلات تجعل الهواء ينساب مماسًا للسطح، ثم يحسب سرعة الهواء في كل نقطة حول المقطع. حيث تزيد السرعة ينخفض الضغط، والفرق بين ضغط السطح السفلي والعلوي هو قوة الرفع.</p>
+<div class="eq">Cp = 1 − (V / V∞)²  ·  c<sub>l</sub> = ∮ −Cp dx  ·  M<sub>cr</sub> : C<sub>p,min</sub>(M) = C<sub>p</sub>*(M)</div>
+<p class="lim">حدود النموذج: طريقة الألواح (Hess–Smith) جريان مثالي بلا لزوجة، فلا تتنبأ بالانهيار الحقيقي (Stall). يظهر مؤشر الانفصال تقديرًا بمعيار Valarezo–Chin فقط.</p></div></section></div>
+
+</main>
+<script src="../lab.js"></script>
+<script src="../aero.js"></script>
+<script>Lab.page();
+const sl=document.getElementById('sl'),D=Math.PI/180;let dirty=true;const up=()=>dirty=true;
+const sM=Lab.slider(sl,{id:'m',label:'التحدّب الأقصى',min:0,max:9,step:1,val:2,unit:'%'},up),sP=Lab.slider(sl,{id:'p',label:'موضع التحدّب',min:1,max:7,step:1,val:4,fmt:v=>v*10+'% من الوتر'},up),
+ sT=Lab.slider(sl,{id:'t',label:'السماكة',min:6,max:24,step:1,val:12,unit:'%'},up),sA=Lab.slider(sl,{id:'a',label:'زاوية الهجوم α',min:-8,max:16,step:.5,val:5,unit:'°'},up),
+ sMa=Lab.slider(sl,{id:'ma',label:'رقم ماخ للحساب',min:0,max:.8,step:.02,val:.2},up);
+let mode='flow';Lab.seg(document.getElementById('vw'),[['flow','خطوط الانسياب'],['press','الضغط']],'flow',k=>{mode=k});
+const V=Lab.canvas(document.getElementById('cv'));let G,P,r,lines=[],a=0,key='',cla=[];
+function vel(px,py){let u=Math.cos(a),v=Math.sin(a);const g=r.q[P.N];
+ for(let j=0;j<P.N;j++){const c=Math.cos(P.th[j]),s=Math.sin(P.th[j]),dx=px-P.X[j],dy=py-P.Y[j],xl=dx*c+dy*s,yl=-dx*s+dy*c,L=P.len[j];
+  const r1=Math.hypot(xl,yl)+1e-9,r2=Math.hypot(xl-L,yl)+1e-9,lg=Math.log(r1/r2)/(2*Math.PI),be=(Math.atan2(yl,xl-L)-Math.atan2(yl,xl))/(2*Math.PI);
+  const ul=r.q[j]*lg+g*be,vl=r.q[j]*be-g*lg;u+=ul*c-vl*s;v+=ul*s+vl*c}return[u,v]}
+function inside(x,y){let c=false;const X=G.X,Y=G.Y;for(let i=0,j=X.length-1;i<X.length;j=i++)if((Y[i]>y)!=(Y[j]>y)&&x<(X[j]-X[i])*(y-Y[i])/(Y[j]-Y[i])+X[i])c=!c;return c}
+// display frame: rotate by -a about (0.25,0)
+const toD=(x,y)=>{const c=Math.cos(-a),s=Math.sin(-a),dx=x-.25;return[.25+dx*c-y*s,dx*s+y*c]},toA=(x,y)=>{const c=Math.cos(a),s=Math.sin(a),dx=x-.25;return[.25+dx*c-y*s,dx*s+y*c]};
+function solve(){const k=[sM.get(),sP.get(),sT.get()].join();if(k!==key){key=k;G=AERO.naca4(sM.get()/100,sP.get()/10,sT.get()/100,80);P=AERO.prepare(G);
+  cla=[];for(let al=-8;al<=16;al+=1)cla.push([al,AERO.solve(P,al).cl])}
+ a=sA.get()*D;r=AERO.solve(P,sA.get());lines=[];const ds=.012;
+ for(let k=0;k<26;k++){const yd=-.5+k/25;let [x,y]=toA(-.55,yd);const pts=[];let t=0;
+  for(let n=0;n<260;n++){const [u1,v1]=vel(x,y),q1=Math.hypot(u1,v1);const xm=x+u1/q1*ds/2,ym=y+v1/q1*ds/2;const [u2,v2]=vel(xm,ym),q2=Math.hypot(u2,v2);
+   const nx=x+u2/q2*ds,ny=y+v2/q2*ds;if(inside(nx,ny))break;t+=ds/q2;pts.push([...toD(x,y),q2,t]);x=nx;y=ny;if(toD(x,y)[0]>1.65)break}
+  lines.push(pts)}
+ const M=sMa.get(),cpm=Math.min(...r.Cp),N=P.N;let iTE=Math.max(r.Cp[0],r.Cp[N-1]);const vc=iTE-cpm,clM=r.cl/Math.sqrt(1-M*M);
+ Lab.kpis(document.getElementById('kp'),[{l:'معامل الرفع c<sub>l</sub>',v:Lab.f(clM,3),c:'au',u:M>0?'مصحّح بانضغاطية براندتل–غلاورت':''},{l:'معامل العزم حول ربع الوتر',v:Lab.f(r.cm,3)},{l:'أدنى معامل ضغط',v:Lab.f(cpm,2)},
+  {l:'رقم ماخ الحرج',v:Lab.f(AERO.mcrit(cpm),3),c:'gr'},{l:'مؤشر الانفصال ΔCp',v:Lab.f(vc,1),c:vc>14?'rd':'',u:vc>14?'تحذير: انفصال محتمل عند الحافة الأمامية':'ضمن الحد الآمن (أقل من 14)'}]);
+ const upper=[],lower=[];for(let i=0;i<N;i++)(i>=N/2?upper:lower).push([P.xm[i],-r.Cp[i]]);
+ Lab.plot(document.getElementById('p1'),{series:[{pts:upper,color:'#5cc8f2'},{pts:lower,color:'#d9ad45'}],xl:'الموضع على الوتر x/c',yl:'−Cp',xr:[0,1]});
+ Lab.legend(document.getElementById('l1'),[['#5cc8f2','السطح العلوي'],['#d9ad45','السطح السفلي']]);
+ Lab.plot(document.getElementById('p2'),{series:[{pts:cla,color:'#5cc8f2'},{pts:[[-8,2*Math.PI*-8*D],[16,2*Math.PI*16*D]],color:'#9aa8ff',dash:'6 5',wd:1.6}],marks:[[sA.get(),r.cl]],xl:'زاوية الهجوم α (درجة)',yl:'c_l'});
+ Lab.legend(document.getElementById('l2'),[['#5cc8f2','طريقة الألواح'],['#9aa8ff','نظرية الجناح الرقيق 2πα'],['#f2cd72','الحالة الحالية']]);
+ const txt=vc>14?`عند α = ${sA.get()}° تشتد ذروة الضغط المنخفض عند الحافة الأمامية، والهواء يصعب عليه الصعود إلى ضغط الحافة الخلفية. في نفق حقيقي يبدأ الجريان بالانفصال هنا.`
+  :`لاحظي كيف تتسارع الجسيمات فوق السطح العلوي: السرعة الأعلى تعني ضغطًا أقل، ومن هذا الفرق يتولد رفع قدره ${Lab.f(r.cl,2)}. جرّبي زيادة التحدّب لتري أن المقطع يرفع حتى عند α = 0.`;
+ Lab.coach(document.getElementById('co'),'م. لين','كبيرة مهندسي الديناميكا الهوائية',txt);
+ document.getElementById('tg').textContent=`NACA ${sM.get()}${sP.get()}${String(sT.get()).padStart(2,'0')} · α = ${sA.get()}°`}
+let run=true,T=0,last=performance.now();const pb=document.getElementById('play');pb.onclick=()=>{run=!run;pb.textContent=run?'⏸ إيقاف مؤقت':'⏵ تشغيل النفق'};pb.textContent='⏸ إيقاف مؤقت';
+function draw(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(run)T+=dt*.35;if(dirty){dirty=false;solve()}
+ const c=V.ctx,W=V.W,H=V.H,sc=Math.min(W/2.25,H/1.27),ox=W*.27,oy=H/2,X=x=>ox+(x-.25)*sc,Y=y=>oy-y*sc;c.clearRect(0,0,W,H);
+ c.strokeStyle='rgba(33,64,111,.5)';c.lineWidth=1;for(let gx=-.5;gx<=1.7;gx+=.25){c.beginPath();c.moveTo(X(gx),0);c.lineTo(X(gx),H);c.stroke()}
+ if(mode==='flow'){lines.forEach(L=>{c.beginPath();L.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.strokeStyle='rgba(92,200,242,.28)';c.lineWidth=1.2;c.stroke();
+   if(!L.length)return;const tot=L[L.length-1][3];for(let k=0;k<5;k++){const tt=((T+k*tot/5)%tot);let i=0;while(i<L.length-1&&L[i][3]<tt)i++;const p=L[i],q=Math.min(1,(p[2]-.4)/1.4);
+    c.fillStyle=`hsl(${200-q*160},90%,${60+q*10}%)`;c.beginPath();c.arc(X(p[0]),Y(p[1]),2.6,0,7);c.fill()}})}
+ // airfoil
+ c.beginPath();G.X.forEach((x,i)=>{const [dx,dy]=toD(x,G.Y[i]);i?c.lineTo(X(dx),Y(dy)):c.moveTo(X(dx),Y(dy))});c.closePath();const gr=c.createLinearGradient(0,Y(.1),0,Y(-.1));gr.addColorStop(0,'#2a4a7a');gr.addColorStop(1,'#13284a');c.fillStyle=gr;c.fill();c.strokeStyle='#f2cd72';c.lineWidth=1.6;c.stroke();
+ if(mode==='press'){for(let i=0;i<P.N;i+=2){const [mx,my]=toD(P.xm[i],P.ym[i]),th=P.th[i]-a,nx=-Math.sin(th),ny=Math.cos(th),cp=r.Cp[i],L=Math.min(.25,Math.abs(cp)*.08);
+   c.strokeStyle=cp<0?'#5cc8f2':'#ff7a6b';c.lineWidth=2;c.beginPath();if(cp<0){c.moveTo(X(mx),Y(my));c.lineTo(X(mx+nx*L),Y(my+ny*L))}else{c.moveTo(X(mx+nx*L),Y(my+ny*L));c.lineTo(X(mx),Y(my))}c.stroke()}
+  c.fillStyle='#9fb2cf';c.font='14px IBM Plex Sans Arabic';c.textAlign='right';c.fillText('أزرق: ضغط أقل من الجو (شفط) · أحمر: ضغط أعلى',W-14,H-14)}
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+</script>
+</body></html>
